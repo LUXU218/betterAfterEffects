@@ -267,6 +267,14 @@ fn new_versions_come_by_themselves_when_nothing_goes_on() {
         let there = h.state().store().get("com.example.soft").ok()?;
         Some(there.record.version.to_string())
     };
+    // (One look at a time: another is only asked for when that is over.)
+    let calm = |h: &mut Harness<'static, App>| {
+        until(h, "the look", |h| {
+            let service = &h.state().service;
+            service.state().catalog.is_some() && !service.state().looking
+        });
+    };
+    calm(&mut h);
     soft(root.path(), "1.0.0", 2);
     service.check_now();
     until(&mut h, "Soft in the list", |h| {
@@ -276,6 +284,7 @@ fn new_versions_come_by_themselves_when_nothing_goes_on() {
     until(&mut h, "Soft installed", |h| version(h).is_some());
 
     // While something plays it only waits.
+    calm(&mut h);
     soft(root.path(), "1.1.0", 3);
     service.set(true, true);
     service.keep_up();
@@ -298,6 +307,7 @@ fn new_versions_come_by_themselves_when_nothing_goes_on() {
     click(&mut h, back);
     until(&mut h, "Soft as it was", |h| version(h).unwrap() == "1.0.0");
     fs::remove_file(h.state().dirs.cache.join("market/looked")).unwrap();
+    calm(&mut h);
     service.keep_up();
     let looked = h.state().dirs.cache.join("market/looked");
     until(&mut h, "the next day", |_| looked.exists());

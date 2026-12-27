@@ -16,7 +16,9 @@ const WARNING: Color32 = Color32::from_rgb(0xf2, 0x8c, 0x1a);
 pub(crate) fn ui(ctx: &egui::Context, service: &Arc<Service>) {
     let (name, id, version, grants, whose) = {
         let state = service.state();
-        let Some(asked) = &state.asked else { return };
+        let Some(asked) = state.asked.front() else {
+            return;
+        };
         let plugin = &asked.staged.manifest().plugin;
         let zh = (bae_ui::i18n::lang() == bae_ui::Lang::Zh)
             .then(|| asked.staged.package.locale.get(&["plugin", "name"]))

@@ -188,7 +188,9 @@ impl Panel for MarketPanel {
     fn on_close(&mut self, cx: &mut PanelContext<'_>) {
         // Nobody can answer any more.
         if let Some(service) = cx.resources.get::<Arc<Service>>() {
-            service.answer(false);
+            while !service.state().asked.is_empty() {
+                service.answer(false);
+            }
         }
     }
 

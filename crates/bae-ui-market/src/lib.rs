@@ -61,7 +61,7 @@ impl DialogHost for Host {
     }
 
     fn takes_escape(&self, resources: &bae_app::Resources) -> bool {
-        (resources.get::<Arc<Service>>()).is_some_and(|s| s.state().asked.is_some())
+        (resources.get::<Arc<Service>>()).is_some_and(|s| !s.state().asked.is_empty())
     }
 
     fn ui(&self, ctx: &egui::Context, cx: &mut PanelContext<'_>) {

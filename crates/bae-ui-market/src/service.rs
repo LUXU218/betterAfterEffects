@@ -1,6 +1,6 @@
 //! What the market knows and is doing, for whoever shows it.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, mpsc};
@@ -84,7 +84,8 @@ pub struct State {
     pub failed: HashMap<String, String>,
     /// Something was said that concerns no single plug-in.
     pub notice: Option<String>,
-    pub asked: Option<Asked>,
+    /// The first one is on the screen.
+    pub asked: VecDeque<Asked>,
     /// A file was given: the panel is to show what comes of it.
     pub show_installed: bool,
 }
@@ -224,10 +225,9 @@ impl Service {
         }
         self.thread("bae-market-look", |me| {
             let problem = me.refresh();
-            let answered = problem.is_none();
             me.state().offline = problem.map(|p| p.sentence());
             me.told();
-            if answered && me.automatic.load(Ordering::Relaxed) {
+            if me.automatic.load(Ordering::Relaxed) {
                 me.bring_up_to_date();
             }
         });
@@ -253,11 +253,10 @@ impl Service {
             if std::mem::replace(&mut me.state().looking, true) {
                 return;
             }
+            // (Then it is asked for again before a day is over. What repositories said counts.)
             if let Some(problem) = me.refresh() {
                 tracing::info!("new versions of plug-ins: {}", problem.sentence());
-                return;
-            }
-            if let Err(error) = std::fs::write(&me.looked, "") {
+            } else if let Err(error) = std::fs::write(&me.looked, "") {
                 tracing::info!("{}: {error}", me.looked.display());
             }
             if me.automatic.load(Ordering::Relaxed) {
@@ -278,7 +277,7 @@ impl Service {
             match self.fetch(&What::Newer(Box::new(update.clone())), &Job::default()) {
                 // (Nobody said before that it carries code: it waits for the user.)
                 Ok((staged, _)) if staged.ask().is_some() => {}
-                Ok((staged, origin)) => ready.push((staged, origin)),
+                Ok((staged, origin)) => ready.push((&update.installed.record, staged, origin)),
                 Err(problem) => tracing::info!("{id}: {}", problem.sentence()),
             }
         }
@@ -287,9 +286,17 @@ impl Service {
         }
         while self.busy.load(Ordering::Relaxed) {
             std::thread::sleep(Duration::from_secs(1));
+            if !self.automatic.load(Ordering::Relaxed) {
+                return;
+            }
         }
-        for (staged, origin) in ready {
+        for (was, staged, origin) in ready {
             let (id, version) = (staged.id().to_owned(), staged.package.version().clone());
+            // (Meanwhile the user may have done something with it.)
+            let now = self.market.store.get(&id);
+            if !now.is_ok_and(|now| now.enabled && now.record == *was) {
+                continue;
+            }
             match self.market.store.install_as(staged, origin, None, true) {
                 Ok(_) => tracing::info!("{id} is {version} now"),
                 Err(problem) => tracing::info!("{id}: {}", problem.sentence()),
@@ -350,18 +357,10 @@ impl Service {
             now.is_some_and(|i| i.record == update.installed.record)
         };
         updates.extend(state.followed.iter().filter(still).cloned());
-        let from = |id: &String| {
-            Some(
-                installed
-                    .iter()
-                    .find(|i| i.id() == id)?
-                    .record
-                    .origin
-                    .clone(),
-            )
-        };
         state.moved.retain(|id, (to, _)| {
-            from(id).is_some_and(|o| o.repository().is_some_and(|r| r != to))
+            let now = installed.iter().find(|i| i.id() == id);
+            let from = now.and_then(|i| i.record.origin.repository());
+            from.is_some_and(|from| from != to)
         });
         state.installed = installed;
         state.updates = Arc::new(updates);
@@ -472,16 +471,16 @@ impl Service {
         // (The very same again wants no other answer.)
         let before = self.market.store.get(staged.id()).ok();
         let approved = before.and_then(|b| b.record.approval);
-        if let Some(ask) = staged.ask() {
-            if approved.as_deref() != Some(ask.approval.as_str()) {
-                self.state().asked = Some(Asked {
-                    staged,
-                    ask,
-                    origin,
-                    job: job.to_owned(),
-                });
-                return Ok(false);
-            }
+        if let Some(ask) = staged.ask()
+            && approved.as_deref() != Some(ask.approval.as_str())
+        {
+            self.state().asked.push_back(Asked {
+                staged,
+                ask,
+                origin,
+                job: job.to_owned(),
+            });
+            return Ok(false);
         }
         self.put_approved(staged, origin, approved.as_deref())?;
         Ok(true)
@@ -518,7 +517,7 @@ impl Service {
 
     /// The user's answer to [`State::asked`].
     pub fn answer(self: &Arc<Self>, yes: bool) {
-        let Some(asked) = self.state().asked.take() else {
+        let Some(asked) = self.state().asked.pop_front() else {
             return;
         };
         if !yes {
