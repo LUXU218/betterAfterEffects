@@ -912,7 +912,7 @@ impl DeclarativeEffect {
                 *texture = texture.intersect(&around);
             }
             let grid = frame.pixel_scale;
-            let mut make = |rect: IRect, f| create_image(gpu, pixel_rect(rect, grid), grid, f);
+            let make = |rect: IRect, f| create_image(gpu, pixel_rect(rect, grid), grid, f);
             let output = make(plan.output, program.format).ok()?;
             let textures = self.shader.decl.textures.iter().zip(&plan.textures);
             let textures = textures

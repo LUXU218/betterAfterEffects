@@ -1,0 +1,27 @@
+name: tmp market linux
+on: { push: { branches: ['tmp/market-*'] } }
+permissions: { contents: write }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_DEV_DEBUG: '0', CARGO_PROFILE_TEST_DEBUG: '0', BAE_GPU_VALIDATION: '0' }
+jobs:
+  run:
+    if: ${{ !endsWith(github.ref, '-out') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install || rustup show
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev libfontconfig1-dev pkg-config mesa-vulkan-drivers libvulkan1
+      - uses: Swatinem/rust-cache@v2.9.3
+        with: { shared-key: market-linux, cache-all-crates: true, save-if: true }
+      - name: commands
+        run: |
+          mkdir -p /tmp/out
+          set +e
+          ( set -x; cargo clippy --locked --no-deps -p bae-plugin -p bae-market -p bae-ui-market --all-targets -- -D warnings; cargo test --locked --no-fail-fast -p bae-plugin --lib --test loops --test declarative_gpu --test app_module --features bae-gpu/vulkan 2>&1 | grep -v "Compiling\|Checking" | tail -260; cargo test --locked -p bae-market --test installing 2>&1 | grep -v Compiling | tail -40
+          ) > /tmp/out/log.txt 2>&1
+          echo "exit $?" >> /tmp/out/log.txt
+      - if: always()
+        run: |
+          cd /tmp/out && git init -q . && git config user.name ci && git config user.email ci@users.noreply.github.com
+          sed -i "s#/home/runner/work/betterAfterEffects/betterAfterEffects/##g" log.txt; tail -c 900000 log.txt > l && mv l log.txt
+          git add . && git commit -q -m out && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/tmp/market-l4-out
