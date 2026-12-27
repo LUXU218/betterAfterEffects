@@ -136,7 +136,8 @@ pub fn ready(
 /// Has the waiting version put in place as soon as this program ends, and then `then`.
 pub fn install_now(product: &Product, exe: &Path, then: &Then) -> Result<(), Problem> {
     let place = Place::of(product, exe)?;
-    if place.state().is_none_or(|s| s.phase != Phase::Ready) {
+    let state = place.state().map_err(|e| Problem::of(&e, &place.root))?;
+    if state.is_none_or(|s| s.phase != Phase::Ready) {
         return Err(Problem::Other("no version waits".into()));
     }
     // (Its own processes for plug-ins end with it.)

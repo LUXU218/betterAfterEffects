@@ -60,13 +60,13 @@ fn main() -> ExitCode {
         .unwrap_or_default();
     match first {
         step::ARGUMENT => {
-            let log = std::env::var_os("PROBE_LOG").map(PathBuf::from);
-            let say = |line: &str| {
-                if let Some(log) = &log {
-                    say(log, &format!("step: {line}"));
-                }
+            let product = product(&exe, "", "");
+            let Some(log) = std::env::var_os("PROBE_LOG").map(PathBuf::from) else {
+                // As BAE does it, with its log.
+                return bae_update::step_if_asked(&product).unwrap_or(ExitCode::FAILURE);
             };
-            step::run(&product(&exe, "", ""), arguments[1..].to_vec(), &say)
+            let say = |line: &str| say(&log, &format!("step: {line}"));
+            step::run(&product, arguments[1..].to_vec(), &say)
         }
         "--version" => {
             if beside(&exe, "behave.txt").as_deref() == Some("does not start") {

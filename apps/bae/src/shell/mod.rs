@@ -238,6 +238,8 @@ enum UserEvent {
     /// The default app for After Effects projects was read (Preferences ▸
     /// File Association).
     AepDefault(crate::file_association::AepDefault),
+    /// There is something new about a new version of BAE ([`crate::updates`]).
+    Updates,
     /// Plug-ins and scripts lie where BAE does not look for them.
     Misplaced(crate::misplaced::Misplaced),
     /// The plug-in and script folders were read, or searched again (Preferences).
@@ -429,6 +431,24 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
             let _ = proxy.send_event(UserEvent::Menu(event, keys));
         }));
     }
+    // Whether this version is new, waits for a newer one, or has to make room for the old one
+    // again: before there is a window. (Not another BAE beside the one that runs.)
+    let updates = match (&dirs, &instance) {
+        (Some(dirs), Some(_)) => {
+            let proxy = std::sync::Mutex::new(proxy.clone());
+            let changed = move || drop(proxy.lock().unwrap().send_event(UserEvent::Updates));
+            match crate::updates::Updates::start(
+                crate::this_product(),
+                dirs,
+                prefs.clone(),
+                changed,
+            ) {
+                Ok(updates) => Some(updates),
+                Err(crate::updates::GoesBack) => return ExitCode::SUCCESS,
+            }
+        }
+        _ => None,
+    };
     if let Some(instance) = &mut instance {
         let proxy = std::sync::Mutex::new(proxy.clone());
         let served = instance.serve(move |paths| {
@@ -674,6 +694,7 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
         exit_code: ExitCode::SUCCESS,
         restart: false,
         restart_safe: false,
+        restart_updated: false,
         prefs_generation: prefs.generation(),
         prefs,
         menu_lang: bae_ui::i18n::lang(),
@@ -713,6 +734,7 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
         cep_sessions: Default::default(),
     };
     shell.pending.extend(startup_ae.flatten());
+    shell.workspace.updates = updates;
     if let Some(discovery) = shell.app.resource::<Arc<crate::cep::Discovery>>() {
         discovery.log();
     }
@@ -748,6 +770,38 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
     muda::MenuEvent::set_event_handler(None::<fn(muda::MenuEvent)>);
     crate::recent::finish();
     let exit_code = shell.exit_code;
+    let updates = shell.workspace.updates.take().filter(|u| u.waits());
+    if shell.restart_updated
+        && let Some(updates) = &updates
+    {
+        let project = shell.document.location().map(std::path::Path::to_owned);
+        let away = shell.document.take_put_away();
+        drop(shell);
+        // (It waits until this process has ended, with all it still writes.)
+        if let Err(problem) = updates.finish(true, project.clone()) {
+            tracing::error!("the new version is not installed: {problem:?}");
+            rfd::MessageDialog::new()
+                .set_title(bae_platform::APP_NAME)
+                .set_description(problem.sentence())
+                .show();
+            drop(instance);
+            let again = std::env::current_exe()
+                .and_then(|exe| std::process::Command::new(exe).args(project).spawn());
+            if let Err(error) = again {
+                tracing::error!("cannot start again: {error}");
+            }
+        }
+        away.wait();
+        return exit_code;
+    }
+    // Closed: the new version that waits is there at the next start.
+    let finish = move || {
+        if let Some(updates) = updates
+            && let Err(problem) = updates.finish(false, None)
+        {
+            tracing::warn!("the new version is not installed: {problem:?}");
+        }
+    };
     if shell.restart || shell.restart_safe {
         let safe = shell.restart_safe;
         let project = shell.document.location().map(std::path::Path::to_owned);
@@ -784,6 +838,7 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
     drop(shell);
     drop(instance);
     away.wait();
+    finish();
     exit_code
 }
 
@@ -936,6 +991,8 @@ struct Shell {
     /// Start again after the window closes (Effect Manager's Restart).
     restart: bool,
     restart_safe: bool,
+    /// Again, as the new version that waits.
+    restart_updated: bool,
     /// The MCP endpoint agents connect to (not for smoke tests).
     agents: Option<Arc<crate::agent_host::AgentService>>,
     /// Where Illustrator's transfer panel connects (not for smoke tests).
@@ -1305,6 +1362,7 @@ impl Shell {
                 return;
             }
             ids::ABOUT => self.workspace.show_about(),
+            crate::updates::CHECK => self.workspace.check_for_updates(),
             ids::REVEAL_PROJECT => {
                 if let Some(path) = self.document.location() {
                     bae_platform::reveal(path);
@@ -3570,7 +3628,15 @@ impl Shell {
     /// Quit (menu, Cmd/Ctrl+Q, closing the window) unless the user keeps the
     /// project open at the unsaved-changes question. `{"restart": true}`: then
     /// start again; `{"restart_safe": true}`: again in Safe Mode.
+    /// `{"update": true}`: again as the new version, unless something goes on that would be
+    /// lost.
     fn quit(&mut self, event_loop: &ActiveEventLoop, inv: &Invocation) {
+        let flag = |key: &str| inv.params.get(key).and_then(|v| v.as_bool()) == Some(true);
+        let update = flag(crate::updates::RESTART);
+        if update && self.busy().is_some() {
+            self.request_redraw();
+            return;
+        }
         if self.smoke.is_none() {
             let go = self.with_dialogs(inv, |shell, dialogs| {
                 crate::view_state::confirm_quit(
@@ -3590,10 +3656,27 @@ impl Shell {
         }
         self.save_window_state();
         event_loop.exit();
-        let flag = |key: &str| inv.params.get(key).and_then(|v| v.as_bool()) == Some(true);
         self.restart = flag("restart") && event_loop.exiting();
+        self.restart_updated = update && event_loop.exiting();
         if flag("restart_safe") {
             self.restart_safe = event_loop.exiting();
+        }
+    }
+
+    /// What goes on that ending BAE now would break off, for the box about a new version.
+    fn busy(&self) -> Option<&'static str> {
+        if crate::view_state::rendering(&self.app).is_some() {
+            Some(tr(
+                "BAE is rendering. It can be restarted when that is done.",
+            ))
+        } else if self.document.is_saving() || self.document.is_putting_away() {
+            Some(tr("BAE is saving. It can be restarted when that is done."))
+        } else if bae_ui_motion::background::working() {
+            Some(tr(
+                "BAE is analyzing footage. It can be restarted when that is done.",
+            ))
+        } else {
+            None
         }
     }
 
@@ -4130,6 +4213,9 @@ impl Shell {
 
         if presented {
             self.last_present = Some(Instant::now());
+            if let Some(updates) = &mut self.workspace.updates {
+                updates.window_shown(Instant::now());
+            }
             let took = frame_start.elapsed();
             self.drawing = took.saturating_sub(waited);
             if let Some((_, busy)) = self.to_show {
@@ -4922,6 +5008,11 @@ impl ApplicationHandler<UserEvent> for Shell {
                 self.workspace.set_aep_default(&state);
                 self.request_redraw();
             }
+            UserEvent::Updates => {
+                if self.workspace.shows_updates() {
+                    self.request_redraw();
+                }
+            }
             UserEvent::Folders(crate::folders::Told::List(folders)) => {
                 self.workspace.set_folders(&folders);
                 self.request_redraw();
@@ -5180,6 +5271,17 @@ impl ApplicationHandler<UserEvent> for Shell {
         // resize); with none pending, sleep until the next event.
         let now = Instant::now();
         let mut deadline: Option<Instant> = None;
+        if self.workspace.updates.is_some() {
+            let busy = self.busy();
+            if self.workspace.busy != busy {
+                self.workspace.busy = busy;
+                if self.workspace.shows_updates() {
+                    self.request_redraw();
+                }
+            }
+            let look = self.workspace.updates.as_mut();
+            deadline = look.and_then(|updates| updates.tick(now));
+        }
         if let Some(last) = self.last_resize {
             let settle = last + LIVE_RESIZE_SETTLE;
             if now >= settle {
@@ -5188,7 +5290,7 @@ impl ApplicationHandler<UserEvent> for Shell {
                     view.surface.set_live_resize(false);
                 }
             } else {
-                deadline = Some(settle);
+                deadline = Some(deadline.map_or(settle, |d| d.min(settle)));
             }
         }
         if let Some(at) = self.gate_deadline {

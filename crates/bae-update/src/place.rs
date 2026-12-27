@@ -34,15 +34,7 @@ pub(crate) fn program_in(kind: Kind, root: &Path, program: &str) -> PathBuf {
 impl Place {
     /// The installation `exe` is the program of.
     pub fn of(product: &Product, exe: &Path) -> Result<Self, Problem> {
-        let exe = exe.canonicalize().unwrap_or_else(|_| exe.to_owned());
-        // (Windows: without `\\?\`, which other programs do not take.)
-        let exe = match exe.to_str().and_then(|p| p.strip_prefix(r"\\?\")) {
-            Some(plain) => match plain.strip_prefix(r"UNC\") {
-                Some(shared) => PathBuf::from(format!(r"\\{shared}")),
-                None => PathBuf::from(plain),
-            },
-            None => exe,
-        };
+        let exe = bae_platform::process::real_path(exe).unwrap_or_else(|| exe.to_owned());
         let folder = exe.parent().ok_or(Problem::NotAPackage)?;
         let bundle = exe
             .ancestors()

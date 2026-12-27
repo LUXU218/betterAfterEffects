@@ -78,8 +78,22 @@ pub fn program_name(pid: u32) -> Option<String> {
     }
 }
 
-/// The programs that run from `folder` or below it, as far as this user may see them: the
-/// process and its program's file. Without this process.
+/// `path` without links, and on Windows in long names, on the drive or the server it really is
+/// on, and without the `\\?\` that other programs do not take. `None` where there is nothing.
+pub fn real_path(path: &std::path::Path) -> Option<std::path::PathBuf> {
+    let real = path.canonicalize().ok()?;
+    let plain = real.to_str().and_then(|p| p.strip_prefix(r"\\?\"));
+    Some(match plain {
+        Some(plain) => match plain.strip_prefix(r"UNC\") {
+            Some(shared) => format!(r"\\{shared}").into(),
+            None => plain.into(),
+        },
+        None => real,
+    })
+}
+
+/// The programs that run from `folder` ([`real_path`]) or below it, as far as this user may see
+/// them: the process and its program's file. Without this process.
 pub fn run_from(folder: &std::path::Path) -> Vec<(u32, std::path::PathBuf)> {
     let me = std::process::id();
     #[cfg(windows)]
@@ -112,10 +126,23 @@ pub fn run_from(folder: &std::path::Path) -> Vec<(u32, std::path::PathBuf)> {
                 CloseHandle(handle);
                 done
             };
+            if done == 0 {
+                continue;
+            }
             let program =
                 std::path::PathBuf::from(String::from_utf16_lossy(&name[..length as usize]));
-            if done != 0 && same(&program).starts_with(&within) {
+            if same(&program).starts_with(&within) {
                 found.push((pid, program));
+                continue;
+            }
+            // It says how it was started: by a short name (`PROGRA~1`), through a link or from a
+            // drive that is a server's folder. (Only what has its name there is looked at.)
+            let there = program.file_name().map(|name| folder.join(name));
+            if there.is_some_and(|there| there.is_file())
+                && let Some(real) = real_path(&program)
+                && same(&real).starts_with(&within)
+            {
+                found.push((pid, real));
             }
         }
         found

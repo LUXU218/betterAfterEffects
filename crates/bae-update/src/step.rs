@@ -169,9 +169,14 @@ struct Step<'a> {
 impl Step<'_> {
     fn install(&self, then: &Then) -> Result<(), Problem> {
         let place = self.place;
-        let Some(mut state) = place.state().filter(|s| s.phase == Phase::Ready) else {
+        let state = place.state();
+        let waits = state.as_ref().ok().cloned().flatten();
+        let Some(mut state) = waits.filter(|s| s.phase == Phase::Ready) else {
             self.start(then);
-            return Err(Problem::Other("no version waits".into()));
+            return Err(match state {
+                Err(error) => Problem::of(&error, &place.root),
+                Ok(_) => Problem::Other("no version waits".into()),
+            });
         };
         let until = Instant::now() + OTHERS_END_WITHIN;
         while others_run(place) {
@@ -220,8 +225,7 @@ impl Step<'_> {
         while began.elapsed() < WATCHED {
             let ended = running.try_wait().ok().flatten();
             // (Read after that: it may say so and end at once.)
-            let good = (self.place.state()).is_none_or(|s| s.phase != Phase::Trying);
-            if good {
+            if self.place.works() {
                 (self.log)("it works");
                 return Ok(());
             }
@@ -249,6 +253,7 @@ impl Step<'_> {
         let place = self.place;
         let mut state = place
             .state()
+            .map_err(|error| Problem::of(&error, &place.root))?
             .ok_or(Problem::Other("no old version is kept".into()))?;
         (self.log)(&format!("back to {}: {why:?}", state.from));
         state.why = why.or(state.why);

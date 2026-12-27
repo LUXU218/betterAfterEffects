@@ -72,9 +72,27 @@ impl Place {
         }
     }
 
-    pub fn state(&self) -> Option<State> {
-        let bytes = patiently(|| std::fs::read(self.state_file())).ok()?;
-        serde_json::from_slice(&bytes).ok()
+    /// How far it is; `None`: there is no update. What cannot be read right now, or makes no
+    /// sense, is an error and says neither ([`Self::state`] waits a while for it).
+    pub(crate) fn read_state(&self) -> io::Result<Option<State>> {
+        match std::fs::read(self.state_file()) {
+            Ok(bytes) => Ok(Some(serde_json::from_slice(&bytes)?)),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+
+    pub fn state(&self) -> io::Result<Option<State>> {
+        patiently(|| self.read_state())
+    }
+
+    /// Whether the version that was put in place has said that it works. (Its program changes the
+    /// state as soon as it starts: in that moment nobody else may be able to read it.)
+    pub(crate) fn works(&self) -> bool {
+        match self.read_state() {
+            Ok(state) => state.is_none_or(|s| s.phase != Phase::Trying),
+            Err(_) => false,
+        }
     }
 
     pub(crate) fn set_state(&self, state: &State) -> io::Result<()> {
@@ -104,5 +122,55 @@ impl Place {
             let _ = std::fs::remove_file(self.state_file());
             let _ = std::fs::remove_dir(&self.waiting);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Kind;
+
+    #[test]
+    fn only_a_state_that_was_read_says_that_a_version_works() {
+        let folder = tempfile::tempdir().unwrap();
+        let place = Place {
+            kind: Kind::Folder,
+            root: folder.path().to_owned(),
+            waiting: folder.path().join(".update"),
+        };
+        std::fs::create_dir(&place.waiting).unwrap();
+        // It cleaned up after itself.
+        assert!(place.works() && place.state().unwrap().is_none());
+        let mut state = State {
+            from: "0.2.6".into(),
+            to: "0.2.7".into(),
+            phase: Phase::Trying,
+            files: Vec::new(),
+            added: Vec::new(),
+            starts: 1,
+            returns: 0,
+            why: None,
+        };
+        place.set_state(&state).unwrap();
+        assert!(!place.works());
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::OpenOptionsExt as _;
+            let mut open = File::options();
+            let alone = open.read(true).share_mode(0).open(place.state_file());
+            let alone = alone.unwrap();
+            assert!(place.read_state().is_err() && !place.works());
+            drop(alone);
+        }
+        state.phase = Phase::Good;
+        place.set_state(&state).unwrap();
+        assert!(place.works());
+        // Half of it.
+        std::fs::write(place.state_file(), "{\"from\":").unwrap();
+        assert!(place.read_state().is_err() && !place.works());
+        // Something that cannot be read.
+        std::fs::remove_file(place.state_file()).unwrap();
+        std::fs::create_dir(place.state_file()).unwrap();
+        assert!(place.read_state().is_err() && !place.works());
     }
 }

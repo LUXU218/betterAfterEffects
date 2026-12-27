@@ -4,7 +4,7 @@
 /// A package signed with any of these is BAE's. (Several, so that a key can be changed: the
 /// new one goes into a release that the old one signs.)
 const RELEASES: &[&str] = &[
-    // From 0.2.6 on.
+    // From 0.2.7 on.
     "28ddfbc7680f5c090133017f798fd74bc64413d5510e7fc9470f32cb052174c1",
 ];
 
