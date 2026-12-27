@@ -1,0 +1,37 @@
++ cargo clippy --locked --keep-going -p bae-market -p bae-plugin -p bae-update --all-targets -- -D warnings
+error: failed to load manifest for workspace member `apps/bae`
+referenced via `apps/*` by workspace at `Cargo.toml`
+
+Caused by:
+  failed to load manifest for dependency `bae-market`
+
+Caused by:
+  failed to read `crates/bae-market/Cargo.toml`
+
+Caused by:
+  No such file or directory (os error 2)
++ cargo test --locked -p bae-market
+error: failed to load manifest for workspace member `apps/bae`
+referenced via `apps/*` by workspace at `Cargo.toml`
+
+Caused by:
+  failed to load manifest for dependency `bae-market`
+
+Caused by:
+  failed to read `crates/bae-market/Cargo.toml`
+
+Caused by:
+  No such file or directory (os error 2)
++ cargo test --locked -p bae-plugin --test host --test manifest --test app_module --lib
+error: failed to load manifest for workspace member `apps/bae`
+referenced via `apps/*` by workspace at `Cargo.toml`
+
+Caused by:
+  failed to load manifest for dependency `bae-market`
+
+Caused by:
+  failed to read `crates/bae-market/Cargo.toml`
+
+Caused by:
+  No such file or directory (os error 2)
+exit 101
