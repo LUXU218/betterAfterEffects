@@ -1,4 +1,5 @@
-//! `bae plugin`: with what the host has (`check`, `list`), installing, removing and packing.
+//! `bae plugin`: with what the host has (`check`, `list`), finding, installing, updating,
+//! removing and packing.
 //!
 //! With `--json` every answer is one object with a `status`. It ends with 0 when it did what it
 //! was asked, 2 when the package is at fault, 3 when somebody has to approve, 1 otherwise.
@@ -15,7 +16,8 @@ use bae_plugin::locale::Locale;
 use clap::{Arg, ArgAction, ArgMatches, Command, value_parser};
 use serde_json::{Value, json};
 
-use crate::{Ask, Done, Installed, Level, Origin, Problem, Staged, Store};
+use crate::catalog::{Catalog, Listing};
+use crate::{Ask, Done, Installed, Level, Market, Origin, Problem, Source, Staged, Store};
 
 /// Somebody has to approve first.
 const APPROVE: u8 = 3;
@@ -81,6 +83,42 @@ fn arguments(cmd: Command) -> Command {
             .arg(json()),
     )
     .subcommand(
+        Command::new("search")
+            .about("Find plugins in the market")
+            .arg(
+                Arg::new("words")
+                    .value_name("WORDS")
+                    .num_args(0..)
+                    .help("What it is about; everything there is without any"),
+            )
+            .arg(
+                Arg::new("category")
+                    .long("category")
+                    .value_name("CATEGORY")
+                    .value_parser(clap::builder::PossibleValuesParser::new(
+                        bae_plugin::manifest::MARKET_CATEGORIES,
+                    )),
+            )
+            .arg(json()),
+    )
+    .subcommand(
+        Command::new("update")
+            .about("Update plugins that came from the market")
+            .arg(
+                Arg::new("id")
+                    .value_name("ID")
+                    .num_args(0..)
+                    .help("Only these; all of them without any"),
+            )
+            .arg(
+                Arg::new("check")
+                    .long("check")
+                    .action(ArgAction::SetTrue)
+                    .help("Only say what there is"),
+            )
+            .arg(json()),
+    )
+    .subcommand(
         Command::new("remove")
             .visible_alias("uninstall")
             .about("Remove installed plugins (projects keep what they have of them)")
@@ -105,6 +143,26 @@ fn arguments(cmd: Command) -> Command {
             .arg(package(
                 "A .baeplugin file, a folder, or the id of an installed plugin",
             ))
+            .arg(json()),
+    )
+    .subcommand(
+        Command::new("release-entry")
+            .about("List a .baeplugin file in the folder of the plugin market")
+            .arg(package("The .baeplugin file, as it can be downloaded"))
+            .arg(
+                Arg::new("market")
+                    .long("market")
+                    .value_name("DIR")
+                    .default_value("market")
+                    .value_parser(value_parser!(PathBuf))
+                    .help("The folder `market` of BAE's repository"),
+            )
+            .arg(
+                Arg::new("url")
+                    .long("url")
+                    .value_name("URL")
+                    .help("Where it can be downloaded; without it, it is copied into the folder"),
+            )
             .arg(json()),
     )
     .subcommand(
@@ -149,14 +207,18 @@ fn run(ctx: &mut SubcommandContext<'_>) -> anyhow::Result<ExitCode> {
     }
     let dirs = ctx.app.resource::<AppDirs>();
     let dirs = dirs.ok_or_else(|| anyhow::anyhow!("no folders to install into"))?;
-    let store = Store::new(dirs);
+    let market = Market::new(dirs, Source::bae());
+    let store = &market.store;
     let done = match name {
-        "install" => install(&store, matches),
-        "remove" => each(matches, |id| remove(&store, id)),
-        "enable" => each(matches, |id| enable(&store, dirs, id, true)),
-        "disable" => each(matches, |id| enable(&store, dirs, id, false)),
-        "info" => info(&store, matches),
-        "pack" => pack(&store, matches),
+        "install" => install(&market, matches),
+        "search" => search(&market, matches),
+        "update" => update(&market, matches),
+        "remove" => each(matches, |id| remove(store, id)),
+        "enable" => each(matches, |id| enable(store, dirs, id, true)),
+        "disable" => each(matches, |id| enable(store, dirs, id, false)),
+        "info" => info(&market, matches),
+        "pack" => pack(store, matches),
+        "release-entry" => release_entry(store, matches),
         other => anyhow::bail!("unknown subcommand {other}"),
     };
     let answer = done.unwrap_or_else(|problem| failed(&problem));
@@ -195,15 +257,58 @@ fn path(matches: &ArgMatches) -> &Path {
     matches.get_one::<PathBuf>("package").expect("required")
 }
 
-fn install(store: &Store, matches: &ArgMatches) -> Result<Answer, Problem> {
+/// The id, if it is none of a file's or folder's.
+fn as_id(path: &Path) -> Option<&str> {
+    let id = path.to_str().filter(|_| !path.exists())?;
+    bae_plugin::id::check_plugin_id(id).ok().map(|()| id)
+}
+
+/// The catalog as it is now, or as it was if nobody answers.
+fn catalog(market: &Market) -> Result<Catalog, Problem> {
+    let catalog = match market.look() {
+        Err(problem @ Problem::Fetching(_)) => match market.known() {
+            Some(known) => {
+                eprintln!("{} {}", problem.sentence(), old(&known));
+                known
+            }
+            None => return Err(problem),
+        },
+        done => done?,
+    };
+    for (stopped, why) in market.withdraw(&catalog)? {
+        let text = tr("{name} was withdrawn and is not loaded any more: {why}");
+        let text = text.replace("{name}", &name(&stopped.manifest, &stopped.locale));
+        eprintln!("{}", text.replace("{why}", why.why.get()));
+    }
+    Ok(catalog)
+}
+
+fn old(catalog: &Catalog) -> String {
+    tr("This is the list of {date}.").replace("{date}", &catalog.published)
+}
+
+/// Fetches the newest version of `listing`, telling how far it is.
+fn fetch(market: &Market, listing: &Listing) -> Result<Staged, Problem> {
+    let release = (listing.newest()).ok_or_else(|| Problem::NotInCatalog(listing.id.clone()))?;
+    let stop = std::sync::atomic::AtomicBool::new(false);
+    market.fetch(listing, release, &stop, &|_| {})
+}
+
+fn install(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
     let from = path(matches);
-    let staged = store.stage(from)?;
-    let (id, version) = (staged.id().to_owned(), staged.package.version().to_string());
-    let name = name(staged.manifest(), &staged.package.locale);
-    let about = summary(staged.manifest(), &staged.package.locale);
-    let approval = matches.get_one::<String>("approve");
-    let done = match store.install(staged, Origin::File, approval.map(String::as_str)) {
-        Err(Problem::Approval(ask)) => {
+    let (staged, listed) = match as_id(from) {
+        Some(id) => {
+            let catalog = catalog(market)?;
+            let listing = catalog.get(id);
+            let listing = listing.ok_or_else(|| Problem::NotInCatalog(id.to_owned()))?;
+            (fetch(market, listing)?, true)
+        }
+        None => (market.store.stage(from)?, false),
+    };
+    let approval = matches.get_one::<String>("approve").map(String::as_str);
+    let (text, json) = match put(market, staged, listed, approval)? {
+        Put::Done { text, json } => (format!("{text}\n{}", tr(LATER)), json),
+        Put::Ask { about, ask } => {
             let again = format!(
                 "bae plugin install {} --approve {}",
                 quoted(from),
@@ -211,6 +316,30 @@ fn install(store: &Store, matches: &ArgMatches) -> Result<Answer, Problem> {
             );
             return Ok(approve(&about, &ask, &again));
         }
+    };
+    Ok(Answer::new(text, json))
+}
+
+enum Put {
+    Done { text: String, json: Value },
+    Ask { about: String, ask: Box<Ask> },
+}
+
+fn put(
+    market: &Market,
+    staged: Staged,
+    listed: bool,
+    approval: Option<&str>,
+) -> Result<Put, Problem> {
+    let (id, version) = (staged.id().to_owned(), staged.package.version().to_string());
+    let name = name(staged.manifest(), &staged.package.locale);
+    let about = summary(staged.manifest(), &staged.package.locale);
+    let done = match listed {
+        true => market.install(staged, approval),
+        false => market.store.install(staged, Origin::File, approval),
+    };
+    let done = match done {
+        Err(Problem::Approval(ask)) => return Ok(Put::Ask { about, ask }),
         done => done?,
     };
     let say = |text: &str| {
@@ -232,10 +361,113 @@ fn install(store: &Store, matches: &ArgMatches) -> Result<Answer, Problem> {
             Some(before.to_string()),
         ),
     };
+    let json = json!({"status": status, "id": id, "version": version, "before": before});
+    Ok(Put::Done { text, json })
+}
+
+fn search(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
+    let catalog = catalog(market)?;
+    let words: Vec<&str> = (matches.get_many::<String>("words").into_iter().flatten())
+        .map(String::as_str)
+        .collect();
+    let category = matches.get_one::<String>("category").map(String::as_str);
+    let found = catalog.search(&words.join(" "), category);
+    let (mut text, mut json) = (Vec::new(), Vec::new());
+    for listing in &found {
+        let newest = listing.newest().expect("only those are found");
+        let installed = market.store.get(&listing.id).ok();
+        let here = installed.as_ref().map(|i| i.record.version.to_string());
+        text.push(format!(
+            "{}  {} {}{}\n    {}",
+            listing.id,
+            listing.name.get(),
+            newest.version,
+            match &here {
+                Some(here) => tr(" (installed: {version})").replace("{version}", here),
+                None => String::new(),
+            },
+            listing.summary.get(),
+        ));
+        json.push(json!({
+            "id": listing.id,
+            "kind": listing.kind,
+            "name": listing.name,
+            "summary": listing.summary,
+            "author": listing.author.name,
+            "license": listing.license,
+            "category": listing.category,
+            "version": newest.version.to_string(),
+            "level": newest.level,
+            "permissions": newest.permissions,
+            "size": newest.package.size,
+            "installed": here,
+        }));
+    }
+    if text.is_empty() {
+        text.push(tr("Nothing was found.").to_owned());
+    }
     Ok(Answer::new(
-        format!("{text}\n{}", tr(LATER)),
-        json!({"status": status, "id": id, "version": version, "before": before}),
+        text.join("\n"),
+        json!({"status": "found", "catalog": catalog.published, "plugins": json}),
     ))
+}
+
+fn update(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
+    let catalog = catalog(market)?;
+    let ids: Vec<&String> = (matches.get_many("id").into_iter().flatten()).collect();
+    for id in &ids {
+        market.store.get(id)?;
+    }
+    let (mut text, mut json) = (Vec::new(), Vec::new());
+    let mut code = ExitCode::SUCCESS;
+    for update in market.updates(&catalog) {
+        let id = update.installed.id();
+        if !ids.is_empty() && !ids.iter().any(|i| *i == id) {
+            continue;
+        }
+        if matches.get_flag("check") {
+            let line = tr("{name}: {version} is there, installed is {before}.");
+            let line = line.replace("{name}", update.listing.name.get());
+            let line = line.replace("{version}", &update.release.version.to_string());
+            text.push(line.replace("{before}", &update.installed.record.version.to_string()));
+            json.push(json!({
+                "status": "available",
+                "id": id,
+                "version": update.release.version.to_string(),
+                "before": update.installed.record.version.to_string(),
+                "changes": update.release.changes,
+            }));
+            continue;
+        }
+        let approval = update.installed.record.approval.as_deref();
+        match put(market, fetch(market, &update.listing)?, true, approval)? {
+            Put::Done {
+                text: line,
+                json: one,
+            } => {
+                text.push(line);
+                json.push(one);
+            }
+            // (The old one is used until then.)
+            Put::Ask { about, ask } => {
+                let again = format!("bae plugin install {id} --approve {}", ask.approval);
+                let asked = approve(&about, &ask, &again);
+                text.push(asked.text);
+                let mut one = asked.json;
+                one["id"] = json!(id);
+                json.push(one);
+                code = asked.code;
+            }
+        }
+    }
+    if text.is_empty() {
+        text.push(tr("Everything is up to date.").to_owned());
+    }
+    Ok(Answer {
+        text: text.join("\n"),
+        json: json!({"status": "done", "plugins": json}),
+        code,
+    })
 }
 
 const LATER: &str = "BAE loads it when it starts. One that is open finds it with Preferences > Plug-in & Script Folders > Search Again.";
@@ -348,6 +580,22 @@ fn pack(store: &Store, matches: &ArgMatches) -> Result<Answer, Problem> {
     ))
 }
 
+fn release_entry(store: &Store, matches: &ArgMatches) -> Result<Answer, Problem> {
+    let package = path(matches);
+    let staged = store.stage(package)?;
+    let market = matches.get_one::<PathBuf>("market").expect("has a default");
+    let url = matches.get_one::<String>("url").map(String::as_str);
+    let entry = crate::enter(&staged, package, url, market, &bae_platform::today())?;
+    let text = tr("{name} {version} is listed in {file}")
+        .replace("{name}", entry.listing.name.get())
+        .replace("{version}", &staged.package.version().to_string())
+        .replace("{file}", &entry.file.display().to_string());
+    Ok(Answer::new(
+        text,
+        json!({"status": "listed", "file": entry.file, "entry": entry.listing}),
+    ))
+}
+
 /// The name in the user's language.
 fn name(manifest: &PluginManifest, locale: &Locale) -> String {
     let zh = (bae_i18n::lang() == bae_i18n::Lang::Zh).then(|| locale.get(&["plugin", "name"]));
@@ -383,12 +631,20 @@ fn contents(manifest: &PluginManifest) -> Value {
     })
 }
 
-fn info(store: &Store, matches: &ArgMatches) -> Result<Answer, Problem> {
+fn info(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
     let from = path(matches);
-    let id = from.to_str().filter(|_| !from.exists());
-    match id {
-        Some(id) => Ok(info_installed(&store.get(id)?)),
-        None => Ok(info_package(&store.stage(from)?)),
+    let Some(id) = as_id(from) else {
+        return Ok(info_package(&market.store.stage(from)?));
+    };
+    match market.store.get(id) {
+        Ok(installed) => Ok(info_installed(&installed)),
+        Err(Problem::NotInstalled(_)) => {
+            let catalog = catalog(market)?;
+            let listing = catalog.get(id);
+            let listing = listing.ok_or_else(|| Problem::NotInCatalog(id.to_owned()))?;
+            Ok(info_package(&fetch(market, listing)?))
+        }
+        Err(problem) => Err(problem),
     }
 }
 
@@ -416,6 +672,9 @@ fn describe(manifest: &PluginManifest, locale: &Locale) -> (String, Value) {
         "homepage": p.homepage,
         "level": Level::of(manifest),
         "contents": inside,
+        "effect_ids": (manifest.effects.iter()).map(|e| manifest.effect_full_id(e)).collect::<Vec<_>>(),
+        "template_files": manifest.templates.iter().map(|t| t.file.as_str()).collect::<Vec<_>>(),
+        "preset_files": manifest.presets.iter().map(|p| p.file.as_str()).collect::<Vec<_>>(),
     });
     (text, json)
 }

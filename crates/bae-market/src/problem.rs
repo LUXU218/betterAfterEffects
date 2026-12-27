@@ -34,6 +34,18 @@ pub enum Problem {
     NotInstalled(String),
     /// It was not installed: somebody put it there.
     ByHand(PathBuf),
+    /// The catalog has nothing of that id for this BAE.
+    NotInCatalog(String),
+    /// The catalog is not signed by who should have.
+    NotSigned,
+    /// It is signed, and cannot be read.
+    Catalog(String),
+    /// It is for a newer BAE.
+    NewerCatalog,
+    /// Something the catalog needs is not in the package.
+    Listing(String),
+    /// On the way here.
+    Fetching(bae_update::Problem),
     /// Another BAE is installing something.
     Busy,
     NoSpace,
@@ -77,6 +89,13 @@ impl Problem {
             Problem::Approval(_) => "approval_required",
             Problem::NotInstalled(_) => "not_installed",
             Problem::ByHand(_) => "put_there_by_hand",
+            Problem::NotInCatalog(_) => "not_in_catalog",
+            Problem::NotSigned | Problem::Catalog(_) => "bad_catalog",
+            Problem::NewerCatalog => "catalog_needs_newer_bae",
+            Problem::Listing(_) => "not_complete",
+            Problem::Fetching(bae_update::Problem::Damaged) => "damaged",
+            Problem::Fetching(bae_update::Problem::Stopped) => "stopped",
+            Problem::Fetching(_) => "no_connection",
             Problem::Busy => "busy",
             Problem::NoSpace => "no_space",
             Problem::NoPermission(_) => "no_permission",
@@ -95,6 +114,7 @@ impl Problem {
                 | Problem::TooLarge
                 | Problem::Invalid(_)
                 | Problem::Reserved(_)
+                | Problem::Listing(_)
         )
     }
 
@@ -121,6 +141,17 @@ impl Problem {
             Problem::Approval(_) => tr("Not installed: it carries code, so you have to approve it first.").into(),
             Problem::NotInstalled(id) => with("“{what}” is not installed.", id),
             Problem::ByHand(folder) => with("Somebody put this plug-in there by hand, BAE does not delete it: {what}", &path(folder)),
+            Problem::NotInCatalog(id) => with("The plug-in market has no “{what}” for this BAE.", id),
+            Problem::NotSigned => tr("The list of the plug-in market is not the real one. It was not used.").into(),
+            Problem::Catalog(why) => with("The list of the plug-in market cannot be read: {what}", why),
+            Problem::NewerCatalog => tr("The plug-in market needs a newer BAE. Update BAE first.").into(),
+            Problem::Listing(what) => with("For the plug-in market the package still needs: {what}", what),
+            Problem::Fetching(bae_update::Problem::Damaged) => tr("Not installed: what was downloaded is not what the plug-in market has. It was deleted.").into(),
+            Problem::Fetching(bae_update::Problem::Stopped) => tr("The download was stopped.").into(),
+            Problem::Fetching(bae_update::Problem::NoConnection(why)) => with("The plug-in market does not answer. {what}", why).trim_end().to_owned(),
+            Problem::Fetching(bae_update::Problem::NoSpace) => tr("There is not enough disk space.").into(),
+            Problem::Fetching(bae_update::Problem::NoPackage) => tr("The file is not there any more. Look again later.").into(),
+            Problem::Fetching(other) => with("It did not work: {what}", &format!("{other:?}")),
             Problem::Busy => tr("Another BAE is installing something. Try again in a moment.").into(),
             Problem::NoSpace => tr("There is not enough disk space.").into(),
             Problem::NoPermission(folder) => with("BAE may not write into this folder: {what}", &path(folder)),

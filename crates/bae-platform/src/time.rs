@@ -59,6 +59,12 @@ impl UtcTime {
     }
 }
 
+/// Today in UTC: `2026-12-28`.
+pub fn today() -> String {
+    let now = UtcTime::now();
+    format!("{:04}-{:02}-{:02}", now.year, now.month, now.day)
+}
+
 /// Howard Hinnant's `civil_from_days`: days since 1970-01-01 → (y, m, d).
 fn civil_from_days(z: i64) -> (i64, u32, u32) {
     let z = z + 719_468;

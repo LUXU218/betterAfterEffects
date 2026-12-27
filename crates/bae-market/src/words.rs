@@ -50,6 +50,39 @@ pub(crate) const ZH: &[(&str, &str)] = &[
         "这个插件是手动放进去的，BAE 不会替你删：{what}",
     ),
     (
+        "The plug-in market has no “{what}” for this BAE.",
+        "插件市场里没有适合这个 BAE 的“{what}”。",
+    ),
+    (
+        "The list of the plug-in market is not the real one. It was not used.",
+        "插件市场的目录不是真的，没有使用。",
+    ),
+    (
+        "The list of the plug-in market cannot be read: {what}",
+        "插件市场的目录读不了：{what}",
+    ),
+    (
+        "The plug-in market needs a newer BAE. Update BAE first.",
+        "插件市场需要新一点的 BAE，请先更新 BAE。",
+    ),
+    (
+        "Not installed: what was downloaded is not what the plug-in market has. It was deleted.",
+        "没有安装：下载到的和插件市场里的不是同一个文件，已经删掉。",
+    ),
+    (
+        "For the plug-in market the package still needs: {what}",
+        "要放进插件市场，这个包还缺：{what}",
+    ),
+    ("The download was stopped.", "已停止下载。"),
+    (
+        "The plug-in market does not answer. {what}",
+        "连不上插件市场。{what}",
+    ),
+    (
+        "The file is not there any more. Look again later.",
+        "这个文件已经不在了，过一会儿再来看。",
+    ),
+    (
         "Another BAE is installing something. Try again in a moment.",
         "另一个 BAE 正在安装，过一会儿再试。",
     ),
@@ -135,6 +168,22 @@ pub(crate) const ZH: &[(&str, &str)] = &[
     (
         "{id} stays installed and is not loaded from the next start on.",
         "{id} 还装着，从下次启动起不再加载。",
+    ),
+    (
+        "{name} was withdrawn and is not loaded any more: {why}",
+        "{name} 已被撤下，不再加载：{why}",
+    ),
+    ("This is the list of {date}.", "这是 {date} 的目录。"),
+    (" (installed: {version})", "（已装 {version}）"),
+    ("Nothing was found.", "没有找到。"),
+    (
+        "{name}: {version} is there, installed is {before}.",
+        "{name}：有 {version}，现在装的是 {before}。",
+    ),
+    ("Everything is up to date.", "都是最新的。"),
+    (
+        "{name} {version} is listed in {file}",
+        "{name} {version} 已写进 {file}",
     ),
     ("By", "作者："),
     ("It is disabled.", "它已停用。"),

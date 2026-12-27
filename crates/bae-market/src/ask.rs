@@ -57,6 +57,28 @@ impl Grant {
         }
     }
 
+    /// What `keys` stand for: those a catalog has of a version ([`Grant::key`]).
+    pub fn of_keys(keys: &[String]) -> Vec<Self> {
+        let mut asked = bae_plugin::manifest::Permissions {
+            project: Some(ProjectAccess::None),
+            ..Default::default()
+        };
+        for key in keys {
+            match key.split_once(':').unwrap_or((key, "")) {
+                ("project", "write") => asked.project = Some(ProjectAccess::Write),
+                ("project", "read") => asked.project = Some(ProjectAccess::Read),
+                ("filesystem", scope) => asked.filesystem.push(scope.to_owned()),
+                ("network", site) => asked.network.push(site.to_owned()),
+                ("clipboard", how) => asked.clipboard = Some(how.to_owned()),
+                ("render", _) => asked.render = true,
+                ("process", _) => asked.process = true,
+                ("gpu_native", _) => asked.gpu_native = true,
+                _ => {}
+            }
+        }
+        grants(&asked)
+    }
+
     pub fn sentence(&self) -> String {
         tr(self.text).replace("{what}", &self.what)
     }
@@ -78,7 +100,7 @@ impl Ask {
         if level == Level::Content {
             return None;
         }
-        let grants = grants(manifest);
+        let grants = grants(&manifest.permissions);
         let mut hasher = Sha256::new();
         let (id, version) = (&manifest.plugin.id, &manifest.plugin.version);
         hasher.update(format!("{id}\n{version}\n{fingerprint}\n"));
@@ -94,9 +116,8 @@ impl Ask {
     }
 }
 
-/// Everything `manifest` asks for. (That a script runs is said by [`Level`].)
-fn grants(manifest: &PluginManifest) -> Vec<Grant> {
-    let p = &manifest.permissions;
+/// Everything a manifest asks for. (That a script runs is said by [`Level`].)
+fn grants(p: &bae_plugin::manifest::Permissions) -> Vec<Grant> {
     let mut all = Vec::new();
     all.push(match p.project.unwrap_or(ProjectAccess::Read) {
         ProjectAccess::None => Grant::new("project:none", "See nothing of your project"),
@@ -217,5 +238,8 @@ mod tests {
         );
         assert!(more.grants[2].sentence().contains("api.example.com"));
         assert!(more.grants[1..].iter().all(|g| g.serious) && !more.grants[0].serious);
+        // The catalog has only the keys.
+        let keys: Vec<String> = keys.iter().map(|k| (*k).to_owned()).collect();
+        assert_eq!(Grant::of_keys(&keys), more.grants);
     }
 }
