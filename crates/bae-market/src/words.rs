@@ -46,6 +46,19 @@ pub(crate) const ZH: &[(&str, &str)] = &[
     ),
     ("“{what}” is not installed.", "没有安装“{what}”。"),
     (
+        "There is no version of “{what}” to go back to.",
+        "“{what}”没有上一版可以退回。",
+    ),
+    ("{name} is {version} again.", "{name} 已换回 {version}。"),
+    (
+        "{name} is {version} again. {before} does not come by itself any more.",
+        "{name} 已退回 {version}。{before} 不会再自动装上。",
+    ),
+    (
+        "{name}: {version} is there, installed is {before}. Pictures may look different with it. To have it: bae plugin update {id}",
+        "{name}：有 {version}，现在装的是 {before}。换上以后画面可能会变，要装就运行 bae plugin update {id}",
+    ),
+    (
         "Somebody put this plug-in there by hand, BAE does not delete it: {what}",
         "这个插件是手动放进去的，BAE 不会替你删：{what}",
     ),

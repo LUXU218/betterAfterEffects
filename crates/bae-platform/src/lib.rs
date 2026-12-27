@@ -38,7 +38,7 @@ pub use cli::{CliSubcommand, GlobalOptions, Invocation};
 pub use dirs::{AppDirs, OwnFolder, PluginDir, PluginScope};
 pub use settings::{SettingsFile, VersionedSettings};
 pub use single_instance::SingleInstance;
-pub use time::today;
+pub use time::{day_of, today};
 
 /// Product name shown to users.
 pub const APP_NAME: &str = "BAE";

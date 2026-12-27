@@ -33,6 +33,8 @@ pub enum Problem {
     Approval(Box<Ask>),
     /// No plug-in of that id is installed.
     NotInstalled(String),
+    /// No version before this one was kept.
+    NothingBefore(String),
     /// It was not installed: somebody put it there.
     ByHand(PathBuf),
     /// There is no catalog where it should be.
@@ -113,6 +115,7 @@ impl Problem {
             Problem::Native => "native_not_supported",
             Problem::Approval(_) => "approval_required",
             Problem::NotInstalled(_) => "not_installed",
+            Problem::NothingBefore(_) => "nothing_before",
             Problem::ByHand(_) => "put_there_by_hand",
             Problem::NoCatalog => "no_catalog",
             Problem::NotInCatalog(_) => "not_in_catalog",
@@ -178,6 +181,7 @@ impl Problem {
             Problem::Native => tr("Not installed: it is a program of its own (native code), and BAE installs none yet.").into(),
             Problem::Approval(_) => tr("Not installed: it carries code, so you have to approve it first.").into(),
             Problem::NotInstalled(id) => with("“{what}” is not installed.", id),
+            Problem::NothingBefore(id) => with("There is no version of “{what}” to go back to.", id),
             Problem::ByHand(folder) => with("Somebody put this plug-in there by hand, BAE does not delete it: {what}", &path(folder)),
             Problem::NoCatalog => tr("The plug-in market is not there right now. Try again later.").into(),
             Problem::NotInCatalog(id) => with("The plug-in market has no “{what}” for this BAE.", id),

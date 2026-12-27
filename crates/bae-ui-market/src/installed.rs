@@ -15,12 +15,13 @@ const ROW_H: f32 = 62.0;
 
 impl MarketPanel {
     pub(crate) fn installed_ui(&mut self, ui: &mut Ui, service: &Arc<Service>) {
-        let (installed, updates, notice) = {
+        let (installed, updates, notice, looking) = {
             let state = service.state();
             (
                 state.installed.clone(),
-                state.updates.len(),
+                state.updates.iter().filter(|u| !u.is_major()).count(),
                 state.notice.clone(),
+                state.looking,
             )
         };
         let area = ui.max_rect().shrink2(vec2(PAD, 0.0));
@@ -41,6 +42,11 @@ impl MarketPanel {
             let count = tr("{n} plug-ins").replace("{n}", &installed.len().to_string());
             ui.label(egui::RichText::new(count).color(color::TEXT_DIM));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                let text = if looking { "Checking..." } else { "Check Now" };
+                if dialog::pill(ui, tr(text), false, !looking).clicked() {
+                    service.check_now();
+                }
                 if updates > 0 {
                     let text = tr("Update All ({n})").replace("{n}", &updates.to_string());
                     if dialog::pill(ui, &text, true, true).clicked() {
@@ -102,6 +108,15 @@ impl MarketPanel {
             service.enable(id, on);
         }
         self.remove_ui(&mut row, service, id, name);
+        if let Some(before) = &plugin.record.before {
+            let text = tr("Go Back to {version}");
+            let text = text.replace("{version}", &before.version.to_string());
+            let button = dialog::pill(&mut row, &text, false, true);
+            let button = button.labeled(egui::WidgetType::Button, &format!("{text} {name}"));
+            if button.clicked() {
+                service.go_back(id);
+            }
+        }
         self.begin_ui(&mut row, plugin);
         let offer = offer(service, id);
         let moved = service.state().moved.get(id).cloned();
@@ -164,6 +179,13 @@ fn about(service: &Service, plugin: &Installed) -> String {
         Some(update) => format!("{} → {}", plugin.record.version, update.version),
         None => plugin.record.version.to_string(),
     }];
+    if state.update(plugin.id()).is_some_and(|u| u.is_major()) {
+        parts.push(tr("pictures may look different with it").to_owned());
+    } else if let (true, Some(before)) = (plugin.record.by_itself, &plugin.record.before) {
+        let text = tr("updated by itself on {day}, it was {version}");
+        let text = text.replace("{day}", &bae_platform::day_of(plugin.record.at));
+        parts.push(text.replace("{version}", &before.version.to_string()));
+    }
     let authors = &plugin.manifest.plugin.authors;
     if !authors.is_empty() {
         parts.push(authors.join(", "));

@@ -20,6 +20,8 @@ use crate::staged::{COMING, GOING, passing};
 use crate::{Problem, Repository, Staged};
 
 const RECORD: &str = "installed.json";
+/// In the folder of a plug-in: the version before this one. (The host passes over it.)
+const BEFORE: &str = ".before";
 /// Two BAEs do not install at the same time.
 const LOCK: &str = ".lock";
 const TURN_WITHIN: Duration = Duration::from_secs(20);
@@ -61,6 +63,15 @@ pub struct Record {
     /// Seconds since 1970.
     #[serde(default)]
     pub at: u64,
+    /// BAE brought it up to date by itself.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub by_itself: bool,
+    /// The version before it. It is kept to go back to.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub before: Option<Box<Record>>,
+    /// The user went back from this version: it does not come by itself again.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unwanted: Option<semver::Version>,
 }
 
 /// An installed plug-in.
@@ -132,6 +143,17 @@ impl Store {
         origin: Origin,
         approval: Option<&str>,
     ) -> Result<Done, Problem> {
+        self.install_as(staged, origin, approval, false)
+    }
+
+    /// The same; `by_itself`: nobody clicked anything.
+    pub fn install_as(
+        &self,
+        staged: Staged,
+        origin: Origin,
+        approval: Option<&str>,
+        by_itself: bool,
+    ) -> Result<Done, Problem> {
         staged.fits()?;
         let ask = staged.ask();
         if let Some(ask) = &ask
@@ -139,7 +161,7 @@ impl Store {
         {
             return Err(Problem::Approval(Box::new(ask.clone())));
         }
-        self.put(staged, origin, ask.map(|a| a.approval))
+        self.put(staged, origin, ask.map(|a| a.approval), by_itself)
             .map_err(|p| p.at(&self.root))
     }
 
@@ -148,24 +170,35 @@ impl Store {
         staged: Staged,
         origin: Origin,
         approval: Option<String>,
+        by_itself: bool,
     ) -> Result<Done, Problem> {
         let _turn = self.turn()?;
         let version = staged.package.version().clone();
         let home = self.root.join(staged.id());
-        let before = self.record(&home);
         let place = home.join(version.to_string());
+        let there = self.record(&home).filter(|b| {
+            home.join(b.version.to_string())
+                .join(MANIFEST_FILE)
+                .is_file()
+        });
+        // (The same version again: what was before it still is.)
+        let (before, unwanted) = match &there {
+            Some(there) if there.version == version => {
+                (there.before.clone(), there.unwanted.clone())
+            }
+            Some(there) => (Some(there.alone()), None),
+            None => (None, None),
+        };
         let record = Record {
             version: version.clone(),
             fingerprint: staged.fingerprint.clone(),
             origin,
             approval,
             at: (SystemTime::now().duration_since(UNIX_EPOCH)).map_or(0, |t| t.as_secs()),
+            by_itself,
+            before,
+            unwanted,
         };
-        let there = before.filter(|b| {
-            home.join(b.version.to_string())
-                .join(MANIFEST_FILE)
-                .is_file()
-        });
         let same = there
             .as_ref()
             .is_some_and(|b| b.version == version && b.fingerprint == record.fingerprint);
@@ -180,8 +213,11 @@ impl Store {
         }
         patiently(|| fs::rename(staged.folder(), &place))?;
         self.write(&home, &record)?;
+        let kept = there.as_ref().map(|t| home.join(t.version.to_string()));
         for old in versions(&home)? {
-            if old != place {
+            if Some(&old) == kept.as_ref() && old != place {
+                self.keep(&home, &old)?;
+            } else if old != place {
                 self.discard(&old)?;
             }
         }
@@ -189,6 +225,49 @@ impl Store {
             Some(before) => Done::Instead(before.version),
             None => Done::Installed,
         })
+    }
+
+    /// Puts the folder of a version where the one before is kept, instead of what is there.
+    fn keep(&self, home: &Path, old: &Path) -> Result<(), Problem> {
+        let kept = home.join(BEFORE);
+        if kept.exists() {
+            self.discard(&kept)?;
+        }
+        fs::create_dir_all(&kept)?;
+        let name = old.file_name().expect("the folder of a version");
+        Ok(patiently(|| fs::rename(old, kept.join(name)))?)
+    }
+
+    /// The version before takes the place of this one, which is kept in turn. Nothing is asked of
+    /// the net. The version it was is not installed by itself any more.
+    pub fn go_back(&self, id: &str) -> Result<Installed, Problem> {
+        let now = self.get(id)?;
+        self.swap(&now).map_err(|p| p.at(&self.root))?;
+        self.get(id)
+    }
+
+    fn swap(&self, now: &Installed) -> Result<(), Problem> {
+        let nothing = || Problem::NothingBefore(now.id().to_owned());
+        let _turn = self.turn()?;
+        let home = self.root.join(now.id());
+        let mut record = *now.record.before.clone().ok_or_else(nothing)?;
+        let name = record.version.to_string();
+        let kept = home.join(BEFORE).join(&name);
+        // (Only as it was when it was installed: that is what was approved.)
+        let is = files::list(&kept).and_then(|files| Ok(files::fingerprint(&files)?.0));
+        if is.as_ref() != Ok(&record.fingerprint) {
+            return Err(nothing());
+        }
+        let place = home.join(&name);
+        if place.exists() {
+            self.discard(&place)?;
+        }
+        patiently(|| fs::rename(&kept, &place))?;
+        let left = &now.record.version;
+        record.unwanted = (*left > record.version).then(|| left.clone());
+        record.before = Some(now.record.alone());
+        self.write(&home, &record)?;
+        self.keep(&home, &now.path)
     }
 
     /// Removes an installed plug-in. What projects have of it stays in them.
@@ -326,6 +405,17 @@ impl Store {
                 let _ = fs::remove_dir_all(entry.path());
             }
         }
+    }
+}
+
+impl Record {
+    /// Without what was before it: one is kept, not all there ever were.
+    fn alone(&self) -> Box<Self> {
+        Box::new(Self {
+            before: None,
+            unwanted: None,
+            ..self.clone()
+        })
     }
 }
 

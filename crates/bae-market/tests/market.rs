@@ -173,6 +173,67 @@ fn a_plug_in_is_listed_found_installed_and_updated() {
 }
 
 #[test]
+fn what_draws_the_same_comes_by_itself_until_the_user_goes_back() {
+    let world = World::new();
+    world.enter("1.0.0", false);
+    world.publish(1, "{}");
+    world.install().unwrap();
+    let store = &world.market.store;
+    assert!(matches!(store.go_back(ID), Err(Problem::NothingBefore(_))));
+
+    // 2.0.0 may draw otherwise: the one before that is what is offered.
+    world.enter("1.1.0", false);
+    world.enter("2.0.0", false);
+    world.publish(2, "{}");
+    let catalog = world.market.look().unwrap();
+    let update = world.market.updates(&catalog).remove(0);
+    assert_eq!(update.version.to_string(), "1.1.0");
+    assert!(update.comes_by_itself() && !update.is_major());
+    let never = AtomicBool::new(false);
+    let bring = |update: &bae_market::Update| {
+        let fetched = world.market.fetch_update(update, None, &never, &|_| {});
+        let (staged, origin) = fetched.unwrap();
+        store.install_as(staged, origin, None, true).unwrap();
+        store.get(ID).unwrap().record
+    };
+    let record = bring(&update);
+    assert!(record.by_itself && record.version.to_string() == "1.1.0");
+    assert_eq!(record.before.unwrap().version.to_string(), "1.0.0");
+    let later = world.market.updates(&catalog).remove(0);
+    assert!(later.is_major() && !later.comes_by_itself());
+
+    // Only one of them is loaded, and going back needs nobody.
+    let loaded = || -> Vec<String> {
+        let dirs = AppDirs::under_root(world.root.path().join("home"));
+        let user = bae_plugin::PluginDir::new(&dirs.user_plugins, bae_plugin::Scope::User);
+        let found = bae_plugin::PluginHost::scan(&[user]).candidates.into_iter();
+        found
+            .map(|c| c.manifest.plugin.version.to_string())
+            .collect()
+    };
+    assert_eq!(loaded(), ["1.1.0"]);
+    world.server.files.lock().unwrap().clear();
+    let there = store.go_back(ID).unwrap();
+    assert_eq!(
+        (there.record.version.to_string(), loaded()),
+        ("1.0.0".into(), vec!["1.0.0".into()])
+    );
+    assert!(!there.changed() && there.enabled);
+    let again = world.market.updates(&catalog).remove(0);
+    assert!(again.version.to_string() == "1.1.0" && !again.comes_by_itself());
+    // One after that does again, and going back once more is going forward.
+    world.enter("1.2.0", false);
+    world.publish(3, "{}");
+    let catalog = world.market.look().unwrap();
+    assert!(world.market.updates(&catalog).remove(0).comes_by_itself());
+    let there = store.go_back(ID).unwrap();
+    assert_eq!(
+        (there.record.version.to_string(), there.record.unwanted),
+        ("1.1.0".into(), None)
+    );
+}
+
+#[test]
 fn a_package_its_author_has_is_found_beside_the_catalog_when_they_are_away() {
     let world = World::new();
     world.enter("1.0.0", false);

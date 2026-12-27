@@ -15,6 +15,8 @@ use bae_plugin::PluginRuntime;
 
 /// A catalog that old is asked for again when the panel is shown.
 const FRESH: Duration = Duration::from_secs(30 * 60);
+/// New versions are looked for by themselves this often.
+const EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 /// Pictures are fetched this many at a time.
 const PICTURES_AT_ONCE: usize = 4;
 
@@ -109,6 +111,12 @@ pub struct Service {
     state: Mutex<State>,
     pictures: Mutex<HashMap<String, Picture>>,
     wanted: Mutex<Option<mpsc::Sender<Remote>>>,
+    /// Something plays or is rendered: no plug-in becomes another one now.
+    busy: AtomicBool,
+    /// The user has what draws the same installed without a click.
+    automatic: AtomicBool,
+    /// Written when new versions were looked for.
+    looked: PathBuf,
     /// Draws the window again, and tells the rest of BAE when plug-ins came or went.
     changed: Box<dyn Fn(Changed) + Send + Sync>,
 }
@@ -136,6 +144,9 @@ impl Service {
             state: Mutex::default(),
             pictures: Mutex::default(),
             wanted: Mutex::default(),
+            busy: AtomicBool::new(false),
+            automatic: AtomicBool::new(false),
+            looked: dirs.cache.join("market").join("looked"),
             changed: Box::new(changed),
         })
     }
@@ -175,30 +186,116 @@ impl Service {
         state.looked = Some(Instant::now());
         drop(state);
         self.thread("bae-market-look", |me| {
-            // The one of the last time is there at once.
-            if me.state().catalog.is_none() {
-                let known = me.market.known().map(Arc::new);
-                me.state().catalog = known;
-                me.read_installed();
-                me.told();
-            }
-            let looked = me.market.look();
-            let mut offline = None;
-            match looked {
-                Ok(catalog) => {
-                    me.withdraw(&catalog);
-                    me.state().catalog = Some(Arc::new(catalog));
-                }
-                Err(problem) => offline = Some(problem.sentence()),
-            }
-            let mut state = me.state();
-            state.offline = offline;
-            state.looking = false;
-            drop(state);
-            me.read_installed();
+            let problem = me.refresh();
+            me.state().offline = problem.map(|p| p.sentence());
             me.told();
-            me.follow();
         });
+    }
+
+    /// The catalog and the repositories, as they are now. What went wrong is only told: what was
+    /// known before is still there.
+    fn refresh(&self) -> Option<Problem> {
+        // The one of the last time is there at once.
+        if self.state().catalog.is_none() {
+            let known = self.market.known().map(Arc::new);
+            self.state().catalog = known;
+            self.read_installed();
+            self.told();
+        }
+        let problem = match self.market.look() {
+            Ok(catalog) => {
+                self.withdraw(&catalog);
+                self.state().catalog = Some(Arc::new(catalog));
+                None
+            }
+            Err(problem) => Some(problem),
+        };
+        self.state().looking = false;
+        self.read_installed();
+        self.told();
+        self.follow();
+        problem
+    }
+
+    /// The user wants to know now.
+    pub fn check_now(self: &Arc<Self>) {
+        if std::mem::replace(&mut self.state().looking, true) {
+            return;
+        }
+        self.thread("bae-market-look", |me| {
+            let problem = me.refresh();
+            let answered = problem.is_none();
+            me.state().offline = problem.map(|p| p.sentence());
+            me.told();
+            if answered && me.automatic.load(Ordering::Relaxed) {
+                me.bring_up_to_date();
+            }
+        });
+    }
+
+    /// `busy`: something goes on that must not have a plug-in become another one. `automatic`:
+    /// new versions that come by themselves ([`Update::comes_by_itself`]) are installed.
+    pub fn set(&self, busy: bool, automatic: bool) {
+        self.busy.store(busy, Ordering::Relaxed);
+        self.automatic.store(automatic, Ordering::Relaxed);
+    }
+
+    /// Looks for new versions of what is installed, once a day however often it is called. Nobody
+    /// hears of it when nobody answers.
+    pub fn keep_up(self: &Arc<Self>) {
+        self.thread("bae-market-keep-up", move |me| {
+            let at = std::fs::metadata(&me.looked).and_then(|m| m.modified());
+            let lately = at.is_ok_and(|at| at.elapsed().is_ok_and(|e| e < EVERY));
+            // (Who has none is not asked about, and asks nobody.)
+            if lately || me.market.store.all().is_empty() {
+                return;
+            }
+            if std::mem::replace(&mut me.state().looking, true) {
+                return;
+            }
+            if let Some(problem) = me.refresh() {
+                tracing::info!("new versions of plug-ins: {}", problem.sentence());
+                return;
+            }
+            if let Err(error) = std::fs::write(&me.looked, "") {
+                tracing::info!("{}: {error}", me.looked.display());
+            }
+            if me.automatic.load(Ordering::Relaxed) {
+                me.bring_up_to_date();
+            }
+        });
+    }
+
+    fn bring_up_to_date(&self) {
+        let updates = self.state().updates.clone();
+        let mut ready = Vec::new();
+        for update in updates.iter() {
+            let id = update.installed.id();
+            let taken = self.state().jobs.contains_key(id);
+            if taken || !update.installed.enabled || !update.comes_by_itself() {
+                continue;
+            }
+            match self.fetch(&What::Newer(Box::new(update.clone())), &Job::default()) {
+                // (Nobody said before that it carries code: it waits for the user.)
+                Ok((staged, _)) if staged.ask().is_some() => {}
+                Ok((staged, origin)) => ready.push((staged, origin)),
+                Err(problem) => tracing::info!("{id}: {}", problem.sentence()),
+            }
+        }
+        if ready.is_empty() {
+            return;
+        }
+        while self.busy.load(Ordering::Relaxed) {
+            std::thread::sleep(Duration::from_secs(1));
+        }
+        for (staged, origin) in ready {
+            let (id, version) = (staged.id().to_owned(), staged.package.version().clone());
+            match self.market.store.install_as(staged, origin, None, true) {
+                Ok(_) => tracing::info!("{id} is {version} now"),
+                Err(problem) => tracing::info!("{id}: {}", problem.sentence()),
+            }
+        }
+        self.load_again();
     }
 
     /// Asks the repositories that something was installed from.
@@ -441,11 +538,22 @@ impl Service {
         }
     }
 
+    /// All that draw what they did before: another is updated where it says so.
     pub fn update_all(self: &Arc<Self>) {
         let updates = self.state().updates.clone();
-        for update in updates.iter() {
+        for update in updates.iter().filter(|u| !u.is_major()) {
             self.install(update.installed.id());
         }
+    }
+
+    /// Puts the version before this one back.
+    pub fn go_back(self: &Arc<Self>, id: &str) {
+        let id = id.to_owned();
+        self.thread("bae-market-back", move |me| {
+            let result = me.market.store.go_back(&id).map(|_| true);
+            me.load_again();
+            me.finish(&id, result);
+        });
     }
 
     pub fn remove(self: &Arc<Self>, id: &str) {

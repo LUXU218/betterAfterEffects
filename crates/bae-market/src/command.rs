@@ -128,6 +128,12 @@ fn arguments(cmd: Command) -> Command {
             .arg(json()),
     )
     .subcommand(
+        Command::new("rollback")
+            .about("Go back to the version an update took the place of")
+            .arg(id())
+            .arg(json()),
+    )
+    .subcommand(
         Command::new("enable")
             .about("Load plugins again that were disabled")
             .arg(id())
@@ -224,6 +230,7 @@ fn run(ctx: &mut SubcommandContext<'_>) -> anyhow::Result<ExitCode> {
         "search" => search(&market, matches),
         "update" => update(&market, matches),
         "remove" => each(matches, |id| remove(store, id)),
+        "rollback" => each(matches, |id| rollback(store, id)),
         "enable" => each(matches, |id| enable(store, dirs, id, true)),
         "disable" => each(matches, |id| enable(store, dirs, id, false)),
         "info" => info(&market, matches),
@@ -499,14 +506,22 @@ fn update(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
         if !wanted(id) {
             continue;
         }
-        if matches.get_flag("check") {
+        // (What may draw otherwise is for whoever asks for it by its name.)
+        let waits = update.is_major() && ids.is_empty();
+        if matches.get_flag("check") || waits {
             let name = name(&update.installed.manifest, &update.installed.locale);
-            let line = tr("{name}: {version} is there, installed is {before}.");
-            let line = line.replace("{name}", &name);
+            let line = tr(match update.is_major() {
+                true => {
+                    "{name}: {version} is there, installed is {before}. Pictures may look different with it. To have it: bae plugin update {id}"
+                }
+                false => "{name}: {version} is there, installed is {before}.",
+            });
+            let line = line.replace("{name}", &name).replace("{id}", id);
             let line = line.replace("{version}", &update.version.to_string());
             text.push(line.replace("{before}", &update.installed.record.version.to_string()));
             json.push(json!({
                 "status": "available",
+                "major": update.is_major(),
                 "id": id,
                 "version": update.version.to_string(),
                 "before": update.installed.record.version.to_string(),
@@ -627,6 +642,21 @@ fn remove(store: &Store, id: &str) -> Result<(String, Value), Problem> {
     Ok((
         text.replace("{name}", &name(&gone.manifest, &gone.locale)),
         json!({"id": id, "version": gone.record.version.to_string()}),
+    ))
+}
+
+fn rollback(store: &Store, id: &str) -> Result<(String, Value), Problem> {
+    let there = store.go_back(id)?;
+    let (now, before) = (&there.record.version, there.record.before.as_ref());
+    let before = before.map(|b| b.version.to_string()).unwrap_or_default();
+    let text = tr(match &there.record.unwanted {
+        Some(_) => "{name} is {version} again. {before} does not come by itself any more.",
+        None => "{name} is {version} again.",
+    });
+    let text = text.replace("{name}", &name(&there.manifest, &there.locale));
+    Ok((
+        (text.replace("{version}", &now.to_string())).replace("{before}", &before),
+        json!({"id": id, "version": now.to_string(), "before": before}),
     ))
 }
 

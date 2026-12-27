@@ -11,7 +11,7 @@ use bae_update::{Problem as Fetching, fetch};
 
 use crate::catalog::{Catalog, Listing, Release, Remote, Withdrawn, Words};
 use crate::github::Found;
-use crate::{Done, Installed, Origin, Problem, Staged, Store};
+use crate::{Done, Installed, Level, Origin, Problem, Staged, Store};
 
 /// Where the catalog is. The next one is asked when one does not answer; all of them serve the
 /// same signed file. One more is one more line.
@@ -82,6 +82,24 @@ pub struct Update {
 }
 
 impl Update {
+    /// Whether it may look otherwise than the installed one: its author says so with another
+    /// first number (`1.9` to `2.0`, or `0.2` to `0.3`).
+    pub fn is_major(&self) -> bool {
+        !same_major(&self.installed.record.version, &self.version)
+    }
+
+    /// Whether it is installed without a question: it draws what the old one did, has no code
+    /// as far as anybody says, and is not one the user went back from.
+    pub fn comes_by_itself(&self) -> bool {
+        let level = match &self.from {
+            UpdateFrom::Market(from) => Some(from.1.level),
+            UpdateFrom::GitHub(found) => found.note.as_ref().map(|n| n.release.level),
+        };
+        !self.is_major()
+            && level.is_none_or(|l| l == Level::Content)
+            && self.installed.record.unwanted.as_ref() != Some(&self.version)
+    }
+
     /// How large the download is, if somebody says.
     pub fn size(&self) -> Option<u64> {
         match &self.from {
@@ -89,6 +107,15 @@ impl Update {
             UpdateFrom::GitHub(found) => found.size(),
         }
     }
+}
+
+/// Whether `new` draws what `old` did, by their numbers.
+fn same_major(old: &semver::Version, new: &semver::Version) -> bool {
+    let first = |v: &semver::Version| match v.major {
+        0 => (0, v.minor),
+        major => (major, 0),
+    };
+    first(old) == first(new)
 }
 
 /// Where a newer version comes from: the place the installed one is from, no other.
@@ -300,8 +327,12 @@ impl Market {
                 origin => *origin == ours,
             };
             let listing = catalog.get(installed.id()).filter(|_| from_here)?;
-            let release = listing.newest()?;
-            (release.version > installed.record.version).then(|| Update {
+            let now = &installed.record.version;
+            // (The newest that draws the same, and only after that one that may not.)
+            let release = (listing.versions.iter())
+                .filter(|r| r.fits() && r.version > *now)
+                .max_by_key(|r| (same_major(now, &r.version), r.version.clone()))?;
+            Some(Update {
                 version: release.version.clone(),
                 changes: release.changes.clone(),
                 from: UpdateFrom::Market(Box::new((listing.clone(), release.clone()))),

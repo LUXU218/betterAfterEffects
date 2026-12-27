@@ -88,24 +88,15 @@ impl App {
 fn open(root: &Path) -> Harness<'static, App> {
     let market = root.join("market");
     let author = Store::new(&AppDirs::under_root(root.join("author")));
-    let mut entries = Vec::new();
     for name in ["halftone", "stagger"] {
         let plugin = Path::new(env!("CARGO_MANIFEST_DIR"));
         let staged = author
             .stage(&plugin.join("../../plugins/market").join(name))
             .unwrap();
         let packed = pack(&staged, &root.join(format!("{name}.baeplugin"))).unwrap();
-        let entry = enter(&staged, &packed.file, None, true, &market, "2026-12-28").unwrap();
-        entries.push(serde_json::to_value(entry.listing).unwrap());
+        enter(&staged, &packed.file, None, true, &market, "2026-12-28").unwrap();
     }
-    let json = serde_json::json!({
-        "format": 1, "number": 1, "published": "2026-12-28", "plugins": entries, "withdrawn": {},
-    });
-    fs::write(
-        market.join("catalog.signed"),
-        sign(&json.to_string(), 1, SEED),
-    )
-    .unwrap();
+    publish(&market, 1);
     let dirs = AppDirs::under_root(root.join("home"));
     let site = serve(market.clone());
     repository(&author, root, &market);
@@ -137,6 +128,36 @@ fn open(root: &Path) -> Harness<'static, App> {
             },
             app,
         )
+}
+
+/// Signs what is listed in the folder.
+fn publish(market: &Path, number: u64) {
+    let entries: Vec<serde_json::Value> = (fs::read_dir(market.join("entries")).unwrap())
+        .map(|e| serde_json::from_slice(&fs::read(e.unwrap().path()).unwrap()).unwrap())
+        .collect();
+    let json = serde_json::json!({
+        "format": 1, "number": number, "published": "2026-12-28", "plugins": entries, "withdrawn": {},
+    });
+    let text = sign(&json.to_string(), number, SEED);
+    fs::write(market.join("catalog.signed"), text).unwrap();
+}
+
+/// A version of a preset, and the catalog with it.
+fn soft(root: &Path, version: &str, number: u64) {
+    let (market, plugin) = (root.join("market"), root.join(format!("soft-{version}")));
+    fs::create_dir_all(&plugin).unwrap();
+    let toml = format!(
+        "schema_version = 1\n[plugin]\nid = \"com.example.soft\"\nversion = \"{version}\"\napi = \"1.0\"\nname = \"Soft\"\ndescription = \"Softens.\"\nauthors = [\"Someone\"]\nlicense = \"MIT\"\n[market]\ncategory = \"motion\"\ncover = \"cover.png\"\n[[preset]]\nid = \"soft\"\nname = \"Soft\"\nfile = \"soft.baepreset\"\n"
+    );
+    fs::write(plugin.join("bae-plugin.toml"), toml).unwrap();
+    for name in ["cover.png", "LICENSE", "soft.baepreset"] {
+        fs::write(plugin.join(name), "{}").unwrap();
+    }
+    let author = Store::new(&AppDirs::under_root(root.join("author")));
+    let staged = author.stage(&plugin).unwrap();
+    let packed = pack(&staged, &root.join("soft.baeplugin")).unwrap();
+    enter(&staged, &packed.file, None, true, &market, "2026-12-28").unwrap();
+    publish(&market, number);
 }
 
 /// A plug-in with a script in `someone/tidy` that is not in the market.
@@ -234,6 +255,56 @@ fn one_click_installs_and_what_carries_code_is_asked_about() {
     click(&mut h, "Remove Halftone");
     until(&mut h, "removed", |h| {
         h.state().store().get("org.bae.halftone").is_err()
+    });
+}
+
+#[test]
+fn new_versions_come_by_themselves_when_nothing_goes_on() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = open(root.path());
+    let service = h.state().service.clone();
+    let version = |h: &Harness<'static, App>| {
+        let there = h.state().store().get("com.example.soft").ok()?;
+        Some(there.record.version.to_string())
+    };
+    soft(root.path(), "1.0.0", 2);
+    service.check_now();
+    until(&mut h, "Soft in the list", |h| {
+        h.query_by_label("Install Soft").is_some()
+    });
+    click(&mut h, "Install Soft");
+    until(&mut h, "Soft installed", |h| version(h).is_some());
+
+    // While something plays it only waits.
+    soft(root.path(), "1.1.0", 3);
+    service.set(true, true);
+    service.keep_up();
+    until(&mut h, "the update", |h| {
+        h.state()
+            .service
+            .state()
+            .update("com.example.soft")
+            .is_some()
+    });
+    std::thread::sleep(Duration::from_millis(600));
+    assert_eq!(version(&h).unwrap(), "1.0.0");
+    service.set(false, true);
+    until(&mut h, "Soft updated", |h| version(h).unwrap() == "1.1.0");
+
+    // The user goes back, and stays there.
+    click(&mut h, "Installed");
+    let back = "Go Back to 1.0.0 Soft";
+    until(&mut h, "the way back", |h| h.query_by_label(back).is_some());
+    click(&mut h, back);
+    until(&mut h, "Soft as it was", |h| version(h).unwrap() == "1.0.0");
+    fs::remove_file(h.state().dirs.cache.join("market/looked")).unwrap();
+    service.keep_up();
+    let looked = h.state().dirs.cache.join("market/looked");
+    until(&mut h, "the next day", |_| looked.exists());
+    std::thread::sleep(Duration::from_millis(600));
+    assert_eq!(version(&h).unwrap(), "1.0.0");
+    until(&mut h, "it is offered", |h| {
+        h.query_by_label("Update Soft").is_some()
     });
 }
 
