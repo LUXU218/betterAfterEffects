@@ -39,20 +39,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir bae && cd bae
-          if [ "$RUNNER_OS" = Windows ]; then
-            gh release download -R "$GITHUB_REPOSITORY" -p 'BAE-*-x86_64-windows.zip' && unzip -q ./*.zip
-            bae=$(find "$PWD" -name bae.exe | head -1)
-          else
-            gh release download -R "$GITHUB_REPOSITORY" -p 'BAE-*-aarch64-macos.dmg'
-            hdiutil attach -quiet -nobrowse -mountpoint "$PWD/image" ./*.dmg
-            bae=$PWD/image/BAE.app/Contents/MacOS/bae
-          fi
+          bae=$(tools/market/bae.sh bae)
           "$bae" --version
           echo "BAE=$bae" >> "$GITHUB_ENV"
       - name: What is new
         run: |
           python=$(command -v python3 || command -v python)
+          "$python" -m unittest tools/market/test_follow.py
           files=$(git diff --name-only --diff-filter=AM HEAD^1 HEAD -- 'market/entries/*.json')
           "$python" tools/market/check.py --bae "$BAE" --before before/market --out pictures $files
       - if: '!cancelled()'
