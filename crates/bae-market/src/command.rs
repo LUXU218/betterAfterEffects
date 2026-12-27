@@ -474,14 +474,13 @@ fn update(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
     };
     let (mut text, mut json) = (Vec::new(), Vec::new());
     let mut code = ExitCode::SUCCESS;
-    let mut failed =
-        |text: &mut Vec<String>, json: &mut Vec<Value>, id: &str, problem: &Problem| {
-            text.push(format!("{id}: {}", problem.sentence()));
-            json.push(json!({
-                "status": "error", "id": id, "code": problem.code(), "message": problem.sentence(),
-            }));
-            ExitCode::from(1)
-        };
+    let failed = |text: &mut Vec<String>, json: &mut Vec<Value>, id: &str, problem: &Problem| {
+        text.push(format!("{id}: {}", problem.sentence()));
+        json.push(json!({
+            "status": "error", "id": id, "code": problem.code(), "message": problem.sentence(),
+        }));
+        ExitCode::from(1)
+    };
     let mut updates = catalog
         .as_ref()
         .map_or_else(Vec::new, |c| market.updates(c));

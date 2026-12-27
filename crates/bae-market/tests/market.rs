@@ -193,7 +193,8 @@ fn what_is_not_what_was_listed_is_not_installed() {
     world.enter("1.0.0", false);
     world.publish(1, "{}");
     let name = format!("packages/{ID}-1.0.0.baeplugin");
-    let mut other = world.server.files.lock().unwrap()[&name].clone();
+    let file = world.folder().join(&name);
+    let mut other = fs::read(file).unwrap();
     *other.last_mut().unwrap() ^= 1;
     world.server.put(&name, other);
     let damaged = Problem::Fetching(bae_update::Problem::Damaged);
