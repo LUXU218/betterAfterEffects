@@ -60,7 +60,9 @@ fn attempt(options: &Options) -> Result<bool> {
         None => fs::create_dir_all(&out)?,
     }
     let home = PathBuf::from(std::env::var_os("HOME").context("no home folder")?);
-    let last = known(&home.join(LAST), &out.join("catalog.signed"))?;
+    let last = home.join(LAST);
+    let note = last.with_extension("next");
+    let before = known(&[&last, &note], &out.join("catalog.signed"))?;
 
     let mut listed = Vec::new();
     let mut found = 0;
@@ -69,8 +71,8 @@ fn attempt(options: &Options) -> Result<bool> {
         let file = out.join("entries").join(format!("{id}.json"));
         let served = fs::read(&file).ok();
         let served = served.and_then(|text| serde_json::from_slice::<Value>(&text).ok());
-        let before = last.as_ref().and_then(|(_, c)| listing(c, id));
-        let (entry, new) = merge(&ours, served.as_ref(), before, |served, version, entry| {
+        let signed = before.as_ref().and_then(|(_, c)| listing(c, id));
+        let (entry, new) = merge(&ours, served.as_ref(), signed, |served, version, entry| {
             let work = tempfile::tempdir()?;
             let again = enter(options, served, version, entry, work.path())?;
             check(&again, served, version, &ours, &out)
@@ -97,7 +99,7 @@ fn attempt(options: &Options) -> Result<bool> {
     if options.only_look {
         // (Nothing is signed: the key is not needed.)
         let listed = Value::from(listed);
-        let old = last.is_some_and(|(_, before)| same(&before, &listed, &withdrawn));
+        let old = before.is_some_and(|(_, before)| same(&before, &listed, &withdrawn));
         println!(
             "{}",
             if old {
@@ -108,31 +110,38 @@ fn attempt(options: &Options) -> Result<bool> {
         );
         return Ok(true);
     }
-    let text = compose(last.as_ref(), listed, withdrawn, options.key.as_deref())?;
+    let text = compose(before.as_ref(), listed, withdrawn, options.key.as_deref())?;
     if let Some(text) = &text {
         fs::write(out.join("catalog.signed"), text)?;
+        // (Written down before it is pushed: whatever ends this in between, it is known as ours.)
+        fs::create_dir_all(last.parent().context("no folder")?)?;
+        fs::write(&note, text)?;
         if !push(&out, remote, there.as_deref())? {
             return Ok(false);
         }
-        fs::write(home.join(LAST), text)?;
+        fs::rename(&note, &last)?;
         println!("published on the branch {BRANCH}");
     }
     waiting(options, &dev, &out)?;
     Ok(true)
 }
 
-/// The catalog that is out there. It has to be the one that was pushed from here.
-fn known(ours: &Path, theirs: &Path) -> Result<Option<(u64, Value)>> {
+/// The catalog that is out there. It has to be the one that was pushed from here, or was about to
+/// be: one of `ours`.
+fn known(ours: &[&Path], theirs: &Path) -> Result<Option<(u64, Value)>> {
     let read_text = |path: &Path| fs::read_to_string(path).ok();
-    match (read_text(ours), read_text(theirs)) {
-        (None, None) => Ok(None),
-        (Some(ours), Some(theirs)) if ours == theirs => Ok(Some(
-            read(&ours).context("the last catalog cannot be read")?,
-        )),
-        (ours, _) => bail!(
+    let pushed = read_text(ours[0]);
+    match read_text(theirs) {
+        // (Nothing was ever pushed, or did not get there.)
+        None if pushed.is_none() => Ok(None),
+        Some(theirs) if ours.iter().any(|o| read_text(o).as_ref() == Some(&theirs)) => {
+            let known = read(&theirs).context("the last catalog cannot be read")?;
+            Ok(Some(known))
+        }
+        _ => bail!(
             "the catalog on the branch {BRANCH} is not the one that was published from this computer{}. \
              Nothing was signed. Somebody has to look at it.",
-            if ours.is_none() {
+            if pushed.is_none() {
                 " (nothing was, as far as it knows)"
             } else {
                 ""
@@ -751,16 +760,24 @@ mod tests {
     #[test]
     fn only_the_catalog_that_was_pushed_from_here_is_followed_by_another() {
         let folder = tempfile::tempdir().unwrap();
-        let (ours, theirs) = (folder.path().join("ours"), folder.path().join("theirs"));
-        assert!(known(&ours, &theirs).unwrap().is_none());
-        fs::write(&theirs, "x\n{\"number\":3}").unwrap();
-        assert!(known(&ours, &theirs).is_err(), "somebody else's");
-        fs::write(&ours, "x\n{\"number\":3}").unwrap();
-        assert_eq!(known(&ours, &theirs).unwrap().unwrap().0, 3);
-        fs::write(&theirs, "x\n{\"number\":4}").unwrap();
-        assert!(known(&ours, &theirs).is_err());
+        let file = |name: &str| folder.path().join(name);
+        let (ours, next, theirs) = (file("ours"), file("next"), file("theirs"));
+        let known = || known(&[&ours, &next], &theirs);
+        let write = |path: &Path, number: u64| {
+            fs::write(path, format!("x\n{{\"number\":{number}}}")).unwrap();
+        };
+        assert!(known().unwrap().is_none());
+        write(&theirs, 3);
+        assert!(known().is_err(), "somebody else's");
+        write(&ours, 3);
+        assert_eq!(known().unwrap().unwrap().0, 3);
+        // Pushed, and then the power went.
+        write(&theirs, 4);
+        assert!(known().is_err());
+        write(&next, 4);
+        assert_eq!(known().unwrap().unwrap().0, 4);
         fs::remove_file(&theirs).unwrap();
-        assert!(known(&ours, &theirs).is_err(), "it is gone");
+        assert!(known().is_err(), "it is gone");
     }
 
     #[test]
