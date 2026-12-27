@@ -88,6 +88,10 @@ fn read_withdrawn(dir: &Path) -> Result<Value> {
     }
 }
 
+fn same(before: &Value, plugins: &Value, withdrawn: &Value) -> bool {
+    before["plugins"] == *plugins && before["withdrawn"] == *withdrawn
+}
+
 /// The signed catalog that follows `before`. `None`: it would be the same.
 fn compose(
     before: Option<&(u64, Value)>,
@@ -96,9 +100,7 @@ fn compose(
     key: Option<&Path>,
 ) -> Result<Option<String>> {
     let plugins = Value::from(plugins);
-    if let Some((number, _)) =
-        before.filter(|(_, b)| b["plugins"] == plugins && b["withdrawn"] == withdrawn)
-    {
+    if let Some((number, _)) = before.filter(|(_, b)| same(b, &plugins, &withdrawn)) {
         println!("nothing new since number {number}");
         return Ok(None);
     }

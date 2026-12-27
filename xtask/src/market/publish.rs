@@ -15,7 +15,7 @@ use std::process::{Command, Stdio};
 use anyhow::{Context as _, Result, bail, ensure};
 use serde_json::Value;
 
-use super::{compose, entries, here, read, read_withdrawn, today};
+use super::{compose, entries, here, read, read_withdrawn, same, today};
 use crate::sign::signature::measure;
 
 /// What was pushed the last time, beside the key.
@@ -94,27 +94,28 @@ fn attempt(options: &Options) -> Result<bool> {
     );
 
     let withdrawn = read_withdrawn(&dev)?;
-    let text = compose(last.as_ref(), listed, withdrawn, options.key.as_deref())?;
     if options.only_look {
+        // (Nothing is signed: the key is not needed.)
+        let listed = Value::from(listed);
+        let old = last.is_some_and(|(_, before)| same(&before, &listed, &withdrawn));
         println!(
             "{}",
-            if text.is_some() {
-                "there is something to publish"
-            } else {
+            if old {
                 "nothing new"
+            } else {
+                "there is something to publish"
             }
         );
         return Ok(true);
     }
+    let text = compose(last.as_ref(), listed, withdrawn, options.key.as_deref())?;
     if let Some(text) = &text {
         fs::write(out.join("catalog.signed"), text)?;
         if !push(&out, remote, there.as_deref())? {
             return Ok(false);
         }
         fs::write(home.join(LAST), text)?;
-        println!("published: {} is up to date", BRANCH);
-    } else {
-        println!("nothing new");
+        println!("published on the branch {BRANCH}");
     }
     waiting(options, &dev, &out)?;
     Ok(true)
