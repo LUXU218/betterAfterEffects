@@ -1,0 +1,27 @@
+--- only looking
+20 plug-ins, 0 new versions from repositories
+number 1
+there is something to publish
+  branches market: 0
+--- the first time
+20 plug-ins, 0 new versions from repositories
+number 1
+xtask error: No such file or directory (os error 2)
+  number 1 plug-ins 20 soft [('1.0.0', 'person')] Softens, 1.0.0.
+--- nothing new
+xtask error: the catalog on the branch market is not the one that was published from this computer (nothing was, as far as it knows). Nothing was signed. Somebody has to look at it.
+--- a new version, found by the job
+xtask error: the catalog on the branch market is not the one that was published from this computer (nothing was, as far as it knows). Nothing was signed. Somebody has to look at it.
+  number 1 plug-ins 20 soft [('1.0.0', 'person')] Softens, 1.0.0.
+--- the job lies about the files
+xtask error: the catalog on the branch market is not the one that was published from this computer (nothing was, as far as it knows). Nothing was signed. Somebody has to look at it.
+  number 1 plug-ins 20 soft [('1.0.0', 'person')] Softens, 1.0.0.
+--- the author changed the file since
+xtask error: the catalog on the branch market is not the one that was published from this computer (nothing was, as far as it knows). Nothing was signed. Somebody has to look at it.
+  number 1 plug-ins 20 soft [('1.0.0', 'person')] Softens, 1.0.0.
+--- it carries a script
+xtask error: the catalog on the branch market is not the one that was published from this computer (nothing was, as far as it knows). Nothing was signed. Somebody has to look at it.
+  number 1 plug-ins 20 soft [('1.0.0', 'person')] Softens, 1.0.0.
+--- a script waits for a person
+xtask error: the catalog on the branch market is not the one that was published from this computer (nothing was, as far as it knows). Nothing was signed. Somebody has to look at it.
+sed: /var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.PeZk59UjL6/net/gh.log: No such file or directory
