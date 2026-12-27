@@ -162,6 +162,36 @@ fn a_running_bae_has_what_is_installed_updated_disabled_and_removed() {
 }
 
 #[test]
+fn nothing_is_installed_that_the_fingerprint_does_not_have() {
+    let place = Place::new();
+    let toml = manifest(TINT, "1.0.0", EFFECT);
+    let files = [
+        ("bae-plugin.toml", toml.as_str()),
+        ("tint.wgsl", SHADER),
+        ("presets/soft.baepreset", "{}"),
+        (".hidden/more.js", "export function go() {}"),
+        ("presets/.more.js", "export function go() {}"),
+        ("bae-plugin.json", "{}"),
+        ("org.test.tint-0.9.0.baeplugin", "packed before"),
+    ];
+    let staged = place
+        .store
+        .stage(&place.zip("a.baeplugin", &files))
+        .unwrap();
+    let plain = place
+        .store
+        .stage(&place.zip("b.baeplugin", &files[..3]))
+        .unwrap();
+    assert_eq!(staged.fingerprint, plain.fingerprint);
+    place.store.install(staged, Origin::File, None).unwrap();
+    let there = place.store.get(TINT).unwrap().path;
+    for (name, _) in &files[3..] {
+        assert!(!there.join(name).exists(), "{name}");
+    }
+    assert!(there.join("presets/soft.baepreset").is_file());
+}
+
+#[test]
 fn a_package_is_the_same_as_folder_and_as_file() {
     let place = Place::new();
     let folder = place.tint("1.0.0");
@@ -170,6 +200,14 @@ fn a_package_is_the_same_as_folder_and_as_file() {
     fs::create_dir(&out).unwrap();
     let packed = pack(&staged, &out).unwrap();
     assert_eq!(packed.file, out.join("org.test.tint-1.0.0.baeplugin"));
+    let note = fs::read_to_string(out.join("bae-plugin.json")).unwrap();
+    let note: serde_json::Value = serde_json::from_str(&note).unwrap();
+    assert_eq!(
+        (&note["id"], &note["version"]),
+        (&TINT.into(), &"1.0.0".into())
+    );
+    assert_eq!(note["package"]["url"], "org.test.tint-1.0.0.baeplugin");
+    assert_eq!(note["package"]["sha256"], packed.sha256.as_str());
     let again = pack(&staged, &out.join("again.baeplugin")).unwrap();
     assert_eq!((packed.size, &packed.sha256), (again.size, &again.sha256));
     let unpacked = place.store.stage(&packed.file).unwrap();

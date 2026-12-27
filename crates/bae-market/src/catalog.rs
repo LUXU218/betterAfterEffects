@@ -11,7 +11,7 @@ use bae_update::signature::{Statement, to_hex};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 
-use crate::{Level, Problem};
+use crate::{Level, Problem, Repository};
 
 /// What the statement is about, so that no other signature of ours fits.
 pub const PRODUCT: &str = "BAE-MARKET";
@@ -85,6 +85,7 @@ pub struct Remote {
 pub struct Release {
     pub version: semver::Version,
     /// `2026-12-28`.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub published: String,
     /// Which BAE it needs.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -101,6 +102,22 @@ pub struct Release {
     pub permissions: Vec<String>,
     #[serde(default, skip_serializing_if = "Words::is_empty")]
     pub changes: Words,
+    /// Who looked at it before it was listed. (Its author does not say.)
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub review: Option<Review>,
+}
+
+/// How a version was looked at.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Review {
+    /// Somebody read it, its source if it has one.
+    Person,
+    /// It passed the checks. Only what carries no code is listed that way.
+    Machine,
+    /// Whatever a later BAE knows.
+    #[serde(other)]
+    Other,
 }
 
 impl Release {
@@ -142,6 +159,9 @@ pub struct Listing {
     pub cover: Option<Remote>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub screenshots: Vec<Remote>,
+    /// Its new versions are taken from the releases of this repository.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follow: Option<Repository>,
     /// The newest first.
     pub versions: Vec<Release>,
 }
@@ -194,6 +214,7 @@ pub struct Catalog {
     /// When: `2026-12-28`.
     pub published: String,
     pub plugins: Vec<Listing>,
+    /// By the id of a plug-in, or by a whole repository ([`Repository::key`]).
     pub withdrawn: BTreeMap<String, Withdrawn>,
 }
 
@@ -254,6 +275,25 @@ impl Catalog {
 
     pub fn get(&self, id: &str) -> Option<&Listing> {
         self.plugins.iter().find(|p| p.id == id)
+    }
+
+    /// Whether the plug-in `id` of this repository is in the market.
+    pub fn has_from(&self, id: &str, repository: &Repository) -> bool {
+        self.get(id)
+            .is_some_and(|p| p.follow.as_ref() == Some(repository))
+    }
+
+    /// Why nobody is to have this version of `id` any more, by its id or by the `repository` it
+    /// came from.
+    pub fn stopped(
+        &self,
+        id: &str,
+        version: &semver::Version,
+        repository: Option<&Repository>,
+    ) -> Option<&Withdrawn> {
+        let by_id = self.withdrawn.get(id);
+        let by_repository = repository.and_then(|r| self.withdrawn.get(&r.key()));
+        (by_id.into_iter().chain(by_repository)).find(|w| w.is(version))
     }
 
     /// Those this BAE can have that `text` is about, the best first; all by name if it is empty.

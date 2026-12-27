@@ -7,7 +7,10 @@ use std::sync::{Arc, Mutex, MutexGuard, mpsc};
 use std::time::{Duration, Instant};
 
 use bae_market::catalog::Remote;
-use bae_market::{Ask, Catalog, Installed, Level, Market, Origin, Problem, Source, Staged, Update};
+use bae_market::{
+    Address, Ask, Catalog, Installed, Level, Listing, Market, Origin, Problem, Release, Repository,
+    Source, Staged, Update,
+};
 use bae_plugin::PluginRuntime;
 
 /// A catalog that old is asked for again when the panel is shown.
@@ -25,27 +28,38 @@ pub enum Picture {
 }
 
 /// Something being installed.
+#[derive(Clone, Default)]
 pub struct Job {
     stop: Arc<AtomicBool>,
     done: Arc<AtomicU64>,
-    size: u64,
+    /// 0 while nobody knows it.
+    size: Arc<AtomicU64>,
 }
 
 impl Job {
     /// How much of it is here, 0 to 1.
     pub fn progress(&self) -> f32 {
-        match self.size {
-            0 => 1.0,
+        match self.size.load(Ordering::Relaxed) {
+            0 => 0.0,
             size => (self.done.load(Ordering::Relaxed) as f32 / size as f32).min(1.0),
         }
     }
+}
+
+/// What is to be installed.
+enum What {
+    Listed(Box<(Listing, Release)>),
+    Newer(Box<Update>),
+    /// Out of a repository that is not in the market.
+    Repository(Address),
 }
 
 /// A plug-in with code, before it is installed: the user is asked.
 pub struct Asked {
     pub staged: Staged,
     pub ask: Ask,
-    listed: bool,
+    origin: Origin,
+    job: String,
 }
 
 #[derive(Default)]
@@ -58,8 +72,13 @@ pub struct State {
     looked: Option<Instant>,
     pub installed: Arc<Vec<Installed>>,
     pub updates: Arc<Vec<Update>>,
+    /// What there is in repositories, as of the last look.
+    followed: Vec<Update>,
+    /// Installed from a repository that is somebody else's now: whose, by id.
+    pub moved: HashMap<String, (Repository, String)>,
+    /// By id, or by the repository ([`Repository::key`]).
     pub jobs: HashMap<String, Job>,
-    /// What went wrong the last time, by id.
+    /// What went wrong the last time, by the same.
     pub failed: HashMap<String, String>,
     /// Something was said that concerns no single plug-in.
     pub notice: Option<String>,
@@ -75,6 +94,11 @@ impl State {
 
     pub fn update(&self, id: &str) -> Option<&Update> {
         self.updates.iter().find(|u| u.installed.id() == id)
+    }
+
+    /// What is installed out of `repository`.
+    pub fn installed_from(&self, repository: &Repository) -> Option<&Installed> {
+        (self.installed.iter()).find(|i| i.record.origin.repository() == Some(repository))
     }
 }
 
@@ -173,7 +197,31 @@ impl Service {
             drop(state);
             me.read_installed();
             me.told();
+            me.follow();
         });
+    }
+
+    /// Asks the repositories that something was installed from.
+    fn follow(&self) {
+        let catalog = self.state().catalog.clone();
+        let (mut followed, mut moved) = (Vec::new(), HashMap::new());
+        for (installed, update) in self.market.follow(catalog.as_deref()) {
+            match update {
+                Ok(update) => followed.push(update),
+                Err(problem) => {
+                    let said = problem.sentence();
+                    tracing::info!("{}: {said}", installed.id());
+                    if let Problem::Moved(_, to) = problem {
+                        moved.insert(installed.id().to_owned(), (to, said));
+                    }
+                }
+            }
+        }
+        let mut state = self.state();
+        (state.followed, state.moved) = (followed, moved);
+        drop(state);
+        self.read_installed();
+        self.told();
     }
 
     fn withdraw(&self, catalog: &Catalog) {
@@ -197,8 +245,27 @@ impl Service {
     fn read_installed(&self) {
         let installed = Arc::new(self.market.store.all());
         let catalog = self.state().catalog.clone();
-        let updates = catalog.map(|c| self.market.updates(&c)).unwrap_or_default();
+        let mut updates = catalog.map(|c| self.market.updates(&c)).unwrap_or_default();
         let mut state = self.state();
+        // (What was updated or removed since is no news.)
+        let still = |update: &&Update| {
+            let now = installed.iter().find(|i| i.id() == update.installed.id());
+            now.is_some_and(|i| i.record == update.installed.record)
+        };
+        updates.extend(state.followed.iter().filter(still).cloned());
+        let from = |id: &String| {
+            Some(
+                installed
+                    .iter()
+                    .find(|i| i.id() == id)?
+                    .record
+                    .origin
+                    .clone(),
+            )
+        };
+        state.moved.retain(|id, (to, _)| {
+            from(id).is_some_and(|o| o.repository().is_some_and(|r| r != to))
+        });
         state.installed = installed;
         state.updates = Arc::new(updates);
     }
@@ -216,45 +283,84 @@ impl Service {
     /// Fetches the newest version of a plug-in and installs it. With code in it, the user is
     /// asked in between.
     pub fn install(self: &Arc<Self>, id: &str) {
-        let mut state = self.state();
-        let listing = (state.catalog.as_ref()).and_then(|c| c.get(id)).cloned();
-        let Some((listing, release)) = listing.and_then(|l| Some((l.clone(), l.newest()?.clone())))
-        else {
-            return;
+        let state = self.state();
+        let listing = (state.catalog.as_ref()).and_then(|c| c.get(id));
+        let what = match (state.update(id), listing) {
+            (Some(update), _) => What::Newer(Box::new(update.clone())),
+            (None, Some(listing)) => {
+                let Some(release) = listing.newest().cloned() else {
+                    return;
+                };
+                What::Listed(Box::new((listing.clone(), release)))
+            }
+            (None, None) => return,
         };
-        if state.jobs.contains_key(id) {
+        drop(state);
+        self.begin(id.to_owned(), what);
+    }
+
+    /// The same out of a repository on GitHub.
+    pub fn install_from(self: &Arc<Self>, address: &Address) {
+        let key = address.repository.key();
+        self.begin(key, What::Repository(address.clone()));
+    }
+
+    fn begin(self: &Arc<Self>, key: String, what: What) {
+        let mut state = self.state();
+        if state.jobs.contains_key(&key) {
             return;
         }
-        state.failed.remove(id);
-        let stop = Arc::new(AtomicBool::new(false));
-        let done = Arc::new(AtomicU64::new(0));
-        let size = release.package.size;
-        state.jobs.insert(
-            id.to_owned(),
-            Job {
-                stop: stop.clone(),
-                done: done.clone(),
-                size,
-            },
-        );
+        state.failed.remove(&key);
+        let job = Job::default();
+        state.jobs.insert(key.clone(), job.clone());
         drop(state);
         self.thread("bae-market-install", move |me| {
-            let at = |bytes| {
-                if done.swap(bytes, Ordering::Relaxed) != bytes {
-                    me.told();
-                }
-            };
-            let fetched = me.market.fetch(&listing, &release, &stop, &at);
-            at(size);
-            let result = fetched.and_then(|staged| me.put(staged, true));
-            me.finish(&listing.id, result);
+            let result = me
+                .fetch(&what, &job)
+                .and_then(|(staged, origin)| me.put(staged, origin, &key));
+            me.finish(&key, result);
         });
+    }
+
+    fn fetch(&self, what: &What, job: &Job) -> Result<(Staged, Origin), Problem> {
+        let at = |bytes| {
+            if job.done.swap(bytes, Ordering::Relaxed) != bytes {
+                self.told();
+            }
+        };
+        let is = |size: u64| job.size.store(size, Ordering::Relaxed);
+        let catalog = self.state().catalog.clone();
+        let staged = match what {
+            What::Listed(from) => {
+                let (listing, release) = &**from;
+                is(release.package.size);
+                let staged = self.market.fetch(listing, release, &job.stop, &at)?;
+                (staged, self.market.origin())
+            }
+            What::Newer(update) => {
+                is(update.size().unwrap_or(0));
+                (self.market).fetch_update(update, catalog.as_deref(), &job.stop, &at)?
+            }
+            What::Repository(address) => {
+                let found = self.market.find(address)?;
+                is(found.size().unwrap_or(0));
+                let catalog = catalog.as_deref();
+                let staged = (self.market).fetch_found(&found, catalog, &job.stop, &at)?;
+                (staged, found.origin())
+            }
+        };
+        at(job.size.load(Ordering::Relaxed));
+        Ok(staged)
     }
 
     /// Installs a `.baeplugin` or a folder the user gave.
     pub fn install_file(self: &Arc<Self>, path: PathBuf) {
         self.thread("bae-market-file", move |me| {
-            let result = me.market.store.stage(&path).and_then(|s| me.put(s, false));
+            let staged = me.market.store.stage(&path);
+            let result = staged.and_then(|s| {
+                let id = s.id().to_owned();
+                me.put(s, Origin::File, &id)
+            });
             if let Err(problem) = result {
                 let name = path.file_name().unwrap_or_default().to_string_lossy();
                 me.state().notice = Some(format!("{name}: {}", problem.sentence()));
@@ -264,35 +370,33 @@ impl Service {
     }
 
     /// Installs it, or has the user asked. `false`: they are being asked.
-    fn put(&self, staged: Staged, listed: bool) -> Result<bool, Problem> {
+    fn put(&self, staged: Staged, origin: Origin, job: &str) -> Result<bool, Problem> {
         staged.fits()?;
+        // (The very same again wants no other answer.)
+        let before = self.market.store.get(staged.id()).ok();
+        let approved = before.and_then(|b| b.record.approval);
         if let Some(ask) = staged.ask() {
-            // (An update that wants what was approved already.)
-            let before = self.market.store.get(staged.id()).ok();
-            let approved = before.and_then(|b| b.record.approval);
             if approved.as_deref() != Some(ask.approval.as_str()) {
                 self.state().asked = Some(Asked {
                     staged,
                     ask,
-                    listed,
+                    origin,
+                    job: job.to_owned(),
                 });
                 return Ok(false);
             }
         }
-        self.put_approved(staged, listed, None)?;
+        self.put_approved(staged, origin, approved.as_deref())?;
         Ok(true)
     }
 
     fn put_approved(
         &self,
         staged: Staged,
-        listed: bool,
+        origin: Origin,
         approval: Option<&str>,
     ) -> Result<(), Problem> {
-        match listed {
-            true => self.market.install(staged, approval)?,
-            false => self.market.store.install(staged, Origin::File, approval)?,
-        };
+        self.market.store.install(staged, origin, approval)?;
         self.load_again();
         Ok(())
     }
@@ -303,7 +407,9 @@ impl Service {
             state.jobs.remove(id);
         }
         match result {
-            Err(Problem::Fetching(bae_update::Problem::Stopped)) | Ok(_) => {}
+            Ok(_)
+            | Err(Problem::Fetching(bae_update::Problem::Stopped))
+            | Err(Problem::GitHub(bae_update::Problem::Stopped)) => {}
             Err(problem) => {
                 tracing::warn!("{id} is not installed: {problem:?}");
                 state.failed.insert(id.to_owned(), problem.sentence());
@@ -318,15 +424,14 @@ impl Service {
         let Some(asked) = self.state().asked.take() else {
             return;
         };
-        let id = asked.staged.id().to_owned();
         if !yes {
-            self.finish(&id, Ok(true));
+            self.finish(&asked.job, Ok(true));
             return;
         }
         self.thread("bae-market-install", move |me| {
             let approval = asked.ask.approval.clone();
-            let done = me.put_approved(asked.staged, asked.listed, Some(&approval));
-            me.finish(&id, done.map(|()| true));
+            let done = me.put_approved(asked.staged, asked.origin, Some(&approval));
+            me.finish(&asked.job, done.map(|()| true));
         });
     }
 

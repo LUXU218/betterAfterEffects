@@ -7,8 +7,9 @@ use std::path::{Path, PathBuf};
 use bae_plugin::PluginManifest;
 use bae_update::signature::measure;
 
-use crate::catalog::{Author, Kind, Listing, Release, Remote, Words};
-use crate::{Grant, Level, Problem, Staged, files};
+use crate::catalog::{Author, Kind, Listing, Remote, Words};
+use crate::github::Address;
+use crate::{Level, Problem, Staged, files};
 
 /// Pictures are looked at in a list of many.
 const LARGEST_PICTURE: u64 = 400_000;
@@ -35,12 +36,14 @@ fn missing(what: &str) -> Problem {
 }
 
 /// Lists `package`, which is what `staged` was unpacked from, in the market's folder `market`.
-/// `url` is where the package can be downloaded; without one it is copied into the folder.
+/// `url` is where the package can be downloaded; without one it is copied into the folder. Is it
+/// in a release on GitHub and `follow` set, the versions after it are taken from there.
 /// `today` is `2026-12-28`. A version that is listed already is written anew.
 pub fn enter(
     staged: &Staged,
     package: &Path,
     url: Option<&str>,
+    follow: bool,
     market: &Path,
     today: &str,
 ) -> Result<Entry, Problem> {
@@ -51,6 +54,12 @@ pub fn enter(
     let about = about.ok_or_else(|| missing("[market]"))?;
     let words = |en: &str, path: &[&str]| Words::new(en, locale.get(path));
     let (size, sha256) = measure(package)?;
+    let follow = match url {
+        Some(url) if follow && url.contains("/releases/download/") => {
+            Address::parse(url)?.map(|address| address.repository)
+        }
+        _ => None,
+    };
     let url = match url {
         Some(url) if url.starts_with("https://") => url.to_owned(),
         Some(_) => return Err(missing("an address that begins with https://")),
@@ -84,19 +93,7 @@ pub fn enter(
     };
     let author = plugin.authors.first();
     let author = author.ok_or_else(|| missing("authors"))?;
-    let release = Release {
-        version: plugin.version.clone(),
-        published: today.to_owned(),
-        bae: plugin.host.clone(),
-        platforms: plugin.platforms.clone(),
-        package: Remote { url, size, sha256 },
-        fingerprint: staged.fingerprint.clone(),
-        level: staged.level(),
-        permissions: (staged.ask().into_iter().flat_map(|ask| ask.grants))
-            .map(|grant: Grant| grant.key)
-            .collect(),
-        changes: words(&about.changes, &["market", "changes"]),
-    };
+    let release = crate::pack::release(staged, Remote { url, size, sha256 }, today);
     let file = market.join("entries").join(format!("{id}.json"));
     let before = match fs::read(&file) {
         Ok(text) => {
@@ -132,6 +129,7 @@ pub fn enter(
             .iter()
             .map(picture)
             .collect::<Result<_, _>>()?,
+        follow,
         versions,
     };
     if listing.summary.is_empty() {

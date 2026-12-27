@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use bae_plugin::{DirSource, Package, PluginManifest, id};
 
 use crate::files;
-use crate::{Ask, Level, Problem};
+use crate::{Ask, Level, Problem, Repository};
 
 /// A package that is not installed yet. Its files go when this does.
 #[derive(Debug)]
@@ -19,6 +19,8 @@ pub struct Staged {
     /// Bytes of all files, unpacked.
     pub size: u64,
     pub(crate) files: Vec<(String, PathBuf)>,
+    /// Whose it is, when nobody looked at it but this BAE.
+    from: Option<Repository>,
 }
 
 /// A folder that is removed again.
@@ -47,6 +49,15 @@ impl Staged {
     /// Unpacks `from`, a folder or a `.baeplugin`, into a new folder in `root`, and loads it to
     /// see that it works. Nothing in it is run.
     pub fn new(from: &Path, root: &Path) -> Result<Self, Problem> {
+        Self::unpack(from, root, false)
+    }
+
+    /// The same with the source of a repository, of which only a part is the plug-in.
+    pub fn of_source(zip: &Path, root: &Path) -> Result<Self, Problem> {
+        Self::unpack(zip, root, true)
+    }
+
+    fn unpack(from: &Path, root: &Path, source: bool) -> Result<Self, Problem> {
         let is_folder = fs::metadata(from)?.is_dir();
         let inside = match is_folder {
             true => None,
@@ -71,6 +82,7 @@ impl Staged {
                     _ => Problem::from(e).at(root),
                 })?;
         }
+        files::sweep(&folder.0, source)?;
         Self::look(folder)
     }
 
@@ -91,7 +103,19 @@ impl Staged {
             fingerprint,
             size,
             files,
+            from: None,
         })
+    }
+
+    /// The same as coming from `repository`: an approval is for that one only.
+    pub(crate) fn from(mut self, repository: Repository) -> Self {
+        self.from = Some(repository);
+        self
+    }
+
+    /// The repository it is from. (What the market has is not from one.)
+    pub fn repository(&self) -> Option<&Repository> {
+        self.from.as_ref()
     }
 
     pub fn manifest(&self) -> &PluginManifest {
@@ -108,7 +132,7 @@ impl Staged {
 
     /// What the user has to approve, if anything.
     pub fn ask(&self) -> Option<Ask> {
-        Ask::of(self.manifest(), &self.fingerprint)
+        Ask::of(self.manifest(), &self.fingerprint, self.repository())
     }
 
     /// Where it is now.

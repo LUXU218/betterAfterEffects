@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use bae_market::{Installed, Origin};
+use bae_market::{Address, Installed, Origin};
 use bae_ui::theme::{self, color};
 use bae_ui::{Accessible as _, dialog, tr, widgets};
 use egui::{Align, Layout, Rect, Sense, Ui, UiBuilder, pos2, vec2};
@@ -104,9 +104,17 @@ impl MarketPanel {
         self.remove_ui(&mut row, service, id, name);
         self.begin_ui(&mut row, plugin);
         let offer = offer(service, id);
+        let moved = service.state().moved.get(id).cloned();
         if matches!(offer, Offer::Update | Offer::Working(_)) && offer_button(&mut row, offer, name)
         {
             Self::take(service, offer, id);
+        } else if let Some((to, _)) = &moved
+            && dialog::pill(&mut row, tr("Update from There"), false, true).clicked()
+        {
+            service.install_from(&Address {
+                repository: to.clone(),
+                tag: None,
+            });
         }
         let left = picture.right() + 12.0;
         let room = row.min_rect().left() - left - 10.0;
@@ -120,7 +128,7 @@ impl MarketPanel {
         let line = |y: f32| pos2(left, rect.center().y + y);
         widgets::clipped_text(p, line(-9.0), name, bold, ink, room);
         let failed = service.state().failed.get(id).cloned();
-        let (about, ink) = match failed {
+        let (about, ink) = match failed.or(moved.map(|(_, said)| said)) {
             Some(problem) => (problem, color::TRAFFIC_CLOSE),
             None => (about(service, plugin), color::TEXT_DIM),
         };
@@ -153,15 +161,17 @@ impl MarketPanel {
 fn about(service: &Service, plugin: &Installed) -> String {
     let state = service.state();
     let mut parts = vec![match state.update(plugin.id()) {
-        Some(update) => format!("{} → {}", plugin.record.version, update.release.version),
+        Some(update) => format!("{} → {}", plugin.record.version, update.version),
         None => plugin.record.version.to_string(),
     }];
     let authors = &plugin.manifest.plugin.authors;
     if !authors.is_empty() {
         parts.push(authors.join(", "));
     }
-    if plugin.record.origin == Origin::File {
-        parts.push(tr("from a file").to_owned());
+    match &plugin.record.origin {
+        Origin::File => parts.push(tr("from a file").to_owned()),
+        Origin::GitHub { repository, .. } => parts.push(format!("GitHub: {repository}")),
+        Origin::Catalog(_) => {}
     }
     if !plugin.enabled {
         parts.push(tr("Disabled").to_owned());

@@ -8,6 +8,8 @@
 //!   for exactly these files and permissions ([`Ask::approval`]).
 //! - [`Market`] has the signed [`Catalog`] of what there is, and fetches from it. Every file is
 //!   compared with what the catalog says of it, so it does not matter which server had it.
+//! - A repository on GitHub that is not in the market is installed from, too ([`Market::find`]),
+//!   under the same rules. Nobody but this BAE looked at it, and that is said.
 //! - No package can have anything run while it is installed, updated or removed.
 //!
 //! None of it needs a window: `bae plugin` ([`MarketModule`]), the interface and agents use
@@ -19,6 +21,7 @@ pub mod catalog;
 mod command;
 mod entry;
 mod files;
+pub mod github;
 mod market;
 mod pack;
 mod problem;
@@ -27,10 +30,11 @@ mod store;
 mod words;
 
 pub use ask::{Ask, Grant, Level};
-pub use catalog::{Catalog, Listing, Release};
+pub use catalog::{Catalog, Listing, Release, Review};
 pub use command::MarketModule;
 pub use entry::{Entry, enter};
-pub use market::{Market, Source, Update};
+pub use github::{Address, Found, Repository};
+pub use market::{Market, Source, Update, UpdateFrom};
 pub use pack::{Packed, pack};
 pub use problem::Problem;
 pub use staged::Staged;

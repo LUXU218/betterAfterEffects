@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use bae_market::{Listing, Release};
+use bae_market::{Listing, Release, Review};
 use bae_ui::icons::{self, Icon};
 use bae_ui::theme::{self, color};
 use bae_ui::{Accessible as _, dialog, tr, widgets};
@@ -282,6 +282,11 @@ fn facts_ui(ui: &mut Ui, listing: &Listing, release: &Release) {
             fact("License", &listing.license);
             if let Some(needs) = &release.bae {
                 fact("Needs BAE", &needs.to_string());
+            }
+            match release.review {
+                Some(Review::Person) => fact("Checked", tr("by a person")),
+                Some(Review::Machine) => fact("Checked", tr("by machine")),
+                Some(Review::Other) | None => {}
             }
             if let Some(source) = &listing.repository
                 && widgets::link(ui, tr("Source Code")).clicked()
