@@ -96,6 +96,72 @@ pub(crate) const ZH: &[(&str, &str)] = &[
         "BAE 没有权限写进这个文件夹：{what}",
     ),
     ("It did not work: {what}", "没有成功：{what}"),
+    // Repositories on GitHub.
+    (
+        "An address with a name or a password in it is not taken. Only public repositories can be installed from, without signing in.",
+        "地址里带着用户名或密码，不能用。只能装公开的仓库，不需要登录。",
+    ),
+    (
+        "BAE installs only from repositories on github.com: owner/repository. This is not one: {what}",
+        "只能从 github.com 上的仓库安装，写成 作者/仓库。这个不是：{what}",
+    ),
+    (
+        "GitHub has no {what} that everybody can see. Is the name right, is the repository public, is there such a version?",
+        "GitHub 上看不到 {what}：可能名字不对、仓库不公开，或者没有这一版。",
+    ),
+    (
+        "Nothing was released in {what} yet, so there is nothing to install.",
+        "{what} 还没有发布过 Release，没有东西可装。",
+    ),
+    ("GitHub does not answer. {what}", "连不上 GitHub。{what}"),
+    (
+        "Not installed: the release says there is a package, and there is none.",
+        "没有安装：这个 Release 说有安装包，其实没有。",
+    ),
+    (
+        "Not installed: the release is called {what}",
+        "没有安装：这个 Release 叫 {what}",
+    ),
+    (
+        ", the plug-in in it says it is {what}. Its author has to mend that.",
+        "，里面的插件写的却是 {what}，要作者改。",
+    ),
+    (
+        "Not installed: the package is not what its release says it is. It was deleted.",
+        "没有安装：安装包和它的 Release 里写的不一样，已经删掉。",
+    ),
+    (
+        "Not installed: the plug-in is for a newer BAE. Update BAE first.",
+        "没有安装：这个插件要新一点的 BAE，请先更新 BAE。",
+    ),
+    (
+        "Not installed: “{what}” is in the plug-in market. Install it from there.",
+        "没有安装：“{what}”已经在插件市场里，请从市场安装。",
+    ),
+    (
+        "Not installed: “{what}” is installed already, from ",
+        "没有安装：“{what}”已经装过，来自",
+    ),
+    ("a file", "文件"),
+    ("the plug-in market", "插件市场"),
+    (". Remove that one first.", "。请先卸载那一个。"),
+    (
+        "Not installed: it was withdrawn. {what}",
+        "没有安装：它已被撤下。{what}",
+    ),
+    ("Its repository was {what}", "它的仓库原来是 {what}"),
+    (
+        " and is {what} now: somebody else's. It is not updated from there unless you want it.",
+        "，现在变成了别人的 {what}。你不同意就不从那里更新。",
+    ),
+    (
+        "It is {repository}'s, from GitHub. Nobody at BAE has looked at it.",
+        "它来自 GitHub 上的 {repository}，没有经过我们检查。",
+    ),
+    (
+        "Put both files into the release: people install from the repository by the small one.",
+        "两个文件一起放进 Release：别人从你的仓库安装，靠的是小的那个。",
+    ),
     // What a plug-in could do.
     ("See nothing of your project", "看不到你的工程"),
     ("Read the open project", "读取打开的工程"),

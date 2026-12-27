@@ -17,6 +17,7 @@ use clap::{Arg, ArgAction, ArgMatches, Command, value_parser};
 use serde_json::{Value, json};
 
 use crate::catalog::{Catalog, Listing};
+use crate::github::Address;
 use crate::{Ask, Done, Installed, Level, Market, Origin, Problem, Source, Staged, Store};
 
 /// Somebody has to approve first.
@@ -70,9 +71,10 @@ fn arguments(cmd: Command) -> Command {
     };
     cmd.subcommand(
         Command::new("install")
-            .about("Install a plugin from a .baeplugin file or a folder")
+            .about("Install a plugin from the market, a file, a folder or a repository on GitHub")
             .arg(package(
-                "A .baeplugin file, or a folder with bae-plugin.toml",
+                "An id in the market, a .baeplugin file, a folder with bae-plugin.toml, or \
+                 owner/repository[@version] on GitHub (the address of its page, too)",
             ))
             .arg(
                 Arg::new("approve")
@@ -103,7 +105,7 @@ fn arguments(cmd: Command) -> Command {
     )
     .subcommand(
         Command::new("update")
-            .about("Update plugins that came from the market")
+            .about("Update plugins, each from where it was installed from")
             .arg(
                 Arg::new("id")
                     .value_name("ID")
@@ -141,7 +143,7 @@ fn arguments(cmd: Command) -> Command {
         Command::new("info")
             .about("Show what a package contains and what it asks for")
             .arg(package(
-                "A .baeplugin file, a folder, or the id of an installed plugin",
+                "As for `install`, or the id of an installed plugin",
             ))
             .arg(json()),
     )
@@ -162,6 +164,14 @@ fn arguments(cmd: Command) -> Command {
                     .long("url")
                     .value_name("URL")
                     .help("Where it can be downloaded; without it, it is copied into the folder"),
+            )
+            .arg(
+                Arg::new("no-follow")
+                    .long("no-follow")
+                    .action(ArgAction::SetTrue)
+                    .help(
+                        "Do not have the market take later releases of that repository by itself",
+                    ),
             )
             .arg(json()),
     )
@@ -287,37 +297,64 @@ fn old(catalog: &Catalog) -> String {
     tr("This is the list of {date}.").replace("{date}", &catalog.published)
 }
 
-/// Fetches the newest version of `listing`, telling how far it is.
+/// The catalog, if there is one: a repository can be installed from without it.
+fn any_catalog(market: &Market) -> Option<Catalog> {
+    catalog(market)
+        .inspect_err(|problem| eprintln!("{}", problem.sentence()))
+        .ok()
+}
+
+/// Nobody ends it but the user, with the whole program.
+fn never() -> std::sync::atomic::AtomicBool {
+    std::sync::atomic::AtomicBool::new(false)
+}
+
+/// Fetches the newest version of `listing`.
 fn fetch(market: &Market, listing: &Listing) -> Result<Staged, Problem> {
     let release = (listing.newest()).ok_or_else(|| Problem::NotInCatalog(listing.id.clone()))?;
-    let stop = std::sync::atomic::AtomicBool::new(false);
-    market.fetch(listing, release, &stop, &|_| {})
+    market.fetch(listing, release, &never(), &|_| {})
+}
+
+/// What `from` names, unpacked, where it is from, and how to name exactly that again: an id in
+/// the market, a file or a folder, a repository.
+fn stage(market: &Market, from: &Path) -> Result<(Staged, Origin, String), Problem> {
+    if let Some(id) = as_id(from) {
+        let catalog = catalog(market)?;
+        let listing = catalog.get(id);
+        let listing = listing.ok_or_else(|| Problem::NotInCatalog(id.to_owned()))?;
+        return Ok((fetch(market, listing)?, market.origin(), id.to_owned()));
+    }
+    let address = match from.to_str().filter(|_| !from.exists()) {
+        Some(text) => Address::parse(text)?,
+        None => None,
+    };
+    let Some(address) = address else {
+        return Ok((market.store.stage(from)?, Origin::File, quoted(from)));
+    };
+    let found = market.find(&address)?;
+    let catalog = any_catalog(market);
+    let staged = market.fetch_found(&found, catalog.as_ref(), &never(), &|_| {})?;
+    Ok((staged, found.origin(), found.address().to_string()))
 }
 
 fn install(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
-    let from = path(matches);
-    let (staged, listed) = match as_id(from) {
-        Some(id) => {
-            let catalog = catalog(market)?;
-            let listing = catalog.get(id);
-            let listing = listing.ok_or_else(|| Problem::NotInCatalog(id.to_owned()))?;
-            (fetch(market, listing)?, true)
-        }
-        None => (market.store.stage(from)?, false),
-    };
+    let (staged, origin, again) = stage(market, path(matches))?;
     let approval = matches.get_one::<String>("approve").map(String::as_str);
-    let (text, json) = match put(market, staged, listed, approval)? {
+    let (text, json) = match put(market, staged, origin, approval)? {
         Put::Done { text, json } => (format!("{text}\n{}", tr(LATER)), json),
         Put::Ask { about, ask } => {
-            let again = format!(
-                "bae plugin install {} --approve {}",
-                quoted(from),
-                ask.approval
-            );
+            let again = format!("bae plugin install {again} --approve {}", ask.approval);
             return Ok(approve(&about, &ask, &again));
         }
     };
     Ok(Answer::new(text, json))
+}
+
+/// Whose it is, when nobody looked at it: `From owner/name on GitHub. We did not check it.`
+fn unchecked(staged: &Staged) -> Option<String> {
+    let from = staged.repository()?.to_string();
+    let text = tr("It is {repository}'s, from GitHub. Nobody at BAE has looked at it.");
+    Some(text.replace("{repository}", &from))
 }
 
 enum Put {
@@ -328,17 +365,18 @@ enum Put {
 fn put(
     market: &Market,
     staged: Staged,
-    listed: bool,
+    origin: Origin,
     approval: Option<&str>,
 ) -> Result<Put, Problem> {
     let (id, version) = (staged.id().to_owned(), staged.package.version().to_string());
     let name = name(staged.manifest(), &staged.package.locale);
-    let about = summary(staged.manifest(), &staged.package.locale);
-    let done = match listed {
-        true => market.install(staged, approval),
-        false => market.store.install(staged, Origin::File, approval),
-    };
-    let done = match done {
+    let mut about = summary(staged.manifest(), &staged.package.locale);
+    let unchecked = unchecked(&staged);
+    if let Some(whose) = &unchecked {
+        about += &format!("\n{whose}");
+    }
+    let from = origin.clone();
+    let done = match market.store.install(staged, origin, approval) {
         Err(Problem::Approval(ask)) => return Ok(Put::Ask { about, ask }),
         done => done?,
     };
@@ -361,8 +399,11 @@ fn put(
             Some(before.to_string()),
         ),
     };
-    let json = json!({"status": status, "id": id, "version": version, "before": before});
-    Ok(Put::Done { text, json })
+    let text = [Some(text), unchecked].into_iter().flatten();
+    Ok(Put::Done {
+        text: text.collect::<Vec<_>>().join("\n"),
+        json: json!({"status": status, "id": id, "version": version, "before": before, "origin": from}),
+    })
 }
 
 fn search(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
@@ -413,34 +454,78 @@ fn search(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
 }
 
 fn update(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
-    let catalog = catalog(market)?;
     let ids: Vec<&String> = (matches.get_many("id").into_iter().flatten()).collect();
     for id in &ids {
         market.store.get(id)?;
     }
+    let wanted = |id: &str| ids.is_empty() || ids.iter().any(|i| *i == id);
+    // (Whoever has only what came from repositories needs no catalog.)
+    let catalog = match catalog(market) {
+        Err(problem)
+            if market
+                .store
+                .all()
+                .iter()
+                .any(|i| i.record.origin == market.origin()) =>
+        {
+            return Err(problem);
+        }
+        catalog => catalog.ok(),
+    };
     let (mut text, mut json) = (Vec::new(), Vec::new());
     let mut code = ExitCode::SUCCESS;
-    for update in market.updates(&catalog) {
+    let mut failed =
+        |text: &mut Vec<String>, json: &mut Vec<Value>, id: &str, problem: &Problem| {
+            text.push(format!("{id}: {}", problem.sentence()));
+            json.push(json!({
+                "status": "error", "id": id, "code": problem.code(), "message": problem.sentence(),
+            }));
+            ExitCode::from(1)
+        };
+    let mut updates = catalog
+        .as_ref()
+        .map_or_else(Vec::new, |c| market.updates(c));
+    // One that cannot be asked holds up nobody else.
+    for (installed, update) in market.follow(catalog.as_ref()) {
+        match update {
+            Ok(update) => updates.push(update),
+            Err(problem) if wanted(installed.id()) => {
+                code = failed(&mut text, &mut json, installed.id(), &problem);
+            }
+            Err(_) => {}
+        }
+    }
+    for update in updates {
         let id = update.installed.id();
-        if !ids.is_empty() && !ids.iter().any(|i| *i == id) {
+        if !wanted(id) {
             continue;
         }
         if matches.get_flag("check") {
+            let name = name(&update.installed.manifest, &update.installed.locale);
             let line = tr("{name}: {version} is there, installed is {before}.");
-            let line = line.replace("{name}", update.listing.name.get());
-            let line = line.replace("{version}", &update.release.version.to_string());
+            let line = line.replace("{name}", &name);
+            let line = line.replace("{version}", &update.version.to_string());
             text.push(line.replace("{before}", &update.installed.record.version.to_string()));
             json.push(json!({
                 "status": "available",
                 "id": id,
-                "version": update.release.version.to_string(),
+                "version": update.version.to_string(),
                 "before": update.installed.record.version.to_string(),
-                "changes": update.release.changes,
+                "changes": update.changes,
             }));
             continue;
         }
         let approval = update.installed.record.approval.as_deref();
-        match put(market, fetch(market, &update.listing)?, true, approval)? {
+        let fetched = market.fetch_update(&update, catalog.as_ref(), &never(), &|_| {});
+        let done = fetched.and_then(|(staged, origin)| put(market, staged, origin, approval));
+        let done = match done {
+            Ok(done) => done,
+            Err(problem) => {
+                code = failed(&mut text, &mut json, id, &problem);
+                continue;
+            }
+        };
+        match done {
             Put::Done {
                 text: line,
                 json: one,
@@ -450,7 +535,11 @@ fn update(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
             }
             // (The old one is used until then.)
             Put::Ask { about, ask } => {
-                let again = format!("bae plugin install {id} --approve {}", ask.approval);
+                let from = match &update.from {
+                    crate::UpdateFrom::Market(_) => id.to_owned(),
+                    crate::UpdateFrom::GitHub(found) => found.address().to_string(),
+                };
+                let again = format!("bae plugin install {from} --approve {}", ask.approval);
                 let asked = approve(&about, &ask, &again);
                 text.push(asked.text);
                 let mut one = asked.json;
@@ -564,16 +653,21 @@ fn pack(store: &Store, matches: &ArgMatches) -> Result<Answer, Problem> {
     let packed = crate::pack(&staged, &out.unwrap_or_else(|| PathBuf::from(".")))?;
     Ok(Answer::new(
         format!(
-            "{}\n  size   {}\n  sha256 {}",
+            "{}\n  size   {}\n  sha256 {}\n{}\n{}",
             packed.file.display(),
             packed.size,
-            packed.sha256
+            packed.sha256,
+            packed.note.display(),
+            tr(
+                "Put both files into the release: people install from the repository by the small one."
+            )
         ),
         json!({
             "status": "packed",
             "id": staged.id(),
             "version": staged.package.version().to_string(),
             "file": packed.file,
+            "note": packed.note,
             "size": packed.size,
             "sha256": packed.sha256,
         }),
@@ -585,7 +679,15 @@ fn release_entry(store: &Store, matches: &ArgMatches) -> Result<Answer, Problem>
     let staged = store.stage(package)?;
     let market = matches.get_one::<PathBuf>("market").expect("has a default");
     let url = matches.get_one::<String>("url").map(String::as_str);
-    let entry = crate::enter(&staged, package, url, market, &bae_platform::today())?;
+    let follow = !matches.get_flag("no-follow");
+    let entry = crate::enter(
+        &staged,
+        package,
+        url,
+        follow,
+        market,
+        &bae_platform::today(),
+    )?;
     let text = tr("{name} {version} is listed in {file}")
         .replace("{name}", entry.listing.name.get())
         .replace("{version}", &staged.package.version().to_string())
@@ -633,18 +735,10 @@ fn contents(manifest: &PluginManifest) -> Value {
 
 fn info(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
     let from = path(matches);
-    let Some(id) = as_id(from) else {
-        return Ok(info_package(&market.store.stage(from)?));
-    };
-    match market.store.get(id) {
-        Ok(installed) => Ok(info_installed(&installed)),
-        Err(Problem::NotInstalled(_)) => {
-            let catalog = catalog(market)?;
-            let listing = catalog.get(id);
-            let listing = listing.ok_or_else(|| Problem::NotInCatalog(id.to_owned()))?;
-            Ok(info_package(&fetch(market, listing)?))
-        }
-        Err(problem) => Err(problem),
+    match as_id(from).map(|id| market.store.get(id)) {
+        Some(Ok(installed)) => Ok(info_installed(&installed)),
+        None | Some(Err(Problem::NotInstalled(_))) => Ok(info_package(&stage(market, from)?.0)),
+        Some(Err(problem)) => Err(problem),
     }
 }
 
@@ -701,6 +795,10 @@ fn info_installed(installed: &Installed) -> Answer {
 
 fn info_package(staged: &Staged) -> Answer {
     let (mut text, mut json) = describe(staged.manifest(), &staged.package.locale);
+    if let Some(whose) = unchecked(staged) {
+        text += &format!("\n{whose}");
+        json["repository"] = json!(staged.repository());
+    }
     match staged.ask() {
         Some(ask) => {
             text += &format!("\n{}", tr(asks(ask.level)));

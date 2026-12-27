@@ -7,6 +7,8 @@ use bae_update::signature::to_hex;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest as _, Sha256};
 
+use crate::Repository;
+
 /// How much a plug-in can do.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -90,12 +92,17 @@ pub struct Ask {
     pub level: Level,
     pub grants: Vec<Grant>,
     /// The approval: of this version with these files and these permissions, of nothing else.
+    /// One that nobody looked at is approved from one repository.
     pub approval: String,
 }
 
 impl Ask {
     /// `None`: it carries no code, nobody has to be asked.
-    pub fn of(manifest: &PluginManifest, fingerprint: &str) -> Option<Self> {
+    pub fn of(
+        manifest: &PluginManifest,
+        fingerprint: &str,
+        from: Option<&Repository>,
+    ) -> Option<Self> {
         let level = Level::of(manifest);
         if level == Level::Content {
             return None;
@@ -106,6 +113,9 @@ impl Ask {
         hasher.update(format!("{id}\n{version}\n{fingerprint}\n"));
         for grant in &grants {
             hasher.update(format!("{}\n", grant.key));
+        }
+        if let Some(repository) = from {
+            hasher.update(format!("{}\n", repository.key()));
         }
         let hash = to_hex(&hasher.finalize());
         Some(Self {
@@ -206,17 +216,24 @@ mod tests {
     fn only_code_is_asked_for() {
         let preset = manifest("[[preset]]\nid = \"a\"\nname = \"A\"\nfile = \"a.baepreset\"");
         assert_eq!(Level::of(&preset), Level::Content);
-        assert_eq!(Ask::of(&preset, "f"), None);
+        assert_eq!(Ask::of(&preset, "f", None), None);
         let native = manifest("[native.libraries]\nmacos-aarch64 = \"a.dylib\"");
-        assert_eq!(Ask::of(&native, "f").unwrap().level, Level::Native);
+        assert_eq!(Ask::of(&native, "f", None).unwrap().level, Level::Native);
     }
 
     #[test]
     fn an_approval_is_for_these_files_and_permissions() {
         const SCRIPT: &str = "[script]\nentry = \"main.js\"\n";
         let ask = |more: &str, files: &str| {
-            Ask::of(&manifest(&format!("{SCRIPT}{more}")), files).unwrap()
+            Ask::of(&manifest(&format!("{SCRIPT}{more}")), files, None).unwrap()
         };
+        let from = |repository: &str| {
+            let repository = Repository::parse(repository);
+            Ask::of(&manifest(SCRIPT), "f", repository.as_ref()).unwrap()
+        };
+        assert_ne!(from("a/b").approval, ask("", "f").approval);
+        assert_ne!(from("a/b").approval, from("c/b").approval);
+        assert_eq!(from("a/b").approval, from("A/B").approval);
         let reads = ask("", "f");
         assert_eq!(reads.grants[0].key, "project:read");
         assert_eq!(reads.approval, ask("", "f").approval);

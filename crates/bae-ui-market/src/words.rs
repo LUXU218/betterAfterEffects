@@ -55,6 +55,22 @@ pub(crate) const ZH: &[(&str, &str)] = &[
         "还没有安装插件。也可以把 .baeplugin 文件拖到这里。",
     ),
     ("{n} plug-ins", "{n} 个插件"),
+    (
+        "Nothing was found. The address of a repository on GitHub can be pasted here, too.",
+        "没有找到。也可以把 GitHub 仓库的地址贴在这里。",
+    ),
+    (
+        "Install {repository} from GitHub",
+        "从 GitHub 安装 {repository}",
+    ),
+    (
+        "Published by {owner}. Nobody at BAE has looked at it.",
+        "由 {owner} 发布，没有经过我们检查。",
+    ),
+    ("Update from There", "从那里更新"),
+    ("Checked", "检查"),
+    ("by a person", "有人看过"),
+    ("by machine", "只有机器检查过"),
     ("Update All ({n})", "全部更新（{n}）"),
     ("from a file", "从文件安装"),
     (

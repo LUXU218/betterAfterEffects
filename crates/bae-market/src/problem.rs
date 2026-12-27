@@ -7,7 +7,8 @@ use bae_i18n::tr;
 use bae_plugin::Diagnostic;
 use bae_plugin::manifest::Misfit;
 
-use crate::Ask;
+use crate::catalog::Words;
+use crate::{Ask, Repository};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Problem {
@@ -48,6 +49,28 @@ pub enum Problem {
     Listing(String),
     /// On the way here.
     Fetching(bae_update::Problem),
+    /// The address of something BAE cannot install from. (Empty: it has a password in it.)
+    Address(String),
+    /// GitHub has no such repository or release for everybody.
+    NotOnGitHub(String),
+    /// Nothing was released there yet.
+    NoRelease(String),
+    /// On the way from there.
+    GitHub(bae_update::Problem),
+    /// A tag that names another version than the plug-in does.
+    Tag(String, String),
+    /// The package of a release is not what the release says it is.
+    NotAsNoted,
+    /// What the package says of itself is for a newer BAE.
+    NewerPackage,
+    /// It is in the market, and is had there.
+    InTheMarket(String),
+    /// It is installed from somewhere else. (Empty: from a file.)
+    FromElsewhere(String, String),
+    /// Nobody is to install it any more.
+    Withdrawn(Box<Words>),
+    /// The repository is somebody else's by now.
+    Moved(Repository, Repository),
     /// Another BAE is installing something.
     Busy,
     NoSpace,
@@ -98,7 +121,17 @@ impl Problem {
             Problem::Listing(_) => "not_complete",
             Problem::Fetching(bae_update::Problem::Damaged) => "damaged",
             Problem::Fetching(bae_update::Problem::Stopped) => "stopped",
-            Problem::Fetching(_) => "no_connection",
+            Problem::Fetching(_) | Problem::GitHub(_) => "no_connection",
+            Problem::Address(_) => "bad_address",
+            Problem::NotOnGitHub(_) => "not_on_github",
+            Problem::NoRelease(_) => "no_release",
+            Problem::Tag(..) => "tag_is_not_the_version",
+            Problem::NotAsNoted => "damaged",
+            Problem::NewerPackage => "package_needs_newer_bae",
+            Problem::InTheMarket(_) => "in_the_market",
+            Problem::FromElsewhere(..) => "installed_from_elsewhere",
+            Problem::Withdrawn(_) => "withdrawn",
+            Problem::Moved(..) => "repository_moved",
             Problem::Busy => "busy",
             Problem::NoSpace => "no_space",
             Problem::NoPermission(_) => "no_permission",
@@ -118,6 +151,8 @@ impl Problem {
                 | Problem::Invalid(_)
                 | Problem::Reserved(_)
                 | Problem::Listing(_)
+                | Problem::Tag(..)
+                | Problem::NotAsNoted
         )
     }
 
@@ -156,6 +191,25 @@ impl Problem {
             Problem::Fetching(bae_update::Problem::NoSpace) => tr("There is not enough disk space.").into(),
             Problem::Fetching(bae_update::Problem::NoPackage) => tr("The file is not there any more. Look again later.").into(),
             Problem::Fetching(other) => with("It did not work: {what}", &format!("{other:?}")),
+            Problem::Address(url) if url.is_empty() => tr("An address with a name or a password in it is not taken. Only public repositories can be installed from, without signing in.").into(),
+            Problem::Address(url) => with("BAE installs only from repositories on github.com: owner/repository. This is not one: {what}", url),
+            Problem::NotOnGitHub(what) => with("GitHub has no {what} that everybody can see. Is the name right, is the repository public, is there such a version?", what),
+            Problem::NoRelease(what) => with("Nothing was released in {what} yet, so there is nothing to install.", what),
+            Problem::GitHub(bae_update::Problem::Stopped) => tr("The download was stopped.").into(),
+            Problem::GitHub(bae_update::Problem::NoSpace) => tr("There is not enough disk space.").into(),
+            Problem::GitHub(bae_update::Problem::NoConnection(why)) => with("GitHub does not answer. {what}", why).trim_end().to_owned(),
+            Problem::GitHub(bae_update::Problem::NoPackage) => tr("Not installed: the release says there is a package, and there is none.").into(),
+            Problem::GitHub(other) => with("It did not work: {what}", &format!("{other:?}")),
+            Problem::Tag(tag, version) => with("Not installed: the release is called {what}", tag) + &with(", the plug-in in it says it is {what}. Its author has to mend that.", version),
+            Problem::NotAsNoted => tr("Not installed: the package is not what its release says it is. It was deleted.").into(),
+            Problem::NewerPackage => tr("Not installed: the plug-in is for a newer BAE. Update BAE first.").into(),
+            Problem::InTheMarket(id) => with("Not installed: “{what}” is in the plug-in market. Install it from there.", id),
+            Problem::FromElsewhere(id, from) => {
+                let from = if from.is_empty() { tr("a file") } else { from };
+                with("Not installed: “{what}” is installed already, from ", id) + from + tr(". Remove that one first.")
+            }
+            Problem::Withdrawn(why) => with("Not installed: it was withdrawn. {what}", why.get()),
+            Problem::Moved(from, to) => with("Its repository was {what}", &from.to_string()) + &with(" and is {what} now: somebody else's. It is not updated from there unless you want it.", &to.to_string()),
             Problem::Busy => tr("Another BAE is installing something. Try again in a moment.").into(),
             Problem::NoSpace => tr("There is not enough disk space.").into(),
             Problem::NoPermission(folder) => with("BAE may not write into this folder: {what}", &path(folder)),

@@ -48,10 +48,12 @@ const WITHOUT_EXTENSION: &[&str] = &[
     "changelog",
 ];
 
-/// Whether systems put it there, not the author.
+/// Whether systems put it there, not the author, or `bae plugin pack` did.
 fn is_litter(name: &str) -> bool {
+    let name = name.to_lowercase();
     name.starts_with('.')
-        || ["__macosx", "thumbs.db", "desktop.ini"].contains(&name.to_lowercase().as_str())
+        || ["__macosx", "thumbs.db", "desktop.ini", crate::github::NOTE].contains(&name.as_str())
+        || name.ends_with(".baeplugin")
 }
 
 fn has_a_use(path: &str) -> bool {
@@ -121,6 +123,27 @@ pub fn list(root: &Path) -> Result<Vec<(String, PathBuf)>, Problem> {
         }
     }
     Ok(found)
+}
+
+/// Deletes what [`list`] passes over: nothing is installed that is not in the fingerprint. From the
+/// `source` of a repository also what no plug-in has a use for: its author works on it with that.
+pub fn sweep(folder: &Path, source: bool) -> io::Result<()> {
+    for entry in fs::read_dir(folder)? {
+        let entry = entry?;
+        let (path, name) = (entry.path(), entry.file_name());
+        let name = name.to_string_lossy();
+        match entry.file_type()?.is_dir() {
+            true if is_litter(&name) => fs::remove_dir_all(&path)?,
+            true => {
+                sweep(&path, source)?;
+                // (Only an empty one goes.)
+                let _ = fs::remove_dir(&path);
+            }
+            false if is_litter(&name) || (source && !has_a_use(&name)) => fs::remove_file(&path)?,
+            false => {}
+        }
+    }
+    Ok(())
 }
 
 /// The names in a zip, before anything of it is written: whether it is a package and in which

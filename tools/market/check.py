@@ -115,6 +115,14 @@ def says(entry, name, others, before, f):
         was = old.get(version["version"])
         if was and was["package"]["sha256"] != version["package"]["sha256"]:
             f.wrong.append(f"{version['version']} is published and cannot become another file: make a new version")
+        if version.get("review") != (was or {}).get("review"):
+            f.wrong.append(f"{version['version']}: `review` is written by whoever reviews it")
+    follow = entry.get("follow")
+    releases = f"https://github.com/{follow}/releases/download/".lower()
+    if follow and not entry["versions"][0]["package"]["url"].lower().startswith(releases):
+        f.wrong.append(f"`follow` is {follow}, and the newest package is not in a release of it")
+    if before and before.get("follow") not in (None, follow):
+        f.look.append(f"new versions were taken from {before['follow']}, now from {follow}")
     if before and before.get("repository") != entry.get("repository"):
         f.look.append(f"another repository than before: {before.get('repository')}")
     if before and before["author"] != entry["author"]:

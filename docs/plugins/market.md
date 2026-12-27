@@ -52,7 +52,7 @@ tags = ["印刷", "网点"]
 
 ```sh
 bae plugin check com.example.halftone
-bae plugin pack com.example.halftone      # 得到 com.example.halftone-1.0.0.baeplugin
+bae plugin pack com.example.halftone      # 得到 com.example.halftone-1.0.0.baeplugin 和 bae-plugin.json
 bae plugin install com.example.halftone-1.0.0.baeplugin   # 自己先装上试试
 ```
 
@@ -60,7 +60,21 @@ bae plugin install com.example.halftone-1.0.0.baeplugin   # 自己先装上试�
 
 ## 3. 放到你自己的 Release
 
-在你的仓库新建一个 Release（比如 `v1.0.0`），把 `.baeplugin` 传上去，复制它的下载地址。放上去以后不要再换这个文件：市场按文件的指纹认它，换了就装不上。改了东西就发一个新版本。
+在你的仓库新建一个 Release，标签就是版本号（`v1.0.0`），把打包得到的**两个文件**都传上去：`.baeplugin` 是插件，`bae-plugin.json` 写着它的版本、大小和指纹，两个的名字都不要改。放上去以后不要再换文件：BAE 按指纹认它，换了就装不上。改了东西就发一个新版本。
+
+做到这一步，别人已经能装了，不用等我们：
+
+```sh
+bae plugin install example/halftone          # 最新的
+bae plugin install example/halftone@1.0.0    # 某一版
+```
+
+在 BAE 的插件市场里，把仓库地址贴进搜索框也一样。用户会看到这是谁的仓库、“没有经过我们检查”。
+
+- 一个仓库放一个插件，仓库要公开。
+- 忘了传 `bae-plugin.json`，BAE 会去拿这个标签的源代码，`bae-plugin.toml` 在最上面一层才行。
+
+想让人在市场里搜得到，接着做第 4 步。
 
 ## 4. 登记
 
@@ -71,7 +85,9 @@ bae plugin release-entry com.example.halftone-1.0.0.baeplugin \
   --url https://github.com/example/halftone/releases/download/v1.0.0/com.example.halftone-1.0.0.baeplugin
 ```
 
-它写好 `market/entries/com.example.halftone.json`，图放进 `market/pictures/`。提交这两处，开一个 PR 到 `dev`。别的文件都不用动，`market/catalog.signed` 也不要动，那是我们签名用的。
+它写好 `market/entries/com.example.halftone.json`，图放进 `market/pictures/`。提交这两处，开一个 PR 到 `dev`。别的文件都不用动。
+
+登记文件里有一行 `"follow": "example/halftone"`：以后的新版市场自己到这个仓库来收，你不用再开 PR。不想要就加 `--no-follow`。
 
 ## 5. 等检查
 
@@ -88,7 +104,9 @@ bae plugin release-entry com.example.halftone-1.0.0.baeplugin \
 
 ## 更新和撤下
 
-- **新版本**：改 `version`，写 `changes`，从第 2 步再走一遍。同一个登记文件会多出一个版本，旧的留着。
+- **新版本**：改 `version`，写 `changes`，打包，发一个新的 Release，就完了。市场每小时来看一次，检查过了自己收下。带脚本的，或者要的权限变多了，要等人看过源代码。
+- **版本号有规矩**：同样的参数画出来的画面变了，就升第一位（1.x 到 2.0）。其余的升后面两位。用户的 BAE 会自动装上 1.x 里的新版，到 2.0 要他们自己点：别人的工程不能自己变样。
+- **换了许可证、改了插件 ID**：市场不会自己收，照第 4 步重新交。
 - **撤下**：开一个 PR 删掉登记文件，写一句原因。已经装了的不受影响。
 - **有害的**我们会直接撤下，并在用户的 BAE 里停用，告诉他们原因。
 
@@ -109,3 +127,5 @@ bae plugin release-entry com.example.halftone-1.0.0.baeplugin \
 | 要放进插件市场，这个包还缺：…… | 照第 1 步补上 |
 | 这个版本已经发布，不能换成别的文件 | 改 `version`，发新版本 |
 | 用默认参数看不出变化 | 把默认值调到一放上去就看得见 |
+| 这个 Release 叫……，里面的插件写的却是…… | 标签和 `version` 改成一样，发一个新的 Release |
+| 安装包和它的 Release 里写的不一样 | 两个文件要是同一次打包出来的，重新打包，发新版本 |

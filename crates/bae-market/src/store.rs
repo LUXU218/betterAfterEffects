@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::files;
 use crate::staged::{COMING, GOING, passing};
-use crate::{Problem, Staged};
+use crate::{Problem, Repository, Staged};
 
 const RECORD: &str = "installed.json";
 /// Two BAEs do not install at the same time.
@@ -32,8 +32,20 @@ const FORGOTTEN: Duration = Duration::from_secs(24 * 60 * 60);
 pub enum Origin {
     /// A file or a folder the user gave.
     File,
-    /// The catalog at this address.
+    /// The catalog of this name ([`crate::Source::name`]).
     Catalog(String),
+    /// Somebody's repository: the release with this tag.
+    #[serde(rename = "github")]
+    GitHub { repository: Repository, tag: String },
+}
+
+impl Origin {
+    pub fn repository(&self) -> Option<&Repository> {
+        match self {
+            Origin::GitHub { repository, .. } => Some(repository),
+            _ => None,
+        }
+    }
 }
 
 /// What is known of an installed plug-in.
@@ -105,6 +117,12 @@ impl Store {
     /// Unpacks a `.baeplugin` or a folder to be looked at ([`Staged`]).
     pub fn stage(&self, from: &Path) -> Result<Staged, Problem> {
         Staged::new(from, &self.root)
+    }
+
+    /// The same with the source of a repository, as GitHub makes a zip of it. What a plug-in has
+    /// no use for is left out: it is there for whoever works on it.
+    pub(crate) fn stage_source(&self, zip: &Path) -> Result<Staged, Problem> {
+        Staged::of_source(zip, &self.root)
     }
 
     /// Installs what was looked at. What carries code needs its `approval`.

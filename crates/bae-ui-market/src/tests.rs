@@ -37,9 +37,12 @@ fn serve(folder: PathBuf) -> String {
                 .nth(1)
                 .unwrap_or("/")
                 .trim_start_matches('/');
-            let (code, body) = match fs::read(folder.join(name)) {
-                Ok(body) => ("200 OK", body),
-                Err(_) => ("404 Not Found", Vec::new()),
+            // (`a/b.moved` says where `a/b` is.)
+            let moved = fs::read_to_string(folder.join(format!("{name}.moved")));
+            let (code, body) = match (moved, fs::read(folder.join(name))) {
+                (Ok(to), _) => (format!("302 Found\r\nLocation: {to}"), Vec::new()),
+                (_, Ok(body)) => ("200 OK".to_owned(), body),
+                (_, Err(_)) => ("404 Not Found".to_owned(), Vec::new()),
             };
             let head = format!(
                 "HTTP/1.1 {code}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
@@ -92,7 +95,7 @@ fn open(root: &Path) -> Harness<'static, App> {
             .stage(&plugin.join("../../plugins/market").join(name))
             .unwrap();
         let packed = pack(&staged, &root.join(format!("{name}.baeplugin"))).unwrap();
-        let entry = enter(&staged, &packed.file, None, &market, "2026-12-28").unwrap();
+        let entry = enter(&staged, &packed.file, None, true, &market, "2026-12-28").unwrap();
         entries.push(serde_json::to_value(entry.listing).unwrap());
     }
     let json = serde_json::json!({
@@ -104,9 +107,13 @@ fn open(root: &Path) -> Harness<'static, App> {
     )
     .unwrap();
     let dirs = AppDirs::under_root(root.join("home"));
+    let site = serve(market.clone());
+    repository(&author, root, &market);
     let source = Source {
-        addresses: vec![format!("{}/catalog.signed", serve(market))],
+        name: "test".into(),
+        addresses: vec![format!("{site}/catalog.signed")],
         keys: vec![bae_update::signature::public_key(SEED)],
+        github: site,
     };
     let service = Service::start(&dirs, source, None, |_| {});
     let mut resources = Resources::default();
@@ -130,6 +137,23 @@ fn open(root: &Path) -> Harness<'static, App> {
             },
             app,
         )
+}
+
+/// A plug-in with a script in `someone/tidy` that is not in the market.
+fn repository(author: &Store, root: &Path, market: &Path) {
+    let plugin = root.join("tidy");
+    fs::create_dir_all(&plugin).unwrap();
+    fs::write(plugin.join("main.js"), "export function go() {}").unwrap();
+    let toml = "schema_version = 1\n[plugin]\nid = \"com.example.tidy\"\nversion = \"1.0.0\"\napi = \"1.0\"\nname = \"Tidy\"\n[script]\nentry = \"main.js\"\n[[automation]]\nid = \"go\"\nname = \"Go\"\nentry = \"go\"\n";
+    fs::write(plugin.join("bae-plugin.toml"), toml).unwrap();
+    let releases = market.join("someone/tidy/releases");
+    let files = releases.join("download/v1.0.0");
+    fs::create_dir_all(&files).unwrap();
+    fs::create_dir_all(releases.join("tag")).unwrap();
+    pack(&author.stage(&plugin).unwrap(), &files).unwrap();
+    fs::write(releases.join("tag/v1.0.0"), "a page").unwrap();
+    let page = "/someone/tidy/releases/tag/v1.0.0";
+    fs::write(releases.join("latest.moved"), page).unwrap();
 }
 
 /// Draws until `there` holds: what is asked for is done on other threads.
@@ -211,6 +235,35 @@ fn one_click_installs_and_what_carries_code_is_asked_about() {
     until(&mut h, "removed", |h| {
         h.state().store().get("org.bae.halftone").is_err()
     });
+}
+
+#[test]
+fn a_repository_that_is_not_in_the_market_is_installed_from() {
+    let root = tempfile::tempdir().unwrap();
+    let mut h = open(root.path());
+    until(&mut h, "the catalog", |h| {
+        h.query_by_label("Halftone").is_some()
+    });
+    h.state_mut().panel.search = "https://github.com/someone/tidy".into();
+    h.step();
+    assert!(h.query_by_label("Halftone").is_none());
+    let whose = "Published by someone. Nobody at BAE has looked at it.";
+    assert!(h.query_by_label(whose).is_some());
+    click(&mut h, "Install someone/tidy");
+    until(&mut h, "the question", |h| {
+        h.query_by_label("Allow and Install").is_some()
+    });
+    assert!(h.query_by_label_contains("It is someone/tidy's").is_some());
+    click(&mut h, "Allow and Install");
+    until(&mut h, "Tidy installed", |h| {
+        h.state().store().get("com.example.tidy").is_ok()
+            && h.state().service.state().jobs.is_empty()
+    });
+    assert!(h.query_by_label("Install someone/tidy").is_none());
+    // An address with a password in it is refused, and not shown again.
+    h.state_mut().panel.search = "https://me:secret@github.com/someone/tidy".into();
+    h.step();
+    assert!(h.query_by_label_contains("a password in it").is_some());
 }
 
 #[test]

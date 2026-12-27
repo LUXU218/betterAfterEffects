@@ -23,15 +23,18 @@ com.example.vignette/
 
 ```sh
 bae plugin check com.example.vignette      # 检查，和加载时做的一样
-bae plugin pack com.example.vignette       # 写出 com.example.vignette-1.0.0.baeplugin
+bae plugin pack com.example.vignette       # 写出 com.example.vignette-1.0.0.baeplugin 和 bae-plugin.json
 ```
 
-同样的文件每次打出来的包一个字节都不差。包里只能有插件用得上的文件：清单、`.wgsl`、`.js`、`.jsx`、`.json`、`.baepreset`、`.ffx`、`.bae`、`.baez`、`.cube`、`.3dl`、图片、`.md`、`.txt`、许可证。有别的文件就不能装；以 `.` 开头的文件不算在内。
+两个文件一起放进 GitHub 的 Release，别人就能直接从你的仓库安装，见[把插件放进插件市场](market.md)第 3 步。
+
+同样的文件每次打出来的包一个字节都不差。包里只能有插件用得上的文件：清单、`.wgsl`、`.js`、`.jsx`、`.json`、`.baepreset`、`.ffx`、`.bae`、`.baez`、`.cube`、`.3dl`、图片、`.md`、`.txt`、许可证。有别的文件就不能装；以 `.` 开头的、打包得到的那两个，不算在内，也不会装进去。
 
 ## 安装和卸载
 
 ```sh
 bae plugin install com.example.vignette-1.0.0.baeplugin   # 或者给一个文件夹
+bae plugin install example/vignette                       # GitHub 上的公开仓库，最新的 Release；@1.0.0 指定一版
 bae plugin info com.example.vignette                      # 里面有什么，要什么权限
 bae plugin disable com.example.vignette                   # 留着，不加载；enable 恢复
 bae plugin remove com.example.vignette

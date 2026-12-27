@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use bae_market::Listing;
+use bae_market::{Address, Listing};
 use bae_ui::icons::{self, Icon};
 use bae_ui::theme::{self, color};
 use bae_ui::{Accessible as _, dialog, tr, widgets};
@@ -38,6 +38,19 @@ pub(crate) fn offer(service: &Service, id: &str) -> Offer {
         Some(_) if state.update(id).is_some() => Offer::Update,
         Some(there) if !there.enabled => Offer::Disabled,
         Some(_) => Offer::There,
+    }
+}
+
+/// The same for a repository.
+fn offer_from(service: &Service, address: &Address) -> Offer {
+    let state = service.state();
+    if let Some(job) = state.jobs.get(&address.repository.key()) {
+        return Offer::Working(job.progress());
+    }
+    match state.installed_from(&address.repository) {
+        // (A version somebody names may be another one.)
+        Some(_) if address.tag.is_none() => Offer::There,
+        _ => Offer::Install,
     }
 }
 
@@ -120,6 +133,15 @@ impl MarketPanel {
             let date = catalog.as_ref().map(|c| c.published.as_str());
             offline_ui(ui, service, problem, date);
         }
+        let address = Address::parse(&self.search);
+        let is_address = !matches!(address, Ok(None));
+        match address {
+            Ok(Some(address)) => address_ui(ui, service, &address),
+            Err(problem) => strip(ui, |ui| {
+                ui.add(egui::Label::new(problem.sentence()).wrap());
+            }),
+            Ok(None) => {}
+        }
         let Some(catalog) = catalog else {
             if looking {
                 empty(ui, tr("Asking the plug-in market..."));
@@ -130,7 +152,12 @@ impl MarketPanel {
         };
         let found = catalog.search(&self.search, category);
         if found.is_empty() {
-            empty(ui, tr("Nothing was found."));
+            if !is_address {
+                let text = tr(
+                    "Nothing was found. The address of a repository on GitHub can be pasted here, too.",
+                );
+                empty(ui, text);
+            }
             return;
         }
         let width = ui.available_width() - 10.0;
@@ -289,22 +316,68 @@ fn offline_ui(ui: &mut Ui, service: &Arc<Service>, problem: &str, date: Option<&
         let old = tr("This is the list of {date}.").replace("{date}", date);
         text = format!("{text} {old}");
     }
+    strip(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if dialog::pill(ui, tr("Try Again"), false, true).clicked() {
+                    service.look();
+                }
+                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                    ui.add(egui::Label::new(text).truncate());
+                });
+            });
+        });
+    });
+}
+
+/// Something above the cards, as wide as they are.
+fn strip(ui: &mut Ui, content: impl FnOnce(&mut Ui)) {
     egui::Frame::new()
         .fill(color::FIELD)
         .corner_radius(4.0)
         .inner_margin(egui::Margin::symmetric(10, 6))
         .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.set_width(ui.available_width() - 10.0);
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if dialog::pill(ui, tr("Try Again"), false, true).clicked() {
-                        service.look();
+            ui.set_width(ui.available_width() - 10.0);
+            content(ui);
+        });
+    ui.add_space(10.0);
+}
+
+/// Somebody typed or pasted where a repository is: installing from it, and whose it is.
+fn address_ui(ui: &mut Ui, service: &Arc<Service>, address: &Address) {
+    let offer = offer_from(service, address);
+    let failed = service
+        .state()
+        .failed
+        .get(&address.repository.key())
+        .cloned();
+    let bold = theme::bold(ui.ctx(), 12.5).unwrap_or_else(theme::body);
+    let title = tr("Install {repository} from GitHub");
+    let title = title.replace("{repository}", &address.to_string());
+    let (about, ink) = match failed {
+        Some(problem) => (problem, color::TRAFFIC_CLOSE),
+        None => {
+            let text = tr("Published by {owner}. Nobody at BAE has looked at it.");
+            let text = text.replace("{owner}", address.repository.owner());
+            (text, color::TEXT_DIM)
+        }
+    };
+    strip(ui, |ui| {
+        ui.horizontal(|ui| {
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if offer_button(ui, offer, &address.to_string()) {
+                    match offer {
+                        Offer::Working(_) => service.stop(&address.repository.key()),
+                        _ => service.install_from(address),
                     }
-                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        ui.add(egui::Label::new(text).truncate());
-                    });
+                }
+                ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                    ui.spacing_mut().item_spacing.y = 3.0;
+                    let title = egui::RichText::new(title).font(bold);
+                    ui.add(egui::Label::new(title.color(color::TEXT_STRONG)).truncate());
+                    ui.add(egui::Label::new(egui::RichText::new(about).color(ink)).wrap());
                 });
             });
         });
-    ui.add_space(10.0);
+    });
 }
