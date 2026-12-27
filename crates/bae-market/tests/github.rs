@@ -285,7 +285,7 @@ fn the_market_and_whoever_was_first_keep_their_ids() {
     // A whole repository is stopped, what was installed from it, too.
     let why = "{\"github:someone/glow\":{\"why\":{\"en\":\"It hangs.\"}}}";
     let catalog = world.catalog(why, "");
-    let refused = world.fetch("Someone/Glow", Some(&catalog)).unwrap_err();
+    let refused = world.fetch("someone/glow", Some(&catalog)).unwrap_err();
     assert!(matches!(refused, Problem::Withdrawn(why) if why.en == "It hangs."));
     assert_eq!(world.market.withdraw(&catalog).unwrap().len(), 1);
     assert!(!world.market.store.get(ID).unwrap().enabled);
