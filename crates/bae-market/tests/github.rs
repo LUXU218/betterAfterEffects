@@ -337,3 +337,30 @@ fn a_script_is_approved_from_one_repository() {
     let done = (world.market.store).install(staged, found.origin(), Some(&yes));
     assert_eq!(done, Ok(Done::Installed));
 }
+
+/// What the rest here takes for granted of the real one. `cargo test -p bae-market --test github
+/// -- --ignored`: when repositories cannot be installed from any more.
+#[test]
+#[ignore = "asks github.com"]
+fn github_still_answers_that_way() {
+    let mut world = World::new();
+    let dirs = AppDirs::under_root(world.root.path().join("home"));
+    world.market = Market::new(&dirs, Source::bae());
+    let found = world.find("https://github.com/cli/cli").unwrap();
+    assert!(found.version().is_some_and(|v| v.major >= 2), "{found:?}");
+    assert_eq!(found.note, None);
+    // Moved to somebody else's name.
+    let moved = world.find("facebook/jest").unwrap();
+    assert_eq!(moved.repository.to_string(), "jestjs/jest");
+    assert_eq!(world.find("cli/cli@2.0.0").unwrap().tag, "v2.0.0");
+    let none = Problem::NoRelease("github/gitignore".into());
+    assert_eq!(world.find("github/gitignore"), Err(none));
+    for gone in ["cli/no-such-repository", "cli/cli@99.0.0"] {
+        assert_eq!(world.find(gone), Err(Problem::NotOnGitHub(gone.into())));
+    }
+    // (A small one, for the zip GitHub makes. There is no plug-in in it.)
+    assert_eq!(
+        world.install("sindresorhus/slash"),
+        Err(Problem::NotAPackage)
+    );
+}
