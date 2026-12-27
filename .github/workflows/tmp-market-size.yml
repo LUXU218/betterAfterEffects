@@ -1,0 +1,20 @@
+name: tmp market size
+on: { push: { branches: ['tmp/market-size-*'] } }
+permissions: { contents: write }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0 }
+jobs:
+  size:
+    if: ${{ !endsWith(github.ref, '-out') }}
+    runs-on: windows-latest
+    timeout-minutes: 120
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install || rustup show
+      - run: |
+          set +e
+          mkdir -p /tmp/o; cargo xtask size --no-breakdown --json /tmp/o/size.json > /tmp/o/log.txt 2>&1; echo "exit $?" >> /tmp/o/log.txt; tail -20 /tmp/o/log.txt; ls -l target/release/bae.exe >> /tmp/o/log.txt; [ -f /tmp/o/size.json ] || echo "{}" > /tmp/o/size.json
+          if [ without = with ]; then git fetch -q --depth 1 origin tmp/market-last && git checkout -q -f FETCH_HEAD; cargo clippy --locked --no-deps -p bae --all-targets -- -D warnings > /tmp/o/clippy.txt 2>&1; echo "exit $?" >> /tmp/o/clippy.txt; cargo test --locked -p bae --bin bae -- updates builtin_scripts plugin_notice > /tmp/o/tests.txt 2>&1; tail -40 /tmp/o/tests.txt > /tmp/o/t && mv /tmp/o/t /tmp/o/tests.txt; tail -60 /tmp/o/clippy.txt > /tmp/o/c && mv /tmp/o/c /tmp/o/clippy.txt; fi
+          cd /tmp/o && git init -q . && git config user.name ci && git config user.email ci@users.noreply.github.com
+          sed -i 's#[A-Za-z]:[^ "]*betterAfterEffects[^ "]*target#target#g' *.txt size.json
+          tail -40 log.txt > l && mv l log.txt; git add . && git commit -q -m out && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/tmp/market-size-without-out
