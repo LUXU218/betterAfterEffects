@@ -1,0 +1,99 @@
++ mkdir -p /tmp/l/src
++ printf '[package]\nname = "loops"\nversion = "0.0.0"\nedition = "2024"\n[dependencies]\nnaga = { version = "=30.0.2", default-features = false, features = ["wgsl-in"] }\n[workspace]\n'
++ echo '#[path = "crates/bae-plugin/src/loops.rs"] pub mod loops;'
++ cp rust-toolchain.toml /tmp/l/
++ cd /tmp/l
++ cargo test
++ tail -120
+    Updating crates.io index
+     Locking 31 packages to highest Rust 1.100.1 compatible versions
+      Adding naga v30.0.2 (available: v31.0.1)
+ Downloading crates ...
+  Downloaded bit-vec v0.9.1
+  Downloaded libm v0.2.16
+  Downloaded arrayvec v0.7.9
+  Downloaded autocfg v1.5.2
+  Downloaded proc-macro2 v1.0.112
+  Downloaded log v0.4.35
+  Downloaded bit-set v0.10.0
+  Downloaded num-traits v0.2.19
+  Downloaded equivalent v1.0.3
+  Downloaded half v2.7.1
+  Downloaded syn v2.0.119
+  Downloaded thiserror v2.0.24
+  Downloaded quote v1.0.47
+  Downloaded thiserror-impl v2.0.24
+  Downloaded codespan-reporting v0.13.1
+  Downloaded indexmap v2.15.0
+  Downloaded naga-types v30.0.2
+  Downloaded bitflags v2.13.2
+  Downloaded zerocopy-derive v0.8.66
+  Downloaded rustc-hash v1.1.0
+  Downloaded cfg-if v1.0.5
+  Downloaded unicode-ident v1.0.27
+  Downloaded once_cell v1.21.4
+  Downloaded foldhash v0.2.0
+  Downloaded cfg_aliases v0.2.2
+  Downloaded naga v30.0.2
+  Downloaded syn v3.0.11
+  Downloaded zerocopy v0.8.66
+  Downloaded hashbrown v0.17.2
+  Downloaded unicode-width v0.2.3
+   Compiling proc-macro2 v1.0.112
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling autocfg v1.5.2
+   Compiling libm v0.2.16
+   Compiling thiserror v2.0.24
+   Compiling zerocopy v0.8.66
+   Compiling num-traits v0.2.19
+   Compiling foldhash v0.2.0
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling cfg_aliases v0.2.2
+   Compiling naga v30.0.2
+   Compiling cfg-if v1.0.5
+   Compiling unicode-width v0.2.3
+   Compiling syn v2.0.119
+   Compiling syn v3.0.11
+   Compiling indexmap v2.15.0
+   Compiling rustc-hash v1.1.0
+   Compiling bit-vec v0.9.1
+   Compiling bit-set v0.10.0
+   Compiling codespan-reporting v0.13.1
+   Compiling log v0.4.35
+   Compiling arrayvec v0.7.9
+   Compiling once_cell v1.21.4
+   Compiling bitflags v2.13.2
+   Compiling thiserror-impl v2.0.24
+   Compiling zerocopy-derive v0.8.66
+   Compiling naga-types v30.0.2
+   Compiling half v2.7.1
+   Compiling loops v0.0.0 (/tmp/l)
+    Finished `test` profile [unoptimized] target(s) in 10.97s
+     Running unittests src/lib.rs (target/debug/build/loops/69c4d6c7f98759fa/out/loops-69c4d6c7f98759fa)
+
+running 4 tests
+test loops::tests::too_much_is_too_much ... ok
+test loops::tests::a_limit_is_known_across_functions ... ok
+test loops::tests::what_may_not_end_is_found ... FAILED
+test loops::tests::what_counts_to_a_limit_ends ... ok
+
+failures:
+
+---- loops::tests::what_may_not_end_is_found stdout ----
+
+thread 'loops::tests::what_may_not_end_is_found' (3666) panicked at crates/bae-plugin/src/loops.rs:1359:13:
+assertion `left == right` failed: for (var i = 0; i < params.free; i++) { sum += x; }
+  left: Err([TooMany(2147483649.0)])
+ right: Err([Endless])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    loops::tests::what_may_not_end_is_found
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`
+exit 0
