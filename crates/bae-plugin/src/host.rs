@@ -14,9 +14,10 @@
 //! effect registries. Script entries use the application command registry.
 
 use bae_model::ColdSort as _;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
+use std::time::SystemTime;
 
 use bae_app::{Owner, Registry};
 use bae_model::{EffectDef, EffectRegistry};
@@ -71,6 +72,8 @@ pub struct Candidate {
     pub scope: Scope,
     /// The parsed, validated manifest.
     pub manifest: PluginManifest,
+    /// When the manifest was written: the same version can be put there again.
+    pub written: Option<SystemTime>,
 }
 
 /// Result of a scan: candidates and problems by package path.
@@ -97,6 +100,8 @@ pub struct LoadedPlugin {
     pub native_effects: Vec<Arc<NativeEffect>>,
     /// Warnings at load (e.g. contributions this host does not run yet).
     pub warnings: Vec<Diagnostic>,
+    /// When its manifest was written, for a package on the disk.
+    pub written: Option<SystemTime>,
 }
 
 impl LoadedPlugin {
@@ -237,6 +242,7 @@ pub struct PluginHost {
     bindings: Option<Arc<dyn crate::scripts::ScriptBindings>>,
     native: NativeConfig,
     notices: Notices,
+    disabled: BTreeSet<String>,
 }
 
 impl PluginHost {
@@ -279,7 +285,34 @@ impl PluginHost {
             bindings,
             native: NativeConfig::from_env(),
             notices: Notices::default(),
+            disabled: BTreeSet::new(),
         }
+    }
+
+    /// The plug-ins the user does not want loaded, from the next search on.
+    pub fn set_disabled(&mut self, ids: BTreeSet<String>) {
+        self.disabled = ids;
+    }
+
+    /// Of `report`'s packages those to load. The ones that are not for this BAE become problems
+    /// of it: an older version of the same plug-in may be.
+    fn choose(&self, report: &mut ScanReport) -> Vec<Candidate> {
+        let version = semver::Version::parse(bae_platform::VERSION).expect("BAE's own version");
+        let platform = crate::id::current_platform();
+        let mut fit = Vec::new();
+        for c in std::mem::take(&mut report.candidates) {
+            if self.disabled.contains(&c.manifest.plugin.id) {
+                continue;
+            }
+            match c.manifest.fits(&version, platform) {
+                Ok(()) => fit.push(c),
+                Err(why) => report.failed.push((
+                    c.path,
+                    vec![Diagnostic::error(MANIFEST_FILE, why.to_string())],
+                )),
+            }
+        }
+        Self::select(&fit).into_iter().cloned().collect()
     }
 
     /// Package roots under `dir`: `dir` itself if it holds a manifest, its
@@ -336,6 +369,7 @@ impl PluginHost {
                             report.failed.push((path, diags));
                         } else {
                             report.candidates.push(Candidate {
+                                written: written(&path),
                                 path,
                                 scope: dir.scope,
                                 manifest,
@@ -376,10 +410,11 @@ impl PluginHost {
         dirs: &[PluginDir],
         target: &mut dyn EffectRegistrar,
     ) -> (Vec<String>, Vec<(PathBuf, Vec<Diagnostic>)>) {
-        let report = Self::scan(dirs);
+        let mut report = Self::scan(dirs);
+        let chosen = self.choose(&mut report);
         let mut problems = report.failed;
         let mut loaded = Vec::new();
-        for c in Self::select(&report.candidates) {
+        for c in chosen {
             match self.load_from(&DirSource::new(&c.path), c.scope, target) {
                 Ok(p) => loaded.push(p.id().to_owned()),
                 Err(LoadError::Invalid(d)) => problems.push((c.path.clone(), d)),
@@ -400,12 +435,12 @@ impl PluginHost {
         dirs: &[PluginDir],
         target: &mut dyn EffectRegistrar,
     ) -> (usize, usize, Vec<(PathBuf, Vec<Diagnostic>)>) {
-        let report = Self::scan(dirs);
+        let mut report = Self::scan(dirs);
+        let chosen = self.choose(&mut report);
         let mut problems = report.failed;
-        let chosen = Self::select(&report.candidates);
         let as_before = |p: &LoadedPlugin, c: &Candidate| {
             let (old, new) = (&p.package.manifest.plugin, &c.manifest.plugin);
-            old.id == new.id && old.version == new.version
+            old.id == new.id && old.version == new.version && p.written == c.written
         };
         // (Those that are part of BAE are nowhere on the disk.)
         let gone =
@@ -419,7 +454,7 @@ impl PluginHost {
         }
         let mut found = 0;
         for c in chosen {
-            if self.plugins().any(|p| as_before(p, c)) {
+            if self.plugins().any(|p| as_before(p, &c)) {
                 continue;
             }
             let problem = match self.load_from(&DirSource::new(&c.path), c.scope, target) {
@@ -504,7 +539,9 @@ impl PluginHost {
         for effect in &native_effects {
             target.register(&id, effect.def().clone(), effect.clone() as Arc<dyn Effect>);
         }
+        package.locale.publish(&package.manifest);
         let plugin = LoadedPlugin {
+            written: package.root.as_deref().and_then(written),
             package,
             scope,
             effects,
@@ -611,6 +648,12 @@ impl PluginHost {
     pub fn plugins(&self) -> impl ExactSizeIterator<Item = &LoadedPlugin> + '_ {
         self.plugins.values()
     }
+}
+
+/// When the manifest of the package at `root` was written.
+fn written(root: &Path) -> Option<SystemTime> {
+    let manifest = std::fs::metadata(root.join(MANIFEST_FILE)).ok()?;
+    manifest.modified().ok()
 }
 
 fn is_hidden(p: &Path) -> bool {

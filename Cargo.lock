@@ -555,6 +555,7 @@ dependencies = [
  "bae-hub",
  "bae-interop-ae",
  "bae-interop-ai",
+ "bae-market",
  "bae-media",
  "bae-model",
  "bae-motion",
@@ -976,6 +977,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "bae-market"
+version = "0.2.5"
+dependencies = [
+ "anyhow",
+ "bae-app",
+ "bae-i18n",
+ "bae-model",
+ "bae-platform",
+ "bae-plugin",
+ "bae-update",
+ "clap",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tempfile",
+ "tracing",
+ "zip",
+]
+
+[[package]]
 name = "bae-media"
 version = "0.2.5"
 dependencies = [
@@ -1101,6 +1123,7 @@ dependencies = [
  "anyhow",
  "bae-app",
  "bae-gpu",
+ "bae-i18n",
  "bae-ipc",
  "bae-model",
  "bae-motion",

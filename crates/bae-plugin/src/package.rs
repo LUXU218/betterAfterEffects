@@ -15,6 +15,7 @@ use bae_model::EffectDef;
 
 use crate::diag::{Diagnostic, has_errors};
 use crate::effect_def::effect_def;
+use crate::locale::Locale;
 use crate::manifest::{EffectDecl, EffectImplementation, MANIFEST_FILE, PluginManifest};
 use crate::wgsl::{self, SourceFile, WorkingFormat};
 
@@ -138,6 +139,8 @@ pub struct Package {
     pub effects: Vec<EffectPackage>,
     /// Script module and the manifest entries it implements.
     pub scripts: Option<crate::scripts::ScriptPackage>,
+    /// Its Chinese.
+    pub locale: Locale,
     /// Warnings (errors make [`Package::load`] fail).
     pub warnings: Vec<Diagnostic>,
     /// Where it was loaded from.
@@ -237,10 +240,12 @@ impl Package {
         }
         let scripts =
             crate::scripts::ScriptPackage::read(&manifest, source).map_err(|e| vec![e])?;
+        let locale = Locale::read(source).map_err(|e| vec![e])?;
         Ok(Package {
             manifest,
             effects,
             scripts,
+            locale,
             warnings: diags,
             location: source.describe(),
             root: source.root().map(Path::to_owned),

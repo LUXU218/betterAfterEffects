@@ -204,6 +204,8 @@ fn assemble_modules(mut builder: AppBuilder) -> AppBuilder {
         // `script.run`: AE-style scripts (File > Scripts, `bae --headless`, MCP).
         // Plugin host: `bae plugin check|list`; plugin effects in the app registries.
         .add_module(bae_plugin::PluginModule)
+        // `bae plugin install|remove|enable|disable|info|pack`.
+        .add_module(bae_market::MarketModule)
         .add_module(shell::ShellModule)
         // Motion workspace panels (project, composition, timeline …).
         .add_module(bae_ui_motion::MotionUiModule)

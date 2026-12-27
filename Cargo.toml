@@ -80,6 +80,7 @@ bae-interop-ai = { path = "crates/bae-interop-ai" }
 bae-model = { path = "crates/bae-model" }
 bae-anim = { path = "crates/bae-anim" }
 bae-agent = { path = "crates/bae-agent" }
+bae-market = { path = "crates/bae-market" }
 bae-media = { path = "crates/bae-media" }
 bae-sync = { path = "crates/bae-sync" }
 bae-ui-collab = { path = "crates/bae-ui-collab" }
@@ -373,6 +374,9 @@ opt-level = "s"
 [profile.release.package.bae-actions]
 opt-level = "s"
 [profile.release.package.bae-import]
+opt-level = "s"
+# Installing plug-ins and their market: files and network, once per click.
+[profile.release.package.bae-market]
 opt-level = "s"
 # AE plug-ins: which there are, their dialogs, what each frame hands them. The pixels are
 # moved by the GPU and drawn by the plug-in, in a process of its own.
