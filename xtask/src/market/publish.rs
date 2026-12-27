@@ -697,7 +697,7 @@ mod tests {
     #[test]
     fn only_what_carries_no_code_and_stays_what_it_is_is_taken_by_itself() {
         let folder = tempfile::tempdir().unwrap();
-        let found = json!({"review": "machine", "published": "2026-12-28", "fingerprint": "f"});
+        let found = json!({"review": "machine", "published": "2026-12-01", "fingerprint": "f"});
         let served = json!({
             "id": "a", "kind": "effect", "license": "MIT", "name": {"en": "A"}, "category": "color",
             "summary": {"en": "words"}, "versions": [version("1.1.0", found), version("1.0.0", json!({}))],
