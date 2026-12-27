@@ -35,6 +35,16 @@ impl Locale {
         table.get(*last)?.as_str()
     }
 
+    /// The texts of the list at `path`: `["market", "tags"]`.
+    pub fn list(&self, path: &[&str]) -> Vec<String> {
+        let mut at = self.0.get(path.first().copied().unwrap_or_default());
+        for name in path.iter().skip(1) {
+            at = at.and_then(|v| v.get(*name));
+        }
+        let list = at.and_then(toml::Value::as_array).into_iter().flatten();
+        list.filter_map(|v| Some(v.as_str()?.to_owned())).collect()
+    }
+
     /// The names the interface shows of `manifest`'s contributions, English and Chinese.
     pub fn words(&self, manifest: &PluginManifest) -> Vec<(String, String)> {
         let mut words = Vec::new();

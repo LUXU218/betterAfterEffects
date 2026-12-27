@@ -69,6 +69,10 @@ pub(crate) const ZH: &[(&str, &str)] = &[
         "Not installed: what was downloaded is not what the plug-in market has. It was deleted.",
         "没有安装：下载到的和插件市场里的不是同一个文件，已经删掉。",
     ),
+    (
+        "For the plug-in market the package still needs: {what}",
+        "要放进插件市场，这个包还缺：{what}",
+    ),
     ("The download was stopped.", "已停止下载。"),
     (
         "The plug-in market does not answer. {what}",
@@ -177,6 +181,10 @@ pub(crate) const ZH: &[(&str, &str)] = &[
         "{name}：有 {version}，现在装的是 {before}。",
     ),
     ("Everything is up to date.", "都是最新的。"),
+    (
+        "{name} {version} is listed in {file}",
+        "{name} {version} 已写进 {file}",
+    ),
     ("By", "作者："),
     ("It is disabled.", "它已停用。"),
     (

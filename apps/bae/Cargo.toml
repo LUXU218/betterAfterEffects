@@ -38,6 +38,7 @@ bae-cep.workspace = true
 bae-ui.workspace = true
 bae-render = { workspace = true, features = ["media"] }
 bae-vector = { workspace = true, features = ["render"] }
+bae-ui-market.workspace = true
 bae-ui-motion.workspace = true
 bae-update.workspace = true
 # Sharing a project through a folder (File > Collaborate).

@@ -6,6 +6,7 @@
 //! - `bench`: workspace benchmarks (entry point for workstream 04).
 //! - `icons`: render the application icon into `assets/icons/app/`.
 //! - `update-key`, `sign`: the signatures BAE checks before it updates itself.
+//! - `market`: the signed catalog of the plug-in market, from `market/entries`.
 //!
 //! Kept deliberately small: no CLI framework, arguments are parsed by hand.
 
@@ -13,6 +14,7 @@ mod bench;
 mod dist;
 mod dmg;
 mod icon;
+mod market;
 mod sign;
 mod size;
 mod util;
@@ -39,6 +41,7 @@ Tasks:
   icons   Render the application icon into assets/icons/app/ (icns, ico, res, svg)
   update-key  Make the key that signs packages, print the public half
   sign    Sign packages for BAE's own updates: <package>.sig beside each
+  market  Make the signed catalog of the plug-in market from market/entries
   help    Show this message
 
 Sizes are reported in MiB (1 MiB = 1024 * 1024 bytes). When GITHUB_STEP_SUMMARY is set,
@@ -60,6 +63,7 @@ fn main() -> ExitCode {
         Some("icons") => icon::run(rest),
         Some("update-key") => sign::key(rest),
         Some("sign") => sign::sign(rest),
+        Some("market") => market::run(rest),
         Some(other) => Err(anyhow::anyhow!(
             "unknown task `{other}` (run `cargo xtask help`)"
         )),

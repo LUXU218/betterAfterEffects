@@ -1,0 +1,188 @@
+//! What is installed: updating, switching off, removing.
+
+use std::sync::Arc;
+
+use bae_market::{Installed, Origin};
+use bae_ui::theme::{self, color};
+use bae_ui::{Accessible as _, dialog, tr, widgets};
+use egui::{Align, Layout, Rect, Sense, Ui, UiBuilder, pos2, vec2};
+
+use crate::cards::{Offer, empty, offer, offer_button};
+use crate::panel::{MarketPanel, PAD, name_of};
+use crate::service::Service;
+
+const ROW_H: f32 = 62.0;
+
+impl MarketPanel {
+    pub(crate) fn installed_ui(&mut self, ui: &mut Ui, service: &Arc<Service>) {
+        let (installed, updates, notice) = {
+            let state = service.state();
+            (
+                state.installed.clone(),
+                state.updates.len(),
+                state.notice.clone(),
+            )
+        };
+        let area = ui.max_rect().shrink2(vec2(PAD, 0.0));
+        let mut ui = ui.new_child(UiBuilder::new().max_rect(area));
+        let ui = &mut ui;
+        ui.add_space(12.0);
+        if let Some(notice) = notice {
+            notice_ui(ui, service, &notice);
+        }
+        if installed.is_empty() {
+            empty(
+                ui,
+                tr("Nothing is installed yet. A .baeplugin file can be dropped here, too."),
+            );
+            return;
+        }
+        ui.horizontal(|ui| {
+            let count = tr("{n} plug-ins").replace("{n}", &installed.len().to_string());
+            ui.label(egui::RichText::new(count).color(color::TEXT_DIM));
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if updates > 0 {
+                    let text = tr("Update All ({n})").replace("{n}", &updates.to_string());
+                    if dialog::pill(ui, &text, true, true).clicked() {
+                        service.update_all();
+                    }
+                }
+            });
+        });
+        ui.add_space(8.0);
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .id_salt("market installed")
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width() - 10.0);
+                ui.spacing_mut().item_spacing.y = 6.0;
+                for plugin in installed.iter() {
+                    self.installed_row(ui, service, plugin);
+                }
+            });
+    }
+
+    fn installed_row(&mut self, ui: &mut Ui, service: &Arc<Service>, plugin: &Installed) {
+        let id = plugin.id();
+        let name = name_of(plugin);
+        let (rect, resp) =
+            ui.allocate_exact_size(vec2(ui.available_width(), ROW_H), Sense::click());
+        let resp = resp.labeled(egui::WidgetType::Button, name);
+        let hovered = ui.rect_contains_pointer(rect);
+        ui.painter().rect_filled(
+            rect,
+            6.0,
+            if hovered {
+                color::ROW
+            } else {
+                color::TIMELINE_BG
+            },
+        );
+        let (cover, listed) = {
+            let state = service.state();
+            let listing = state.catalog.as_ref().and_then(|c| c.get(id));
+            (listing.and_then(|l| l.cover.clone()), listing.is_some())
+        };
+        let picture = Rect::from_min_size(rect.min + vec2(8.0, 8.0), vec2(82.0, ROW_H - 16.0));
+        self.picture(ui, service, cover.as_ref(), picture, 4.0);
+        // From the right: the switch, Remove, Update.
+        let right = Rect::from_min_max(pos2(picture.right(), rect.top()), rect.max);
+        let mut row = ui.new_child(
+            UiBuilder::new()
+                .max_rect(right.shrink2(vec2(14.0, 0.0)))
+                .id_salt(id)
+                .layout(Layout::right_to_left(Align::Center)),
+        );
+        row.spacing_mut().item_spacing.x = 10.0;
+        let mut on = plugin.enabled;
+        let label = format!("{} {name}", tr("Enabled"));
+        if widgets::switch(&mut row, &mut on, &label).clicked() {
+            service.enable(id, on);
+        }
+        self.remove_ui(&mut row, service, id, name);
+        let offer = offer(service, id);
+        if matches!(offer, Offer::Update | Offer::Working(_)) && offer_button(&mut row, offer, name)
+        {
+            Self::take(service, offer, id);
+        }
+        let left = picture.right() + 12.0;
+        let room = row.min_rect().left() - left - 10.0;
+        let p = ui.painter();
+        let ink = if plugin.enabled {
+            color::TEXT_STRONG
+        } else {
+            color::TEXT_DIM
+        };
+        let bold = theme::bold(ui.ctx(), 12.5).unwrap_or_else(theme::body);
+        let line = |y: f32| pos2(left, rect.center().y + y);
+        widgets::clipped_text(p, line(-9.0), name, bold, ink, room);
+        let failed = service.state().failed.get(id).cloned();
+        let (about, ink) = match failed {
+            Some(problem) => (problem, color::TRAFFIC_CLOSE),
+            None => (about(service, plugin), color::TEXT_DIM),
+        };
+        widgets::clipped_text(p, line(9.0), &about, theme::body(), ink, room);
+        if resp.clicked() && listed {
+            self.open(id);
+        }
+    }
+
+    fn remove_ui(&mut self, ui: &mut Ui, service: &Arc<Service>, id: &str, name: &str) {
+        let asked = self.removing.as_deref() == Some(id);
+        let text = if asked { "Remove" } else { "Remove..." };
+        let button = dialog::pill(ui, tr(text), asked, true);
+        let button = button.labeled(egui::WidgetType::Button, &format!("{} {name}", tr(text)));
+        if asked && dialog::pill(ui, tr("Keep"), false, true).clicked() {
+            self.removing = None;
+        } else if button.clicked() {
+            self.removing = match asked {
+                true => {
+                    service.remove(id);
+                    None
+                }
+                false => Some(id.to_owned()),
+            };
+        }
+    }
+}
+
+/// `1.0.0 → 1.1.0 · BAE · from a file`.
+fn about(service: &Service, plugin: &Installed) -> String {
+    let state = service.state();
+    let mut parts = vec![match state.update(plugin.id()) {
+        Some(update) => format!("{} → {}", plugin.record.version, update.release.version),
+        None => plugin.record.version.to_string(),
+    }];
+    let authors = &plugin.manifest.plugin.authors;
+    if !authors.is_empty() {
+        parts.push(authors.join(", "));
+    }
+    if plugin.record.origin == Origin::File {
+        parts.push(tr("from a file").to_owned());
+    }
+    if !plugin.enabled {
+        parts.push(tr("Disabled").to_owned());
+    }
+    parts.join(" · ")
+}
+
+fn notice_ui(ui: &mut Ui, service: &Arc<Service>, notice: &str) {
+    egui::Frame::new()
+        .fill(color::FIELD)
+        .corner_radius(4.0)
+        .inner_margin(egui::Margin::symmetric(10, 6))
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.set_width(ui.available_width() - 10.0);
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if dialog::pill(ui, tr("OK"), false, true).clicked() {
+                        service.state().notice = None;
+                    }
+                    ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                        ui.add(egui::Label::new(notice).wrap());
+                    });
+                });
+            });
+        });
+    ui.add_space(10.0);
+}

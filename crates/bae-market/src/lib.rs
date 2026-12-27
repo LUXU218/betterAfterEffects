@@ -17,6 +17,7 @@
 mod ask;
 pub mod catalog;
 mod command;
+mod entry;
 mod files;
 mod market;
 mod pack;
@@ -28,6 +29,7 @@ mod words;
 pub use ask::{Ask, Grant, Level};
 pub use catalog::{Catalog, Listing, Release};
 pub use command::MarketModule;
+pub use entry::{Entry, enter};
 pub use market::{Market, Source, Update};
 pub use pack::{Packed, pack};
 pub use problem::Problem;

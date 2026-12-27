@@ -210,7 +210,9 @@ fn assemble_modules(mut builder: AppBuilder) -> AppBuilder {
         // Motion workspace panels (project, composition, timeline …).
         .add_module(bae_ui_motion::MotionUiModule)
         // Window ▸ Version History, File ▸ Save Version….
-        .add_module(bae_ui_collab::CollabUiModule);
+        .add_module(bae_ui_collab::CollabUiModule)
+        // Window ▸ Plug-in Market….
+        .add_module(bae_ui_market::MarketUiModule);
     // Layer sources drawn by other workstreams (05: shape and text layers), used by the
     // renderer and `bae render`.
     if let Err(error) = builder.register_arc::<dyn bae_render::SourceProvider>(

@@ -42,6 +42,8 @@ pub enum Problem {
     Catalog(String),
     /// It is for a newer BAE.
     NewerCatalog,
+    /// Something the catalog needs is not in the package.
+    Listing(String),
     /// On the way here.
     Fetching(bae_update::Problem),
     /// Another BAE is installing something.
@@ -90,6 +92,7 @@ impl Problem {
             Problem::NotInCatalog(_) => "not_in_catalog",
             Problem::NotSigned | Problem::Catalog(_) => "bad_catalog",
             Problem::NewerCatalog => "catalog_needs_newer_bae",
+            Problem::Listing(_) => "not_complete",
             Problem::Fetching(bae_update::Problem::Damaged) => "damaged",
             Problem::Fetching(bae_update::Problem::Stopped) => "stopped",
             Problem::Fetching(_) => "no_connection",
@@ -111,6 +114,7 @@ impl Problem {
                 | Problem::TooLarge
                 | Problem::Invalid(_)
                 | Problem::Reserved(_)
+                | Problem::Listing(_)
         )
     }
 
@@ -141,6 +145,7 @@ impl Problem {
             Problem::NotSigned => tr("The list of the plug-in market is not the real one. It was not used.").into(),
             Problem::Catalog(why) => with("The list of the plug-in market cannot be read: {what}", why),
             Problem::NewerCatalog => tr("The plug-in market needs a newer BAE. Update BAE first.").into(),
+            Problem::Listing(what) => with("For the plug-in market the package still needs: {what}", what),
             Problem::Fetching(bae_update::Problem::Damaged) => tr("Not installed: what was downloaded is not what the plug-in market has. It was deleted.").into(),
             Problem::Fetching(bae_update::Problem::Stopped) => tr("The download was stopped.").into(),
             Problem::Fetching(bae_update::Problem::NoConnection(why)) => with("The plug-in market does not answer. {what}", why).trim_end().to_owned(),

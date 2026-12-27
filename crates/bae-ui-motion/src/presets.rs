@@ -211,18 +211,29 @@ struct IndexState {
 /// Finds the After Effects installed here: its name and its Presets folder.
 pub type FindAe = Box<dyn Fn() -> Option<(String, PathBuf)> + Send + Sync>;
 
+/// Finds the presets of the plug-ins that are loaded: the plug-in's name, the preset's and
+/// where it is.
+pub type FindPlugged = Box<dyn Fn() -> Vec<(String, String, PathBuf)> + Send + Sync>;
+
 /// The startup worker and all panels share one directory snapshot.
 pub(crate) struct PresetIndex {
     folder: PathBuf,
     find_ae: FindAe,
+    plugged: FindPlugged,
     state: Mutex<IndexState>,
 }
 
 impl PresetIndex {
+    #[cfg(test)]
     pub(crate) fn new(folder: PathBuf, find_ae: FindAe) -> Self {
+        Self::with_plugged(folder, find_ae, Box::new(Vec::new))
+    }
+
+    fn with_plugged(folder: PathBuf, find_ae: FindAe, plugged: FindPlugged) -> Self {
         Self {
             folder,
             find_ae,
+            plugged,
             state: Mutex::default(),
         }
     }
@@ -264,6 +275,7 @@ impl PresetIndex {
             let previous = self.entries();
             let entries = list(&self.folder)
                 .into_iter()
+                .chain((self.plugged)())
                 .filter_map(|(folder, name, path)| {
                     let stamp = std::fs::metadata(&path)
                         .ok()
@@ -354,9 +366,14 @@ impl bae_gpu::WarmUp for FirstListing {
 }
 
 /// Registers the directory selected by the shell before the first GUI frame,
-/// and how to find After Effects' presets.
-pub fn register_preset_index(app: &mut bae_app::App, directory: PathBuf, find_ae: FindAe) {
-    let index = Arc::new(PresetIndex::new(directory, find_ae));
+/// and how to find After Effects' presets and those of plug-ins.
+pub fn register_preset_index(
+    app: &mut bae_app::App,
+    directory: PathBuf,
+    find_ae: FindAe,
+    plugged: FindPlugged,
+) {
+    let index = Arc::new(PresetIndex::with_plugged(directory, find_ae, plugged));
     app.registry::<dyn bae_gpu::WarmUp>()
         .register_arc(
             bae_app::Owner::module("bae-ui-motion"),
@@ -365,6 +382,16 @@ pub fn register_preset_index(app: &mut bae_app::App, directory: PathBuf, find_ae
         )
         .expect("unique preset warm-up");
     app.insert_resource(index);
+}
+
+/// Lists the presets again: plug-ins that have some came or went.
+pub fn presets_changed(resources: &bae_app::Resources) -> impl Fn() + Send + Sync + 'static {
+    let index = resources.get::<Arc<PresetIndex>>().cloned();
+    move || {
+        if let Some(index) = &index {
+            index.refresh(true);
+        }
+    }
 }
 
 /// The effects to save: the selected ones of the one selected layer (AE

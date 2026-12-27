@@ -100,6 +100,7 @@ bae-package = { path = "crates/bae-package" }
 bae-motion = { path = "crates/bae-motion" }
 bae-vision = { path = "crates/bae-vision" }
 bae-vector = { path = "crates/bae-vector" }
+bae-ui-market = { path = "crates/bae-ui-market" }
 bae-ui-motion = { path = "crates/bae-ui-motion" }
 bae-effects = { path = "crates/bae-effects" }
 bae-text = { path = "crates/bae-text" }
@@ -377,6 +378,8 @@ opt-level = "s"
 opt-level = "s"
 # Installing plug-ins and their market: files and network, once per click.
 [profile.release.package.bae-market]
+opt-level = "s"
+[profile.release.package.bae-ui-market]
 opt-level = "s"
 # AE plug-ins: which there are, their dialogs, what each frame hands them. The pixels are
 # moved by the GPU and drawn by the plug-in, in a process of its own.
