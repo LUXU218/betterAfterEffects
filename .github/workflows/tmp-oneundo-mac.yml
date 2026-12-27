@@ -1,0 +1,20 @@
+name: tmp oneundo mac
+on: { push: { branches: ['tmp/oneundo-mac'] } }
+permissions: { contents: write }
+concurrency: { group: 'oneundo-mac', cancel-in-progress: true }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_DEV_DEBUG: '0', CARGO_PROFILE_TEST_DEBUG: '0' }
+jobs:
+  run:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tmp/oneundo-src }
+      - run: rustup toolchain install || rustup show
+      - run: mkdir -p ../keep && bash tmp-ci.sh mac 2>&1 | tee ../out.txt
+      - if: always()
+        run: |
+          git switch -q --orphan result && git clean -fdxq -e target 2>/dev/null; mv ../out.txt . || echo nothing > out.txt; cp -r ../keep .
+          git add out.txt keep 2>/dev/null || git add out.txt; git -c user.name=ci -c user.email=ci@example.invalid commit -qm 'result ${{ job.status }}'
+          git push -qf origin HEAD:refs/heads/tmp/oneundo-mac-out
