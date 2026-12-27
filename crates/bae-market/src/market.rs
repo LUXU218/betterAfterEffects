@@ -86,37 +86,38 @@ impl Market {
         Catalog::read(&text, &self.source.keys).ok()
     }
 
-    /// The catalog as it is now. What it says of harmful plug-ins is done at once.
+    /// The catalog as it is now, from the first address that has it.
     pub fn look(&self) -> Result<Catalog, Problem> {
         let known = self.known();
-        let mut problem = Problem::Fetching(Fetching::NoConnection(String::new()));
+        let (mut problem, mut old) = (None, false);
         for address in &self.source.addresses {
-            let text = match fetch::text(address, LARGEST_CATALOG) {
-                Ok(text) => text,
+            let read = fetch::text(address, LARGEST_CATALOG).map_err(Problem::Fetching);
+            let read = read.and_then(|text| {
+                let catalog = Catalog::read(&text, &self.source.keys)?;
+                Ok((catalog, text))
+            });
+            match read {
+                // (A server that has not heard of the newest one yet, or keeps it back.)
+                Ok((catalog, _)) if known.as_ref().is_some_and(|k| k.number > catalog.number) => {
+                    old = true;
+                }
+                Ok((catalog, text)) => {
+                    if let Err(error) = write_atomic(&self.kept(), text.as_bytes()) {
+                        tracing::warn!("the catalog is not kept: {error}");
+                    }
+                    return Ok(catalog);
+                }
                 Err(error) => {
                     tracing::info!("{address}: {error:?}");
-                    problem = Problem::Fetching(error);
-                    continue;
+                    problem.get_or_insert(error);
                 }
-            };
-            let catalog = match Catalog::read(&text, &self.source.keys) {
-                Ok(catalog) => catalog,
-                Err(error) => {
-                    tracing::warn!("{address}: {error:?}");
-                    problem = error;
-                    continue;
-                }
-            };
-            // (A server that has not heard of the newest one yet, or keeps it back.)
-            if let Some(known) = known.as_ref().filter(|k| k.number > catalog.number) {
-                return Ok(known.clone());
             }
-            if let Err(error) = write_atomic(&self.kept(), text.as_bytes()) {
-                tracing::warn!("the catalog is not kept: {error}");
-            }
-            return Ok(catalog);
         }
-        Err(problem)
+        match (known, problem) {
+            (Some(known), _) if old => Ok(known),
+            (_, Some(problem)) => Err(problem),
+            (_, None) => Err(Problem::Fetching(Fetching::NoRelease)),
+        }
     }
 
     /// A file of the catalog's as `to`, whole and the right one.
