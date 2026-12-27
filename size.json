@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "artifact": "app",
+  "package": "bae",
+  "version": "0.2.5",
+  "target": "x86_64-pc-windows-msvc",
+  "profile": "release",
+  "binary": "target\\release\\bae.exe",
+  "bytes": 53847040,
+  "mib": 51.3525390625,
+  "budget_mib": 50.0,
+  "budget_bytes": 52428800,
+  "headroom_bytes": -1418240,
+  "enforced": true,
+  "within_budget": false,
+  "pass": false
+}
