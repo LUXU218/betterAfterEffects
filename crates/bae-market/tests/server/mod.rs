@@ -5,6 +5,7 @@ use std::io::{BufRead as _, BufReader, Write as _};
 use std::net::TcpListener;
 use std::sync::{Arc, Mutex};
 
+#[allow(dead_code)] // (Each of the tests is a program of its own and uses a part.)
 #[derive(Clone, Debug)]
 pub enum Page {
     File(Vec<u8>),
@@ -22,7 +23,7 @@ pub struct Server {
     pub asked: Arc<Mutex<Vec<String>>>,
 }
 
-#[allow(dead_code)] // (Each of the tests is a program of its own and uses a part.)
+#[allow(dead_code)]
 impl Server {
     pub fn new() -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
