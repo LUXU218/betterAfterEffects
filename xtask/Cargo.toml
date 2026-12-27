@@ -9,6 +9,8 @@ publish = false
 
 [dependencies]
 anyhow.workspace = true
+# The small packages (delta.rs).
+bae-delta = { workspace = true, features = ["make"] }
 # App icon rendering (`cargo xtask icons`): the CPU rasterizer and PNG encoder the
 # workspace already uses (bae-vector / bae-text, bae-media).
 png.workspace = true

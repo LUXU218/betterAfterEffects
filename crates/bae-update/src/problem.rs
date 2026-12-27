@@ -25,8 +25,10 @@ pub enum Problem {
     NotInstalled,
     /// Not a copy of BAE from a package.
     NotAPackage,
-    /// Another BAE from the same folder is open.
-    InUse,
+    /// These programs of its folder run: another BAE, one that an agent uses, a plug-in's.
+    InUse(String),
+    /// Another BAE of this user gets it at the moment.
+    Elsewhere,
     /// The new version does not start on this computer.
     DoesNotStart(String),
     /// The new version ended before its window was there.
@@ -49,6 +51,18 @@ impl Problem {
         }
     }
 
+    /// [`Problem::InUse`], of those of `running` that are not the step's own.
+    pub(crate) fn in_use(running: &[(u32, PathBuf)], place: &crate::Place) -> Self {
+        let mut names: Vec<_> = running
+            .iter()
+            .filter(|(_, program)| !program.starts_with(&place.waiting))
+            .filter_map(|(_, program)| Some(program.file_name()?.to_string_lossy().into_owned()))
+            .collect();
+        names.sort();
+        names.dedup();
+        Problem::InUse(names.join(", "))
+    }
+
     /// Whether it is the new version that does not work here; everything else may go well the
     /// next time.
     pub fn of_the_version(&self) -> bool {
@@ -59,14 +73,19 @@ impl Problem {
     pub fn by_hand(&self) -> bool {
         !matches!(
             self,
-            Problem::NoConnection(_) | Problem::NoRelease | Problem::Stopped | Problem::InUse
+            Problem::NoConnection(_)
+                | Problem::NoRelease
+                | Problem::Stopped
+                | Problem::InUse(_)
+                | Problem::Elsewhere
         )
     }
 
     pub fn sentence(&self) -> String {
         match self {
             Problem::NoConnection(why) => {
-                tr("Could not reach the download page: {why}").replace("{why}", why)
+                tr("There is no connection: neither GitHub nor rimlight.studio answers. ({why})")
+                    .replace("{why}", why)
             }
             Problem::NoRelease => tr("The download page did not say which version is the newest.").into(),
             Problem::NoPackage => tr("This version has no package that BAE can install by itself.").into(),
@@ -79,7 +98,11 @@ impl Problem {
             }
             Problem::NotInstalled => tr("BAE runs from a disk image or a temporary place. Move it to the Applications folder first, then it can update itself.").into(),
             Problem::NotAPackage => tr("This copy of BAE did not come from a package, so it cannot update itself.").into(),
-            Problem::InUse => tr("Another BAE is open. The update is installed when all of them are closed.").into(),
+            Problem::InUse(programs) => {
+                tr("{programs} is still running and uses BAE’s files. The update is installed when BAE is closed and that has ended.")
+                    .replace("{programs}", programs)
+            }
+            Problem::Elsewhere => tr("Another BAE is downloading this version right now.").into(),
             Problem::DoesNotStart(why) => {
                 tr("The new version does not start on this computer: {why}").replace("{why}", why)
             }
@@ -96,8 +119,12 @@ impl Problem {
 
 pub(crate) const ZH: &[(&str, &str)] = &[
     (
-        "Could not reach the download page: {why}",
-        "连不上下载页：{why}",
+        "Another BAE is downloading this version right now.",
+        "另一个 BAE 正在下载这一版。",
+    ),
+    (
+        "There is no connection: neither GitHub nor rimlight.studio answers. ({why})",
+        "连不上网：GitHub 和 rimlight.studio 都没有回答。（{why}）",
     ),
     (
         "The download page did not say which version is the newest.",
@@ -132,8 +159,8 @@ pub(crate) const ZH: &[(&str, &str)] = &[
         "这一份 BAE 不是从安装包来的，不能自己更新。",
     ),
     (
-        "Another BAE is open. The update is installed when all of them are closed.",
-        "还有别的 BAE 开着。全部关掉以后再装更新。",
+        "{programs} is still running and uses BAE’s files. The update is installed when BAE is closed and that has ended.",
+        "{programs} 还在运行，占着 BAE 的文件。等它结束，退出 BAE 时就会装上。",
     ),
     (
         "The new version does not start on this computer: {why}",

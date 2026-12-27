@@ -46,7 +46,7 @@ pub use effect_params::{
     EffectParams, curve_of, keyed_value, meet_effect, set_effect_params, value_range,
 };
 pub use error::EvalError;
-pub use eval::{AttrOverride, Evaluator, MAX_NESTING, assumed_end, layer_timing};
+pub use eval::{AttrOverride, Evaluator, MAX_NESTING, OnlySeen, assumed_end, layer_timing};
 pub use evaluated::{
     AssetInfo, AttrError, Attrs, CameraState, DataRef, EvaluatedComp, EvaluatedEffect,
     EvaluatedLayer, EvaluatedMask, EvaluatedPrim, FrameBlending, GeometryState, Iris, LayerQuality,

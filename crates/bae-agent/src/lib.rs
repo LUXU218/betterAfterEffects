@@ -25,6 +25,7 @@
 mod attrs;
 pub mod audit;
 pub mod describe;
+mod footage;
 pub mod http;
 mod identity;
 pub mod proposal;
@@ -35,11 +36,13 @@ mod session;
 pub mod timeargs;
 pub mod tools;
 pub mod track;
+mod unknown;
 mod workspace;
 
 pub use audit::{AuditEntry, AuditLog, AuditOutcome};
 /// Named versions (`bae-sync`'s history of checkpoints) as tool calls see them.
 pub use bae_sync::History as NamedVersions;
+pub use footage::ReadFootage;
 pub use identity::{AgentIdentity, InvalidAgentName, Permission};
 pub use render::{FrameRenderer, FrameRequest, PlaceholderRenderer, RenderError, RgbaImage};
 pub use server::{

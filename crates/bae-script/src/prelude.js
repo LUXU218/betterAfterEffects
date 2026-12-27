@@ -2482,7 +2482,9 @@
   };
   // Transform properties directly on the layer (`layer.position`), as AE allows.
   TRANSFORM.concat([AIMED_TRANSFORM[0]]).forEach(function (d) {
+    // (Open: `shortcuts` has others for two of them. A plug-in's script is strict about that.)
     Object.defineProperty(Layer.prototype, d[3], {
+      configurable: true,
       get: function () { return this.transform[d[3]]; },
     });
   });

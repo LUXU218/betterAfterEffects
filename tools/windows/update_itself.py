@@ -6,75 +6,25 @@
 and BAE_UPDATE_KEY, the packages are signed with that key (`cargo xtask sign`), and broken.zip has a
 bae.exe that says its version and otherwise ends at once. The releases page is this program.
 
-The box comes up by itself, the new version is downloaded while the project is open, BAE restarts as
-the new version with the same project, what the user put into its folder is still there. Then there is
-the broken version: the one before is back, with its window, and says why. Takes the keyboard and the
-pointer: only for a computer nobody uses. See bae_window.py.
+The new version is downloaded while the project is open: where new.zip has a small package beside it
+for this old one, only that. The box comes up when it is ready, BAE restarts as the new version with
+the same project, what the user put into its folder is still there. Then there is the broken version:
+the one before is back, with its window, and says why. Prints how long each step took. Takes the
+keyboard and the pointer: only for a computer nobody uses. See bae_window.py.
 """
 
 import ctypes as C
-import http.server
 import os
 import re
 import shutil
 import subprocess
 import sys
-import threading
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bae_window import U, W, Bae, Results, click, open_project, start, until  # noqa: E402
 from press_keys import Panels  # noqa: E402
-
-PORT = 8123
-RELEASES = f"http://127.0.0.1:{PORT}/releases"
-# Bytes a second, so that there is something to see of the download.
-SPEED = 12_000_000
-
-
-class Page(http.server.BaseHTTPRequestHandler):
-    """The releases page. `latest`: the version it names; `packages`: file by name."""
-
-    latest = "0.0.1"
-    packages = {}
-    asked = []
-
-    def log_message(self, *_):
-        pass
-
-    def do_HEAD(self):
-        self.asked.append((self.path, dict(self.headers)))
-        self.send_response(302)
-        self.send_header("Location", f"{RELEASES}/tag/v{self.latest}")
-        self.send_header("Content-Length", "0")
-        self.end_headers()
-
-    def do_GET(self):
-        self.asked.append((self.path, dict(self.headers)))
-        file = self.packages.get(self.path.rsplit("/", 1)[-1])
-        if not file:
-            self.send_error(404)
-            return
-        size = os.path.getsize(file)
-        begin = int((re.match(r"bytes=(\d+)-", self.headers.get("Range", "")) or [0, 0])[1])
-        self.send_response(206 if begin else 200)
-        if begin:
-            self.send_header("Content-Range", f"bytes {begin}-{size - 1}/{size}")
-        self.send_header("Content-Length", str(size - begin))
-        self.end_headers()
-        with open(file, "rb") as package:
-            package.seek(begin)
-            while part := package.read(SPEED // 10):
-                self.wfile.write(part)
-                time.sleep(0.1 if size > 1_000_000 else 0)
-
-
-def publish(package):
-    version = re.search(r"-(\d+\.\d+\.\d+)-", os.path.basename(package))[1]
-    for file in (package, package + ".sig"):
-        Page.packages[os.path.basename(file)] = file
-    Page.latest = version
-    return version
+from releases_page import Page, downloaded, publish, serve  # noqa: E402
 
 
 def version_of(exe):
@@ -93,6 +43,32 @@ def program_of(window):
     kernel.QueryFullProcessImageNameW(C.c_void_p(handle), 0, name, C.byref(length))
     kernel.CloseHandle(C.c_void_p(handle))
     return name.value, pid.value
+
+
+def moment(there, seconds):
+    """When `there` was so first, to a fiftieth of a second."""
+    end = time.time() + seconds
+    while time.time() < end and not there():
+        time.sleep(0.02)
+    return time.time()
+
+
+def why(bae, box):
+    """BAE was asked to end and is still there: what is to see, and what each of its threads does."""
+    pid = program_of(bae.window)[1] if U.IsWindow(bae.window) else bae.process.pid
+    results = [name for name, *_ in box.panels.read()] if U.IsWindowVisible(bae.window) else "its window is gone"
+    print("RESULT BAD the old BAE does not end:", results, flush=True)
+    bae.shot("does_not_end")
+    look = r"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe"
+    if os.path.isfile(look):
+        with open(os.path.join(bae.out, "threads.txt"), "wb") as file:
+            subprocess.run([look, "-p", str(pid), "-pv", "-c", "~*kn 50; q"], stdout=file, timeout=240)
+
+
+def title_of(window):
+    text = C.create_unicode_buffer(512)
+    U.GetWindowTextW(window, text, 512)
+    return text.value
 
 
 class Running(Bae):
@@ -126,7 +102,7 @@ class Box:
     """The box at the lower right, as a screen reader hears it."""
 
     def __init__(self, bae):
-        self.panels = Panels(bae.window)
+        self.panels, self.pid = Panels(bae.window), program_of(bae.window)[1]
 
     def has(self, *texts):
         """Where the first of `texts` is that the window shows."""
@@ -135,10 +111,34 @@ class Box:
                 return name, place
         return None
 
-    def press(self, text):
-        found = until(lambda: self.has(text), 60, f"button “{text}”")
+    def press(self, text, last=True):
+        """Clicks the button that says `text`: the lowest one, which is the box's, or else the first."""
+
+        def there():
+            places = [place for name, *place in self.panels.read() if name == text and place[2] > place[0]]
+            return sorted(places, key=lambda place: place[1])[-1 if last else 0] if places else None
+
+        # (Where it is once nothing moves any more, as somebody clicks who has seen it.)
+        found = until(there, 60, f"button “{text}”") and there()
         if found:
-            _, (left, top, right, bottom) = found
+            left, top, right, bottom = found
+            click((left + right) // 2, (top + bottom) // 2)
+        return found
+
+    def menu(self, name, item):
+        """Chooses `item` in the menu `name` of the menu bar."""
+        self.press(name, last=False)
+
+        def there():
+            window = None
+            while window := U.FindWindowExW(None, window, "#32768", None):
+                if U.IsWindowVisible(window) and program_of(window)[1] == self.pid:
+                    return next((place for name, *place in Panels(window).read() if name.startswith(item)), None)
+            return None
+
+        found = until(there, 30, f"“{item}” in the menu {name}")
+        if found:
+            left, top, right, bottom = found
             click((left + right) // 2, (top + bottom) // 2)
         return found
 
@@ -155,41 +155,61 @@ def main():
         file.write("mine")
     exe = os.path.join(folder, "bae.exe")
     first = version_of(exe)
-    threading.Thread(target=http.server.ThreadingHTTPServer(("127.0.0.1", PORT), Page).serve_forever, daemon=True).start()
+    serve()
     second = publish(new)
     print("from", first, "to", second, flush=True)
 
     bae = start(exe, out)
     results.add(open_project(bae, project) is not False, "a project is open")
-    box = Box(bae)
-    results.add(until(lambda: box.has(f"BAE {second}"), 150, None), "the box says by itself that there is a new version")
-    bae.shot("found")
-    box.press("Update")
-    results.add(until(lambda: box.has(" MB"), 30, None), "it says how much is downloaded")
-    bae.shot("downloading")
-    results.add(until(lambda: box.has("Restart and Update"), 240, None), "it is ready")
+    box, heard = Box(bae), []
+
+    def ready():
+        found = box.has(f"BAE {second}")
+        heard.extend([found[0]] if found else [])
+        return found and box.has("Restart and Update")
+
+    results.add(until(ready, 240, None), "the box says by itself that the new version is ready")
+    results.add({name for name in heard if "is ready" not in name} == set(), f"and nothing before: {set(heard)}")
+    small = [name for name in Page.packages if f"-from-{first}-" in name and name.endswith(".zip")]
+    wanted = small or [os.path.basename(new)]
+    results.add(downloaded() == wanted, f"downloaded: {downloaded()}")
+    time.sleep(2)
     bae.shot("ready")
     results.add(version_of(exe) == first, "until then nothing is changed")
     before = bae.process.pid
     box.press("Restart and Update")
-    until(lambda: bae.process.poll() is not None, 120, "end of the old BAE")
+    clicked = time.time()
+    ended = moment(lambda: bae.process.poll() is not None, 60) - clicked
+    if bae.process.poll() is None:
+        why(bae, box)
+    bae.exe = os.path.normcase(exe)
+    window = moment(lambda: Running.found(bae, before), 240) - clicked
+    print(f"TIME after the click: the old BAE ended {ended:.1f} s, the new window {window:.1f} s", flush=True)
     bae = Running(exe, bae, before)
     results.add(bae.window is not None, "BAE is there again")
+    time.sleep(3)
+    results.add(U.GetForegroundWindow() == bae.window, "in front of everything, by itself")
     bae.front()
     results.add(version_of(exe) == second, f"it is {second}")
     box = Box(bae)
     results.add(until(lambda: box.has(f"updated to {second}"), 120, None), "it says that it was updated")
     bae.shot("updated")
-    name = os.path.splitext(os.path.basename(project))[0]
-    results.add(until(lambda: box.has(name), 120, None), "the project is open again")
+    results.add(until(lambda: os.path.basename(project) in title_of(bae.window), 60, None), "the project is open again")
     results.add(open(mine).read() == "mine", "what the user put into the folder is there")
+    # (This project says too that a font is missing.)
+    if box.has("Resolve Fonts"):
+        box.press("OK", last=False)
+        until(lambda: not box.has("Resolve Fonts"), 20, "end of the question about fonts")
     box.press("OK")
 
     third = publish(broken)
-    results.add(until(lambda: box.has(f"BAE {third}"), 200, None), "the next version is found")
+    results.add(box.menu("Help", "Check for Updates"), "Help has “Check for Updates…”")
+    results.add(until(lambda: box.has(f"BAE {third}"), 60, None), "asked for it finds the next version")
     before = bae.pid
-    box.press("Update")
     box.press("Restart and Update")
+    moment(lambda: not U.IsWindow(bae.window), 60)
+    if U.IsWindow(bae.window):
+        why(bae, box)
     bae = Running(exe, bae, before)
     results.add(bae.window is not None, "after a version that ends at once BAE is there again")
     bae.front()
@@ -202,6 +222,10 @@ def main():
     logs = os.path.join(bae.home, "logs", "update.log")
     if os.path.isfile(logs):
         shutil.copy(logs, os.path.join(out, "update.log"))
+        with open(logs, encoding="utf-8") as file:
+            said = file.read()
+        print(said)
+        results.add(f"{second} becomes {third}" in said and f"back to {second}" in said, "BAE's log says what was done")
     subprocess.run(["taskkill", "/F", "/IM", "bae.exe"], capture_output=True)
     print("RESULT failed:", results.failed, flush=True)
     sys.exit(1 if results.failed else 0)

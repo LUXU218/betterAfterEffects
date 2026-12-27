@@ -13,29 +13,40 @@ use crate::patience::patiently;
 use crate::place::{Kind, Place};
 use crate::state::{Phase, State};
 use crate::unpack;
-use crate::{Problem, Product, Version};
+use crate::{Go, Problem, Product, Version};
 
 /// A new program may be looked at by the system for a while when it starts the first time.
 const STARTS_WITHIN: Duration = Duration::from_secs(90);
 
-/// Unpacks `package`, which was checked, so that `version` waits in `place`.
+/// Unpacks a package, which was checked, so that `version` waits in `place`; or, where it is
+/// what differs (`delta`), makes the version of the installed one.
 pub(crate) fn unpack(
     product: &Product,
     place: &Place,
-    package: &Path,
+    (package, delta): (&Path, bool),
     version: Version,
+    go: &Go,
 ) -> Result<(), Problem> {
     place.prepare()?;
     // What an earlier one left.
     let of = |error: io::Error| Problem::of(&error, &place.root);
-    for old in [place.fresh(), place.kept()] {
+    for old in [place.fresh(), place.kept(), place.waiting.join("step")] {
         if old.exists() {
             patiently(|| fs::remove_dir_all(&old)).map_err(of)?;
         }
     }
     let _ = fs::remove_file(place.state_file());
     patiently(|| fs::create_dir(place.fresh())).map_err(of)?;
+    go.wait().map_err(|_| Problem::Stopped)?;
     match package.extension().and_then(|e| e.to_str()) {
+        Some("zip") if delta => {
+            from_delta(package, product, place, version, go).map_err(|error| {
+                match error.kind() {
+                    io::ErrorKind::Interrupted => Problem::Stopped,
+                    _ => of(error),
+                }
+            })?;
+        }
         Some("zip") => {
             unpack::zip(package, &place.fresh(), product.inside.as_deref(), u64::MAX).map_err(of)?
         }
@@ -61,8 +72,9 @@ pub(crate) fn unpack(
         }
     }
     starts(&program, version)?;
+    go.wait().map_err(|_| Problem::Stopped)?;
     let mut files = match place.kind {
-        Kind::Folder => files_in(&root).map_err(of)?,
+        Kind::Folder => changed(&root, &place.root).map_err(of)?,
         Kind::Bundle => Vec::new(),
     };
     // The program last: the old one can still start until then.
@@ -72,6 +84,12 @@ pub(crate) fn unpack(
         .to_string_lossy()
         .replace('\\', "/");
     files.sort_by_key(|file| (*file == last, file.clone()));
+    // What takes its time is done now, not when BAE is closed.
+    if place.kind == Kind::Folder {
+        crate::step::keep(place, &files).map_err(of)?;
+        let step = crate::step::program_for(place, product).map_err(of)?;
+        starts(&step, version)?;
+    }
     let state = State {
         from: product.version.to_string(),
         to: version.to_string(),
@@ -176,6 +194,69 @@ fn from_image(package: &Path, place: &Place) -> io::Result<()> {
     }
     let _ = fs::remove_dir(&at);
     copied
+}
+
+/// Makes the new version of the installed one.
+fn from_delta(
+    package: &Path,
+    product: &Product,
+    place: &Place,
+    version: Version,
+    go: &Go,
+) -> io::Result<()> {
+    let mut archive =
+        bae_model::project::open_zip(fs::File::open(package)?).map_err(io::Error::other)?;
+    let mut open = |name: &str, take: &mut dyn FnMut(&mut dyn io::Read) -> io::Result<()>| {
+        take(&mut archive.by_name(name).map_err(io::Error::other)?)
+    };
+    let root = place.new_root();
+    fs::create_dir_all(&root)?;
+    let versions = (product.version.to_string(), version.to_string());
+    let versions = (&*versions.0, &*versions.1);
+    bae_delta::build(&mut open, versions, &place.root, &root, &|| go.wait()).map(drop)
+}
+
+/// The files of the new version in `new` that `old` has otherwise or not at all: the others
+/// stay where they are.
+fn changed(new: &Path, old: &Path) -> io::Result<Vec<String>> {
+    let mut files = files_in(new)?;
+    let mut wrong = None;
+    files.retain(|file| match same(&new.join(file), &old.join(file)) {
+        Ok(same) => !same,
+        Err(error) => {
+            wrong = Some(error);
+            true
+        }
+    });
+    wrong.map_or(Ok(files), Err)
+}
+
+/// Whether both are there and hold the same.
+pub(crate) fn same(one: &Path, other: &Path) -> io::Result<bool> {
+    let open = |path: &Path| match patiently(|| fs::File::open(path)) {
+        Ok(file) => Ok(Some(file)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    };
+    let (Some(mut one), Some(mut other)) = (open(one)?, open(other)?) else {
+        return Ok(false);
+    };
+    if one.metadata()?.len() != other.metadata()?.len() {
+        return Ok(false);
+    }
+    let (mut a, mut b) = (vec![0; 1 << 17], vec![0; 1 << 17]);
+    loop {
+        let n = io::Read::read(&mut one, &mut a)?;
+        if n == 0 {
+            return Ok(true);
+        }
+        match io::Read::read_exact(&mut other, &mut b[..n]) {
+            Ok(()) if a[..n] == b[..n] => {}
+            Ok(()) => return Ok(false),
+            Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => return Ok(false),
+            Err(error) => return Err(error),
+        }
+    }
 }
 
 /// Every file under `root`, with `/`.

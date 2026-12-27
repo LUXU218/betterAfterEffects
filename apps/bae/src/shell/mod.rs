@@ -29,6 +29,8 @@ mod font_changes;
 mod import_options;
 #[cfg(target_os = "macos")]
 mod mac_panels;
+#[cfg(target_os = "macos")]
+mod mac_quit;
 pub(crate) mod menu;
 mod native_menus;
 mod numpad;
@@ -229,6 +231,9 @@ enum UserEvent {
     OpenFiles(Vec<std::path::PathBuf>),
     #[cfg(target_os = "macos")]
     Render(bae_ui_motion::render_queue::RenderEvent),
+    /// macOS wants BAE to quit, and there is something to ask ([`mac_quit`]).
+    #[cfg(target_os = "macos")]
+    Quit,
     /// An agent's tool calls wait in the MCP mailbox (`agent_host`).
     Agent,
     /// Illustrator's transfer panel wants something of the document.
@@ -470,6 +475,10 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
             },
         )));
         font_changes::watch();
+        let quit_proxy = proxy.clone();
+        mac_quit::install(move || {
+            let _ = quit_proxy.send_event(UserEvent::Quit);
+        });
         let proxy = std::sync::Mutex::new(proxy.clone());
         open_documents::install(move |paths| {
             let proxy = proxy.lock().unwrap();
@@ -773,9 +782,9 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
     muda::MenuEvent::set_event_handler(None::<fn(muda::MenuEvent)>);
     crate::recent::finish();
     let exit_code = shell.exit_code;
-    let updates = shell.workspace.updates.take().filter(|u| u.waits());
+    let updates = shell.workspace.updates.take();
     if shell.restart_updated
-        && let Some(updates) = &updates
+        && let Some(updates) = updates.as_ref().filter(|u| u.waits())
     {
         let project = shell.document.location().map(std::path::Path::to_owned);
         let away = shell.document.take_put_away();
@@ -797,14 +806,6 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
         away.wait();
         return exit_code;
     }
-    // Closed: the new version that waits is there at the next start.
-    let finish = move || {
-        if let Some(updates) = updates
-            && let Err(problem) = updates.finish(false, None)
-        {
-            tracing::warn!("the new version is not installed: {problem:?}");
-        }
-    };
     if shell.restart || shell.restart_safe {
         let safe = shell.restart_safe;
         let project = shell.document.location().map(std::path::Path::to_owned);
@@ -841,8 +842,17 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
     drop(shell);
     drop(instance);
     away.wait();
-    finish();
+    install_waiting(updates);
     exit_code
+}
+
+/// BAE is closed: the new version that waits is there at the next start.
+fn install_waiting(updates: Option<crate::updates::Updates>) {
+    if let Some(updates) = updates.filter(crate::updates::Updates::waits)
+        && let Err(problem) = updates.finish(false, None)
+    {
+        tracing::warn!("the new version is not installed: {problem:?}");
+    }
 }
 
 /// Wakes the event loop from anywhere. Clones share winit's own proxy: on
@@ -4563,6 +4573,19 @@ fn feed_event(
     if let WindowEvent::ModifiersChanged(m) = event {
         held.change(m.state());
     }
+    // Windows says nothing of a pointer that stays where it is while a dialog that has closed
+    // (answered with a key) held up the window: the window forgot it, and its next click.
+    if let WindowEvent::MouseInput { device_id, .. } = event
+        && !state.is_pointer_in_window()
+        && let Some(at) = pointer_over(window)
+    {
+        let at = at * window.scale_factor() as f32;
+        let moved = WindowEvent::CursorMoved {
+            device_id: *device_id,
+            position: winit::dpi::PhysicalPosition::new(at.x.into(), at.y.into()),
+        };
+        let _ = state.on_window_event(window, &moved);
+    }
     let before = state.egui_input().events.len();
     // egui reads the clipboard itself when a paste shortcut is pressed.
     #[cfg(not(windows))]
@@ -5185,6 +5208,14 @@ impl ApplicationHandler<UserEvent> for Shell {
                     .current()
                     .bool("export.auto_enable_render_notifications"),
             ),
+            #[cfg(target_os = "macos")]
+            UserEvent::Quit => {
+                if let Some(view) = &self.view {
+                    view.window.set_minimized(false);
+                    view.window.focus_window();
+                }
+                self.pending.push(Invocation::new(ids::QUIT));
+            }
             UserEvent::OpenFiles(paths) => {
                 if let Some(view) = &self.view {
                     view.window.set_minimized(false);
@@ -5253,6 +5284,12 @@ impl ApplicationHandler<UserEvent> for Shell {
             self.document.note_activity();
         }
         bae_gpu::warm_up::set_playing(playing);
+        let busy = self.busy().is_some();
+        if let Some(updates) = &self.workspace.updates {
+            updates.hold(playing || busy);
+        }
+        #[cfg(target_os = "macos")]
+        mac_quit::hold(self.document.is_dirty() || busy);
         // macOS: floating panel windows float above the main window while
         // the app is in front.
         if let Some(view) = self.view.as_ref().filter(|v| v.native) {
@@ -5322,10 +5359,7 @@ impl ApplicationHandler<UserEvent> for Shell {
                 }
             }
             let look = self.workspace.updates.as_mut();
-            deadline = look.and_then(|updates| {
-                updates.set_busy(playing || busy.is_some());
-                updates.tick(now)
-            });
+            deadline = look.and_then(|updates| updates.tick(now));
         }
         if let Some(last) = self.last_resize {
             let settle = last + LIVE_RESIZE_SETTLE;
@@ -5418,6 +5452,13 @@ impl ApplicationHandler<UserEvent> for Shell {
         // Drop GPU objects while the window still exists.
         self.view = None;
         crate::session::end();
+        // From the Dock: nothing after the event loop runs, so what is done there is done here.
+        #[cfg(target_os = "macos")]
+        if mac_quit::ends() {
+            crate::recent::finish();
+            self.document.take_put_away().wait();
+            install_waiting(self.workspace.updates.take());
+        }
     }
 }
 

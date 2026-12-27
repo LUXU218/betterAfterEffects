@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Writes /private/tmp/bae-sweep/beats.wav: 4 seconds with a low beat every half second and a high tone that swells."""
+"""sound.py <folder>: writes beats.wav there, 4 seconds with a low beat every half second and a high tone that swells."""
 import math
 import os
 import struct
+import sys
 import wave
 
-os.makedirs("/private/tmp/bae-sweep", exist_ok=True)
+os.makedirs(sys.argv[1], exist_ok=True)
 RATE = 48000
-with wave.open("/private/tmp/bae-sweep/beats.wav", "wb") as f:
+with wave.open(os.path.join(sys.argv[1], "beats.wav"), "wb") as f:
     f.setnchannels(2)
     f.setsampwidth(2)
     f.setframerate(RATE)

@@ -155,6 +155,24 @@ pub fn program_name(pid: u32) -> Option<String> {
     }
 }
 
+/// Lowers the calling thread's priority (utility QoS on Apple platforms, below normal on
+/// Windows): it does something nobody waits for.
+pub fn lower_this_thread() {
+    #[cfg(target_vendor = "apple")]
+    // SAFETY: changes only the calling thread's QoS class.
+    unsafe {
+        libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_UTILITY, 0);
+    }
+    #[cfg(windows)]
+    {
+        use windows_sys::Win32::System::Threading::{
+            GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_BELOW_NORMAL,
+        };
+        // SAFETY: GetCurrentThread is the calling thread's pseudo handle.
+        unsafe { SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_BELOW_NORMAL) };
+    }
+}
+
 /// `path` without links, and on Windows in long names, on the drive or the server it really is
 /// on, and without the `\\?\` that other programs do not take. `None` where there is nothing.
 pub fn real_path(path: &std::path::Path) -> Option<std::path::PathBuf> {

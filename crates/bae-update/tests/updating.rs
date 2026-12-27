@@ -12,6 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use bae_update::signature::{Statement, measure, public_key, to_hex};
+use bae_update::{Product, Status, Then, Updater, Version};
 
 const SEED: [u8; 32] = [7; 32];
 const EXE: &str = std::env::consts::EXE_SUFFIX;
@@ -57,16 +58,38 @@ impl Releases {
 
     fn publish_as(&self, package: &Path, version: &str, says: &str, seed: [u8; 32]) {
         let ending = package.extension().unwrap().to_str().unwrap();
+        let file = format!("BAE-{version}.{ending}");
+        self.publish_named(
+            package,
+            (version, &file),
+            (says, &format!("BAE-{says}.{ending}")),
+            seed,
+        );
+    }
+
+    /// Publishes what differs from another version, under its own name.
+    fn publish_delta(&self, package: &Path, version: &str) {
+        let file = package.file_name().unwrap().to_str().unwrap();
+        self.publish_named(package, (version, file), (version, file), SEED);
+    }
+
+    fn publish_named(
+        &self,
+        package: &Path,
+        (version, file): (&str, &str),
+        (says, says_file): (&str, &str),
+        seed: [u8; 32],
+    ) {
         let (size, sha256) = measure(package).unwrap();
         let statement = Statement {
             product: "BAE".into(),
             version: says.into(),
-            file: format!("BAE-{says}.{ending}"),
+            file: says_file.into(),
             size,
             sha256,
         };
         let mut files = self.files.lock().unwrap();
-        let name = format!("v{version}/BAE-{version}.{ending}");
+        let name = format!("v{version}/{file}");
         files.insert(format!("{name}.sig"), statement.sign(seed).into_bytes());
         files.insert(name, std::fs::read(package).unwrap());
     }
@@ -97,10 +120,18 @@ fn answer(
     asked.lock().unwrap().push(head.join("\n"));
     let path = request.split(' ').nth(1).unwrap().to_owned();
     if path == "/releases/latest" {
-        let _ = write!(
-            stream,
-            "HTTP/1.1 302 Found\r\nLocation: {url}/tag/{latest}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
-        );
+        // GitHub sends on to the page of `v0.2.7`; another place has a file with `0.2.7`.
+        let _ = match latest.starts_with('v') {
+            true => write!(
+                stream,
+                "HTTP/1.1 302 Found\r\nLocation: {url}/tag/{latest}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            ),
+            false => write!(
+                stream,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{latest}\n",
+                latest.len() + 1
+            ),
+        };
         return;
     }
     let files = files.lock().unwrap();
@@ -163,13 +194,13 @@ impl Computer {
     fn files(&self, to: &Path, version: &str, behave: &str) {
         std::fs::create_dir_all(to.join("ThirdPartyNotices")).unwrap();
         std::fs::create_dir_all(to.join("shaders/v1")).unwrap();
-        std::fs::copy(
-            env!("CARGO_BIN_EXE_update-probe"),
-            to.join(format!("bae{EXE}")),
-        )
-        .unwrap();
+        let exe = to.join(format!("bae{EXE}"));
+        std::fs::copy(env!("CARGO_BIN_EXE_update-probe"), &exe).unwrap();
+        // (Every version is another program.)
+        let mut more = std::fs::OpenOptions::new().append(true).open(exe).unwrap();
+        more.write_all(version.as_bytes()).unwrap();
         for (name, text) in [
-            ("LICENSE", "licence"),
+            ("LICENSE", &*format!("licence {version}")),
             ("version.txt", version),
             ("behave.txt", behave),
             ("ThirdPartyNotices/a.txt", "notice"),
@@ -178,8 +209,10 @@ impl Computer {
         ] {
             std::fs::write(to.join(name), text).unwrap();
         }
-        // Something large enough to be cut.
-        std::fs::write(to.join("data.bin"), noise(version, 300_000)).unwrap();
+        // Something large enough to be cut, and mostly the same in every version.
+        let mut data = noise("data", 300_000);
+        data[150_000..150_100].copy_from_slice(&noise(version, 100));
+        std::fs::write(to.join("data.bin"), data).unwrap();
     }
 
     fn install(&self, version: &str) -> PathBuf {
@@ -396,8 +429,9 @@ fn a_version_is_put_in_place_when_bae_is_closed() {
         let before = contents(&folder);
         computer.update(&program(&folder), &releases, "nothing");
         let began = Instant::now();
+        // (Windows may not let it be read while it is replaced.)
         while !std::fs::read_to_string(folder.join(".update/state.json"))
-            .unwrap()
+            .unwrap_or_default()
             .contains("trying")
         {
             assert!(began.elapsed() < Duration::from_secs(60));
@@ -443,7 +477,8 @@ fn a_power_cut_leaves_the_old_version() {
             .env("BAE_UPDATE_TEST_CUT", at)
             .output()
             .unwrap();
-        let state = || std::fs::read_to_string(folder.join(".update/state.json")).unwrap();
+        let state =
+            || std::fs::read_to_string(folder.join(".update/state.json")).unwrap_or_default();
         let began = Instant::now();
         while !state().contains("swapping") {
             assert!(began.elapsed() < Duration::from_secs(60));
@@ -493,7 +528,8 @@ fn a_step_that_cannot_begin_leaves_nobody_without_bae() {
     let before = contents(&folder);
     std::fs::create_dir_all(folder.join(".update/lock")).unwrap();
     computer.update(&program(&folder), &releases, "start");
-    let log = computer.hears(r#"0.2.6 Waiting(Version(0, 2, 7)) ["a project.bae"]"#);
+    let log = computer.hears(r#"0.2.6 Waiting"#);
+    assert!(log.contains(r#"["a project.bae"]"#), "{log}");
     assert!(!log.contains("becomes"), "{log}");
     assert_eq!(contents(&folder), before);
 }
@@ -600,10 +636,197 @@ fn only_what_bae_signed_is_installed() {
             "{what}: {said}"
         );
         assert_eq!(contents(&folder), before, "{what}");
-        let left = std::fs::read_dir(computer.at("downloads")).map_or(0, |d| d.count());
+        let left = std::fs::read_dir(computer.at("downloads")).into_iter();
+        let left = left.flatten().flatten().filter(|f| f.file_name() != "lock");
+        let left = left.count();
         assert_eq!(left, 0, "{what}");
     }
     assert_eq!(computer.log(), "");
+}
+
+/// What differs is enough where it was made for what is installed; the whole package comes
+/// where it was not, and either way it is the new version to the byte.
+#[test]
+fn a_small_package_is_enough_where_it_fits() {
+    let releases = Releases::new("v0.2.7");
+    let maker = Computer::new();
+    let whole = maker.package("0.2.7", "");
+    releases.publish(&whole, "0.2.7");
+    let small = maker.at("BAE-0.2.7-from-0.2.6.zip");
+    let (old, new) = (maker.install("0.2.6"), maker.at("package 0.2.7"));
+    bae_delta::make(("0.2.6", &old), ("0.2.7", &new), &small).unwrap();
+    let asked = |what: &str| {
+        let asked = releases.asked.lock().unwrap();
+        asked
+            .iter()
+            .filter(|a| a.contains(&format!("GET {what} ")))
+            .count()
+    };
+    let paths = ["BAE-0.2.7-from-0.2.6.zip", "BAE-0.2.7.zip"]
+        .map(|file| format!("/releases/download/v0.2.7/{file}"));
+    type Change = fn(&Path);
+    let cases: [(&str, bool, Change, [usize; 2]); 4] = [
+        ("none was made", false, |_| {}, [0, 1]),
+        ("as it was installed", true, |_| {}, [1, 0]),
+        (
+            "the user changed a file",
+            true,
+            |at| std::fs::write(at.join("data.bin"), "x").unwrap(),
+            [1, 1],
+        ),
+        (
+            "a file is gone",
+            true,
+            |at| std::fs::remove_file(at.join("ThirdPartyNotices/a.txt")).unwrap(),
+            [1, 1],
+        ),
+    ];
+    for (what, made, change, [small_ones, whole_ones]) in cases {
+        if made {
+            releases.publish_delta(&small, "0.2.7");
+        }
+        releases.asked.lock().unwrap().clear();
+        let computer = Computer::new();
+        let folder = computer.install("0.2.6");
+        change(&folder);
+        let said = computer.update(&program(&folder), &releases, "start");
+        assert!(!said.contains("problem"), "{what}: {said}");
+        computer.hears("step: it works");
+        assert_eq!(
+            paths.each_ref().map(|p| asked(p)),
+            [small_ones, whole_ones],
+            "{what}"
+        );
+        let mut files = Vec::new();
+        list(&new, &mut files);
+        for file in files {
+            let there = folder.join(file.strip_prefix(&new).unwrap());
+            assert!(
+                std::fs::read(&there).unwrap() == std::fs::read(&file).unwrap(),
+                "{what}: {there:?}"
+            );
+        }
+        assert_eq!(
+            std::fs::read(folder.join("Plug-ins/Mine/a.aex")).unwrap(),
+            b"mine"
+        );
+    }
+}
+
+/// While BAE plays, renders or saves no package is asked for; then it goes on by itself.
+/// A version that waits and is skipped is gone, so it is not there when BAE is closed.
+#[test]
+fn it_makes_room_while_bae_is_busy() {
+    let (computer, releases) = (Computer::new(), Releases::new("v0.2.7"));
+    releases.publish(&computer.package("0.2.7", ""), "0.2.7");
+    let exe = program(&computer.install("0.2.6"));
+    let new = Version(0, 2, 7);
+    let product = Product {
+        name: "BAE".into(),
+        version: Version(0, 2, 6),
+        releases: vec![releases.url.clone()],
+        package: "BAE-{version}.zip".into(),
+        inside: None,
+        program: "bae".into(),
+        keys: vec![public_key(SEED)],
+    };
+    let dirs = bae_platform::AppDirs::under_root(computer.at("home"));
+    let updater = Updater::new(product, exe.clone(), &dirs, || {});
+    // `bae update`, meanwhile.
+    let (key, downloads) = (to_hex(&public_key(SEED)), dirs.cache.join("updates"));
+    let other = || {
+        let downloads = downloads.to_str().unwrap();
+        computer.run(&exe, &["update", &releases.url, &key, downloads, "wait"])
+    };
+    let asked = || releases.asked.lock().unwrap().join("\n");
+    let until = |there: &dyn Fn(&Status) -> bool| {
+        let began = Instant::now();
+        while !there(&updater.status()) {
+            assert!(
+                began.elapsed() < Duration::from_secs(60),
+                "{:?}",
+                updater.status()
+            );
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    };
+    updater.hold(true);
+    updater.look(false, true);
+    until(&|status| matches!(status, Status::Downloading { .. }));
+    std::thread::sleep(Duration::from_millis(500));
+    let package = "GET /releases/download/v0.2.7/BAE-0.2.7.zip ";
+    assert!(!asked().contains(package));
+    assert!(other().contains("problem Elsewhere"));
+    updater.hold(false);
+    until(&|status| *status == Status::Ready(new));
+    // It is there for the other one, too.
+    assert_eq!(other(), "");
+    assert_eq!(asked().matches(package).count(), 1);
+    updater.skip(new);
+    assert_eq!(updater.status(), Status::Idle);
+    assert!(updater.install(&Then::Nothing).is_err());
+    // It is not named again by itself, but where the user asks for it.
+    updater.look(false, true);
+    until(&|status| *status == Status::Idle);
+    updater.look(true, false);
+    until(&|status| *status == Status::Found(new));
+}
+
+/// A place that does not answer, and one that has other files: the next one is asked.
+#[test]
+fn another_place_is_asked_when_one_does_not_have_it() {
+    let (computer, releases) = (Computer::new(), Releases::new("v0.2.7"));
+    releases.publish(&computer.package("0.2.7", ""), "0.2.7");
+    // (Signed by somebody else.)
+    let false_one = Releases::new("v0.2.7");
+    false_one.publish_as(&computer.package("0.2.7", ""), "0.2.7", "0.2.7", [8; 32]);
+    let nobody = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = nobody.local_addr().unwrap().port();
+    drop(nobody);
+    let nobody = format!("http://127.0.0.1:{port}/releases");
+    let folder = computer.install("0.2.6");
+    let mut all = Releases::new("v0.2.7");
+    all.url = format!("{nobody} {} {}", false_one.url, releases.url);
+    let said = computer.update(&program(&folder), &all, "start");
+    assert!(!said.contains("problem"), "{said}");
+    computer.hears("step: it works");
+}
+
+/// In the middle of a download the first place is gone: the second goes on with the same file.
+/// It says what is newest in a file.
+#[test]
+fn another_place_goes_on_where_one_stopped() {
+    let computer = Computer::new();
+    let package = computer.package("0.2.7", "");
+    let (first, second) = (Releases::new("v0.2.7"), Releases::new("0.2.7"));
+    for place in [&first, &second] {
+        place.publish(&package, "0.2.7");
+    }
+    *first.cut.lock().unwrap() = Some(100_000);
+    let folder = computer.install("0.2.6");
+    let mut both = Releases::new("");
+    both.url = format!("{} {}", first.url, second.url);
+    let said = computer.update(&program(&folder), &both, "wait");
+    assert!(!said.contains("problem"), "{said}");
+    let asked = second.asked.lock().unwrap().join("\n").to_lowercase();
+    assert!(asked.contains("range: bytes=100000-"), "{asked}");
+}
+
+/// The first place takes the call and says nothing: that costs ten seconds, once.
+#[test]
+fn a_place_that_says_nothing_is_left_soon() {
+    let (computer, second) = (Computer::new(), Releases::new("0.2.7"));
+    second.publish(&computer.package("0.2.7", ""), "0.2.7");
+    let silent = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = silent.local_addr().unwrap().port();
+    let folder = computer.install("0.2.6");
+    let mut both = Releases::new("");
+    both.url = format!("http://127.0.0.1:{port}/releases {}", second.url);
+    let began = Instant::now();
+    let said = computer.update(&program(&folder), &both, "wait");
+    assert!(!said.contains("problem"), "{said}");
+    let took = began.elapsed();
+    assert!(took < Duration::from_secs(19), "{took:?}");
 }
 
 /// What was there already is not asked for again.
@@ -677,7 +900,25 @@ fn what_is_in_the_way_is_said() {
         let said = computer.update(&program, &good, "start");
         other.kill().unwrap();
         other.wait().unwrap();
-        assert!(said.contains("problem InUse"), "{said}");
+        assert!(said.contains("problem InUse(\"bae"), "{said}");
+        // Closed while the other one runs, BAE says the next time why it was not installed.
+        assert_eq!(computer.log(), "");
+        computer.run(&program, &["x.bae"]);
+        assert!(computer.log().contains("why: None"), "{}", computer.log());
+        let mut other = Command::new(&program)
+            .arg("sleep")
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let _ = other.stdout.as_mut().unwrap().read(&mut [0; 8]);
+        computer.update(&program, &good, "nothing");
+        other.kill().unwrap();
+        other.wait().unwrap();
+        for (said, times) in [("why: Some(InUse(\"bae", 1), ("why: None", 2)] {
+            computer.run(&program, &["x.bae"]);
+            let log = computer.log();
+            assert_eq!(log.matches(said).count(), times, "{log}");
+        }
     }
     assert_eq!(contents(&folder), before);
     // A folder of somebody else's.

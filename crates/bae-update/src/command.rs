@@ -3,7 +3,6 @@
 
 use std::path::PathBuf;
 use std::process::ExitCode;
-use std::sync::atomic::AtomicBool;
 
 use bae_app::{AppBuilder, AppModule};
 use bae_i18n::tr;
@@ -83,7 +82,7 @@ fn update(product: &Product, downloads: PathBuf, check: bool) -> Result<(), Prob
             }
         }
     };
-    let go_on = AtomicBool::new(false);
+    let go_on = crate::Go::default();
     crate::ready(product, &exe, &downloads, version, &go_on, &progress)?;
     crate::install_now(product, &exe, &Then::Try)?;
     say(

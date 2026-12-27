@@ -145,40 +145,38 @@ impl Market {
         Catalog::read(&text, &self.source.keys).ok()
     }
 
-    /// The catalog as it is now, from the first address that has it.
+    /// The catalog as it is now, from the first address that has it ([`fetch::first`]: one that
+    /// does not answer is passed over within seconds).
     pub fn look(&self) -> Result<Catalog, Problem> {
         let known = self.known();
-        let (mut problem, mut old) = (None, false);
-        for address in &self.source.addresses {
-            let read = fetch::text(address, LARGEST_CATALOG).map_err(|error| match error {
-                Fetching::NoPackage => Problem::NoCatalog,
-                error => Problem::Fetching(error),
-            });
-            let read = read.and_then(|text| {
-                let catalog = Catalog::read(&text, &self.source.keys)?;
-                Ok((catalog, text))
-            });
-            match read {
-                // (A server that has not heard of the newest one yet, or keeps it back.)
-                Ok((catalog, _)) if known.as_ref().is_some_and(|k| k.number > catalog.number) => {
-                    old = true;
-                }
-                Ok((catalog, text)) => {
-                    if let Err(error) = write_atomic(&self.kept(), text.as_bytes()) {
-                        tracing::warn!("the catalog is not kept: {error}");
-                    }
-                    return Ok(catalog);
-                }
-                Err(error) => {
-                    tracing::info!("{address}: {error:?}");
-                    problem.get_or_insert(error);
-                }
+        let (mut old, mut wrong) = (false, None);
+        let read = fetch::first(&self.beside(), |folder| {
+            // (The folder is what is remembered of one that does not answer: the pictures are there, too.)
+            let is = |a: &&String| a.rsplit_once('/').is_some_and(|(f, _)| f == folder);
+            let address = self.source.addresses.iter().find(is);
+            let text = fetch::text(address.map_or(folder, String::as_str), LARGEST_CATALOG)?;
+            let catalog = Catalog::read(&text, &self.source.keys).map_err(|problem| {
+                wrong.get_or_insert(problem);
+                Fetching::NotSigned
+            })?;
+            // (A server that has not heard of the newest one yet, or keeps it back.)
+            if known.as_ref().is_some_and(|k| k.number > catalog.number) {
+                old = true;
+                return Err(Fetching::NoRelease);
             }
-        }
-        match (known, problem) {
-            (Some(known), _) if old => Ok(known),
-            (_, Some(problem)) => Err(problem),
-            (_, None) => Err(Problem::Fetching(Fetching::NoRelease)),
+            Ok((catalog, text))
+        });
+        match (read, known) {
+            (Ok((catalog, text)), _) => {
+                if let Err(error) = write_atomic(&self.kept(), text.as_bytes()) {
+                    tracing::warn!("the catalog is not kept: {error}");
+                }
+                Ok(catalog)
+            }
+            (Err(_), Some(known)) if old => Ok(known),
+            (Err(Fetching::NoPackage), _) => Err(Problem::NoCatalog),
+            (Err(Fetching::NotSigned), _) => Err(wrong.unwrap_or(Problem::NotSigned)),
+            (Err(problem), _) => Err(Problem::Fetching(problem)),
         }
     }
 
@@ -209,37 +207,31 @@ impl Market {
             fs::create_dir_all(folder)?;
         }
         let part = to.with_extension("part");
-        // (What the first one said is what is told: it is where the file belongs.)
-        let mut problem = None;
         let own = file.url.starts_with("https://").then(|| file.url.clone());
         let name = if own.is_some() {
             named
         } else {
             Some(file.url.as_str())
         };
-        let beside = name
-            .into_iter()
-            .flat_map(|name| beside.iter().map(move |b| format!("{b}/{name}")));
-        let places = own.into_iter().chain(beside);
-        for url in places {
-            match fetch::file(&url, &part, file.size, stop, at) {
-                Err(Fetching::Stopped) => return Err(Problem::Fetching(Fetching::Stopped)),
-                Err(error) => {
-                    problem.get_or_insert(error);
-                }
-                Ok(()) if right(&part) => {
-                    fs::rename(&part, to)?;
-                    return Ok(());
-                }
-                Ok(()) => {
-                    // Somebody else's file: nothing of it stays.
-                    let _ = fs::remove_file(&part);
-                    problem.get_or_insert(Fetching::Damaged);
-                }
+        let beside = name.map_or(&[][..], |_| beside).iter().cloned();
+        let places: Vec<String> = own.clone().into_iter().chain(beside).collect();
+        // (What the first one said is what is told: it is where the file belongs.)
+        fetch::first(&places, |place| {
+            let url = match (own.as_deref() == Some(place), name) {
+                (false, Some(name)) => format!("{place}/{name}"),
+                _ => place.to_owned(),
+            };
+            fetch::file(&url, &part, file.size, stop, at)?;
+            if right(&part) {
+                return Ok(());
             }
-        }
-        let problem = problem.unwrap_or(Fetching::NoConnection(String::new()));
-        Err(Problem::Fetching(problem))
+            // Somebody else's file: nothing of it stays.
+            let _ = fs::remove_file(&part);
+            Err(Fetching::Damaged)
+        })
+        .map_err(Problem::Fetching)?;
+        fs::rename(&part, to)?;
+        Ok(())
     }
 
     /// Where a picture is once it was fetched.

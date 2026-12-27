@@ -970,6 +970,7 @@ impl Call {
                 values: Vec::new(),
                 comp_info: None,
                 shutter: None,
+                ocio: None,
                 masks: Vec::new(),
                 defs: Vec::new(),
                 input: input.layer(),
@@ -1234,6 +1235,8 @@ pub(crate) struct FrameCall {
     pub(crate) comp_info: Option<CompInfo>,
     /// See [`FrameContext::shutter`].
     shutter: Option<[f64; 2]>,
+    /// See [`FrameContext::ocio`].
+    pub(crate) ocio: Option<bae_aex_host::ipc::OcioNames>,
     /// The masks of the effect's layer.
     pub(crate) masks: Vec<MaskPath>,
     /// Parameter definitions with the frame's values, the input layer first.
@@ -6025,6 +6028,7 @@ impl Module {
                 values: values.to_vec(),
                 comp_info: context.comp.clone(),
                 shutter: context.shutter,
+                ocio: context.ocio.clone(),
                 masks: context.masks.clone(),
                 defs,
                 input: own_picture(input),

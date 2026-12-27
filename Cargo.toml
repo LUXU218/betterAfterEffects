@@ -70,6 +70,7 @@ rust-motion-psd = { version = "1.1.0", default-features = false }
 bae-actions = { path = "crates/bae-actions" }
 bae-app = { path = "crates/bae-app" }
 bae-catalog = { path = "crates/bae-catalog" }
+bae-delta = { path = "crates/bae-delta" }
 bae-host = { path = "crates/bae-host" }
 bae-import = { path = "crates/bae-import" }
 bae-i18n = { path = "crates/bae-i18n" }
@@ -313,6 +314,10 @@ debug = "line-tables-only"
 opt-level = 2
 debug = false
 
+# It compares pictures on the CPU.
+[profile.dev.package.bae-track]
+opt-level = 2
+
 # Release: maximum performance and minimum size. `panic = "abort"` (Windows
 # -16 MiB of landing pads and unwind tables, macOS about -7 MiB): the panic hook
 # (bae-platform) still runs first, writes the crash report and the project's
@@ -357,8 +362,9 @@ opt-level = "s"
 opt-level = "s"
 [profile.release.package.bae-motion]
 opt-level = "s"
+# (The mask tracker compares pictures on the CPU.)
 [profile.release.package.bae-track]
-opt-level = "s"
+opt-level = 3
 # Scripts: one run per user action, never in the frame path.
 [profile.release.package.bae-script]
 opt-level = "s"

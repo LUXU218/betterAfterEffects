@@ -3,7 +3,7 @@
 
 use std::fs::{File, TryLockError};
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -50,6 +50,18 @@ pub struct State {
     pub why: Option<Problem>,
 }
 
+/// `file`, held until it is dropped or this program ends; `None`: another one holds it.
+pub(crate) fn locked(file: &Path) -> io::Result<Option<File>> {
+    let mut open = File::options();
+    // (Windows locks only what is open for reading or writing, not for appending alone.)
+    let file = open.create(true).read(true).append(true).open(file)?;
+    match file.try_lock() {
+        Ok(()) => Ok(Some(file)),
+        Err(TryLockError::WouldBlock) => Ok(None),
+        Err(TryLockError::Error(error)) => Err(error),
+    }
+}
+
 impl Place {
     pub(crate) fn state_file(&self) -> PathBuf {
         self.waiting.join("state.json")
@@ -58,18 +70,7 @@ impl Place {
     /// Held by the step between two versions as long as it goes on ([`crate::step`]); let go of
     /// by the system however it ends. `None`: another one holds it.
     pub(crate) fn hold(&self) -> io::Result<Option<File>> {
-        let mut open = File::options();
-        // (Windows locks only what is open for reading or writing, not for appending alone.)
-        let file = open
-            .create(true)
-            .read(true)
-            .append(true)
-            .open(self.waiting.join("lock"))?;
-        match file.try_lock() {
-            Ok(()) => Ok(Some(file)),
-            Err(TryLockError::WouldBlock) => Ok(None),
-            Err(TryLockError::Error(error)) => Err(error),
-        }
+        locked(&self.waiting.join("lock"))
     }
 
     /// How far it is; `None`: there is no update. What cannot be read right now, or makes no

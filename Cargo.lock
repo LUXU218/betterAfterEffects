@@ -617,6 +617,7 @@ version = "0.2.5"
 dependencies = [
  "bae-aex-host",
  "bae-app",
+ "bae-color",
  "bae-gpu",
  "bae-interop-ae",
  "bae-ipc",
@@ -752,6 +753,18 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "bae-delta"
+version = "0.2.5"
+dependencies = [
+ "bsdiff",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tempfile",
+ "zip",
 ]
 
 [[package]]
@@ -1392,6 +1405,7 @@ version = "0.2.5"
 dependencies = [
  "anyhow",
  "bae-app",
+ "bae-delta",
  "bae-i18n",
  "bae-model",
  "bae-platform",
@@ -1575,6 +1589,12 @@ dependencies = [
  "futures-lite",
  "piper",
 ]
+
+[[package]]
+name = "bsdiff"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b6709158fe6ca66c1f32eb27b4ae5997c67b0df350ae185831233af3e7a91213"
 
 [[package]]
 name = "bumpalo"
@@ -7839,6 +7859,7 @@ name = "xtask"
 version = "0.2.5"
 dependencies = [
  "anyhow",
+ "bae-delta",
  "ed25519-compact",
  "png",
  "semver",

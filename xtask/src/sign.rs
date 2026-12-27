@@ -21,13 +21,17 @@ const KEYS: &str = include_str!("../../crates/bae-update/src/keys.rs");
 
 const USAGE: &str = "\
 Usage: cargo xtask update-key [--key <file>]
-       cargo xtask sign <package>... [--key <file>]
+       cargo xtask sign <package>... [--from <packages>]... [--key <file>]
 
 update-key  makes the key that signs BAE's packages, and prints the public half for
             crates/bae-update/src/keys.rs; of a key that is there it only prints that
 sign        writes <package>.sig beside each package, to be uploaded with it. The product and
             the version are read from the file name: BAE-0.2.7-x86_64-windows.zip. Nothing is
-            signed with a key that BAE does not have in keys.rs: nobody could install it
+            signed with a key that BAE does not have in keys.rs: nobody could install it.
+            --from: earlier packages, or folders with some; for each version of the same kind a
+            small package is made (BAE-0.2.8-from-0.2.7-x86_64-windows.zip), tried and signed,
+            too. Upload all of them. The last three versions are enough: older ones take the
+            whole package by themselves
 
 The key is ~/.config/bae-release/ed25519 unless --key names another file.
 ";
@@ -35,15 +39,17 @@ The key is ~/.config/bae-release/ed25519 unless --key names another file.
 struct Arguments {
     key: PathBuf,
     packages: Vec<PathBuf>,
+    from: Vec<PathBuf>,
 }
 
 fn arguments(args: Vec<String>) -> Result<Option<Arguments>> {
-    let (mut key, mut packages) = (None, Vec::new());
+    let (mut key, mut packages, mut from) = (None, Vec::new(), Vec::new());
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
         match arg.as_str() {
             "-h" | "--help" => return Ok(None),
             "--key" => key = Some(PathBuf::from(args.next().context("--key needs a file")?)),
+            "--from" => from.push(args.next().context("--from needs packages")?.into()),
             other if other.starts_with('-') => bail!("unknown option `{other}`\n\n{USAGE}"),
             package => packages.push(package.into()),
         }
@@ -53,7 +59,11 @@ fn arguments(args: Vec<String>) -> Result<Option<Arguments>> {
         None => PathBuf::from(std::env::var_os("HOME").context("no home folder: name the --key")?)
             .join(".config/bae-release/ed25519"),
     };
-    Ok(Some(Arguments { key, packages }))
+    Ok(Some(Arguments {
+        key,
+        packages,
+        from,
+    }))
 }
 
 pub fn key(args: Vec<String>) -> Result<()> {
@@ -139,7 +149,16 @@ fn sign_known(args: Vec<String>, known: &str) -> Result<()> {
         known.contains(&format!("\"{public}\"")),
         "BAE does not know this key: put {public} into crates/bae-update/src/keys.rs, or name the right --key"
     );
-    for package in &arguments.packages {
+    let mut packages = Vec::new();
+    for package in arguments.packages {
+        let small = match arguments.from.is_empty() {
+            true => Vec::new(),
+            false => crate::delta::make(&package, &arguments.from)?,
+        };
+        packages.push(package);
+        packages.extend(small);
+    }
+    for package in &packages {
         let file = package
             .file_name()
             .and_then(|n| n.to_str())
@@ -172,7 +191,7 @@ fn sign_known(args: Vec<String>, known: &str) -> Result<()> {
 }
 
 /// `BAE-CLI` and `0.2.7` of `BAE-CLI-0.2.7-windows-x64.zip`.
-fn named(file: &str) -> Option<(String, String)> {
+pub fn named(file: &str) -> Option<(String, String)> {
     let mut at = 0;
     for part in file.split('-') {
         let numbers: Vec<&str> = part.split('.').collect();

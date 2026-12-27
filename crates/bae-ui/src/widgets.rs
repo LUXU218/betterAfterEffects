@@ -1170,42 +1170,53 @@ pub fn long_dropdown<S: AsRef<str>>(
         egui::Popup::menu(&resp)
             .id(id)
             .width(width.max(DROPDOWN_MENU_WIDTH))
-            .show(|ui| {
-                let lines = || crate::native_menu::list(items, selected, &enabled);
-                match crate::native_menu::instead_of_popup(ui, id, below, lines) {
-                    crate::native_menu::Outcome::Draw => {}
-                    outcome => {
-                        picked = list_choice(ui, outcome);
-                        return;
-                    }
-                }
-                let mut lines = |ui: &mut Ui| {
-                    ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
-                    for (i, item) in items.iter().enumerate() {
-                        let Some(text) = item else {
-                            ui.separator();
-                            continue;
-                        };
-                        let line = |ui: &mut Ui| match selected {
-                            Some(at) => ui.selectable_label(at == i, text.as_ref()),
-                            None => ui.button(text.as_ref()),
-                        };
-                        if ui.add_enabled_ui(enabled(i), line).inner.clicked() {
-                            picked = Some(i);
-                        }
-                    }
-                };
-                match items.len() > LONG_MENU {
-                    true => {
-                        let room = ui.ctx().content_rect().height() * 0.6;
-                        let area = egui::ScrollArea::vertical().max_height(room);
-                        area.show(ui, lines);
-                    }
-                    false => lines(ui),
-                }
-            });
+            .show(|ui| picked = list_menu(ui, id, below, items, selected, enabled));
         picked
     })
+}
+
+/// What an open popup shows of a list, `popup` its name and `below` where it opens: a name on
+/// each line, however long, scrolling where there are many (or as a system menu,
+/// [`crate::native_menu::instead_of_popup`]). The one picked.
+pub fn list_menu<S: AsRef<str>>(
+    ui: &mut Ui,
+    popup: Id,
+    below: Pos2,
+    items: &[Option<S>],
+    selected: Option<usize>,
+    enabled: impl Fn(usize) -> bool,
+) -> Option<usize> {
+    let lines = || crate::native_menu::list(items, selected, &enabled);
+    match crate::native_menu::instead_of_popup(ui, popup, below, lines) {
+        crate::native_menu::Outcome::Draw => {}
+        outcome => return list_choice(ui, outcome),
+    }
+    let mut picked = None;
+    let mut lines = |ui: &mut Ui| {
+        ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+        for (i, item) in items.iter().enumerate() {
+            let Some(text) = item else {
+                ui.separator();
+                continue;
+            };
+            let line = |ui: &mut Ui| match selected {
+                Some(at) => ui.selectable_label(at == i, text.as_ref()),
+                None => ui.button(text.as_ref()),
+            };
+            if ui.add_enabled_ui(enabled(i), line).inner.clicked() {
+                picked = Some(i);
+            }
+        }
+    };
+    match items.len() > LONG_MENU {
+        true => {
+            let room = ui.ctx().content_rect().height() * 0.6;
+            let area = egui::ScrollArea::vertical().max_height(room);
+            area.show(ui, lines);
+        }
+        false => lines(ui),
+    }
+    picked
 }
 
 /// AE's closed dropdown: the field box with `text` and a chevron, 18 points

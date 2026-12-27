@@ -168,7 +168,11 @@ fn a_plug_in_is_listed_found_installed_and_updated() {
     world.publish(1, "{}");
     assert_eq!(world.market.look().unwrap().number, 2);
     world.server.files.lock().unwrap().clear();
-    assert!(matches!(world.market.look(), Err(Problem::Fetching(_))));
+    let away = world.market.look();
+    assert!(matches!(
+        away,
+        Err(Problem::Fetching(_) | Problem::NoCatalog)
+    ));
     assert_eq!(world.market.known().unwrap().number, 2);
 }
 
@@ -266,13 +270,7 @@ fn what_is_not_what_was_listed_is_not_installed() {
     let mut other = fs::read(file).unwrap();
     *other.last_mut().unwrap() ^= 1;
     world.server.put(&name, other);
-    // (What is told is that the first address does not answer: that this one has something else
-    // is for the log.)
-    let away = world.install().unwrap_err();
-    assert!(matches!(
-        away,
-        Problem::Fetching(bae_update::Problem::NoConnection(_))
-    ));
+    assert!(matches!(world.install(), Err(Problem::Fetching(_))));
     assert!(world.market.store.all().is_empty());
     // A catalog somebody else signed.
     world

@@ -5,17 +5,17 @@ use std::ffi::OsString;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use bae_update::{Product, Start, Then, Version, signature, step};
 
-/// A file that goes with the program, wherever it is installed.
+/// A file that goes with the program, wherever it is installed. (The copy that puts it in place
+/// is alone: the others are where that came from.)
 fn beside(exe: &Path, name: &str) -> Option<String> {
     let folder = exe.parent()?;
-    let found = std::fs::read_to_string(folder.join(name))
-        .or_else(|_| std::fs::read_to_string(folder.join("../Resources").join(name)));
-    Some(found.ok()?.trim().to_owned())
+    let mut places = [".", "../Resources", "../new"].iter();
+    let found = places.find_map(|at| std::fs::read_to_string(folder.join(at).join(name)).ok());
+    Some(found?.trim().to_owned())
 }
 
 fn product(exe: &Path, releases: &str, key: &str) -> Product {
@@ -24,7 +24,7 @@ fn product(exe: &Path, releases: &str, key: &str) -> Product {
     Product {
         name: "BAE".into(),
         version: version.unwrap_or(Version(0, 0, 0)),
-        releases: releases.into(),
+        releases: releases.split(' ').map(str::to_owned).collect(),
         package: if mac {
             "BAE-{version}.dmg"
         } else {
@@ -75,7 +75,7 @@ fn main() -> ExitCode {
             println!("bae {}", product(&exe, "", "").version);
             ExitCode::SUCCESS
         }
-        // update <releases> <key> <downloads> <start|nothing|wait>: the old BAE from the look for a
+        // update <releases>… <key> <downloads> <start|nothing|wait>: the old BAE from the look for a
         // new version to its end.
         "update" => {
             let product = product(&exe, &text(1), &text(2));
@@ -86,7 +86,7 @@ fn main() -> ExitCode {
                 };
                 let said = |status| println!("{status:?}");
                 let downloads = PathBuf::from(&arguments[3]);
-                let go_on = AtomicBool::new(false);
+                let go_on = bae_update::Go::default();
                 bae_update::ready(&product, &exe, &downloads, version, &go_on, &said)?;
                 let then = match text(4).as_str() {
                     "start" => Then::Start(vec!["a project.bae".into()]),
@@ -108,13 +108,12 @@ fn main() -> ExitCode {
         }
         // The window.
         _ => {
-            let log = PathBuf::from(std::env::var_os("PROBE_LOG").unwrap());
             let product = product(&exe, "", "");
             let start = bae_update::at_start(&product, &exe, &arguments);
-            say(
-                &log,
-                &format!("{} {start:?} {arguments:?}", product.version),
-            );
+            if let Some(log) = std::env::var_os("PROBE_LOG") {
+                let said = format!("{} {start:?} {arguments:?}", product.version);
+                say(Path::new(&log), &said);
+            }
             if start == Start::End {
                 return ExitCode::SUCCESS;
             }

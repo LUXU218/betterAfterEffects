@@ -657,7 +657,8 @@ unsafe extern "C" fn working_space_profile(
     // `profile` is the plug-in's out handle.
     match unsafe { (comp.cast::<When>().as_ref(), fresh(profile)) } {
         (Some(when), Some(out)) => {
-            let gamma = if when.linear {
+            // (AE's profile of an OCIO project is that of Rec. 709, whatever it works in.)
+            let gamma = if when.linear && ocio().is_none() {
                 &LINEAR_GAMMA
             } else {
                 &ENCODED_GAMMA
@@ -689,16 +690,107 @@ unsafe extern "C" fn profile_gamma(
     }
 }
 
-/// AEGP_IsOCIOColorManagementUsed: BAE does not use OCIO.
-unsafe extern "C" fn ocio_used(_: ae::AEGP_PluginID, used: *mut ae::A_Boolean) -> ae::A_Err {
-    // SAFETY: `used` is the plug-in's out value.
-    match unsafe { fresh(used) } {
+/// What OCIO does in the project the plug-in draws for. (As AE 26.2.1 answers, asked with a
+/// plug-in of our own: `docs/spec/aex-compat.md`.)
+fn ocio() -> Option<bae_aex_host::ipc::OcioNames> {
+    // SAFETY: called while the plug-in runs a command or an idle hook.
+    unsafe { running() }?.frame.as_ref()?.ocio.clone()
+}
+
+/// Puts `value` where the plug-in wants it.
+///
+/// # Safety
+/// `to` is null or the plug-in's out value.
+unsafe fn tell<T>(to: *mut T, value: T) -> ae::A_Err {
+    // SAFETY: as the caller says.
+    match unsafe { to.as_mut() } {
         Some(out) => {
-            *out = 0;
-            ae::A_Err_NONE as ae::A_Err
+            *out = value;
+            ok()
         }
         None => crate::gaps::refused(ae::PF_Err_BAD_CALLBACK_PARAM as ae::A_Err),
     }
+}
+
+/// AEGP_IsOCIOColorManagementUsed.
+unsafe extern "C" fn ocio_used(_: ae::AEGP_PluginID, used: *mut ae::A_Boolean) -> ae::A_Err {
+    // SAFETY: the plug-in's out value.
+    unsafe { tell(used, ae::A_Boolean::from(ocio().is_some())) }
+}
+
+/// The configuration of a project that does not use OCIO, too: the one it would start with.
+fn configuration() -> bae_aex_host::ipc::OcioNames {
+    ocio().unwrap_or_else(|| bae_aex_host::ipc::OcioNames {
+        configuration: "ACES 1.2".into(),
+        ..Default::default()
+    })
+}
+
+/// AEGP_GetOCIOConfigurationFile: its name, or the path of one the user chose.
+unsafe extern "C" fn ocio_configuration(
+    _: ae::AEGP_PluginID,
+    name: *mut ae::AEGP_MemHandle,
+) -> ae::A_Err {
+    // SAFETY: the plug-in's out value.
+    unsafe { tell(name, script::utf16_handle(&configuration().configuration)) }
+}
+
+/// AEGP_GetOCIOConfigurationFilePath: its file. After Effects' own, where it is installed: it
+/// has the tables beside it.
+unsafe extern "C" fn ocio_file(_: ae::AEGP_PluginID, path: *mut ae::AEGP_MemHandle) -> ae::A_Err {
+    let configuration = configuration();
+    let file = ocio_file_of_ae(&configuration.configuration).or(configuration.file);
+    match file {
+        // SAFETY: the plug-in's out value.
+        Some(file) => unsafe { tell(path, script::utf16_handle(&file.to_string_lossy())) },
+        None => {
+            // SAFETY: as above.
+            unsafe { tell(path, std::ptr::null_mut()) };
+            bad()
+        }
+    }
+}
+
+fn ocio_file_of_ae(name: &str) -> Option<std::path::PathBuf> {
+    let app = bae_aex_host::scan::newest_ae()?;
+    let app = match cfg!(windows) {
+        true => app.join("Support Files"),
+        false => app.join("Contents/Resources"),
+    };
+    let folder = app.join("OpenColorIO-Configs").join(name);
+    let mut files = std::fs::read_dir(folder).ok()?.flatten().map(|f| f.path());
+    files.find(|f| f.extension().is_some_and(|e| e == "ocio"))
+}
+
+/// AEGPD_GetOCIOWorkingColorSpace: its name; null without one.
+unsafe extern "C" fn ocio_working(
+    _: ae::AEGP_PluginID,
+    space: *mut ae::AEGP_MemHandle,
+) -> ae::A_Err {
+    let working = ocio().map(|o| o.working).filter(|w| !w.is_empty());
+    let name = working.map_or(std::ptr::null_mut(), |w| script::utf16_handle(&w));
+    // SAFETY: the plug-in's out value.
+    unsafe { tell(space, name) }
+}
+
+/// AEGPD_GetOCIODisplayColorSpace: AE fails without one, and what the viewer shows is no
+/// matter of a frame BAE draws.
+unsafe extern "C" fn ocio_display(
+    _: ae::AEGP_PluginID,
+    display: *mut ae::AEGP_MemHandle,
+    view: *mut ae::AEGP_MemHandle,
+) -> ae::A_Err {
+    for out in [display, view] {
+        // SAFETY: the plug-in's out values.
+        unsafe { tell(out, std::ptr::null_mut()) };
+    }
+    ae::A_Err_GENERIC as ae::A_Err
+}
+
+/// AEGPD_IsColorSpaceAwareEffectsEnabled: AE 26.2.1 says no, whatever the project has.
+unsafe extern "C" fn ocio_aware(_: ae::AEGP_PluginID, aware: *mut ae::A_Boolean) -> ae::A_Err {
+    // SAFETY: the plug-in's out value.
+    unsafe { tell(aware, 0) }
 }
 
 /// The PF Color Settings suite: stubs, but for the functions given (their
@@ -716,12 +808,23 @@ static COLOR_SETTINGS_SUITE: std::sync::LazyLock<[Stub; STUB_SLOTS]> =
         type Gamma =
             unsafe extern "C" fn(ae::AEGP_ConstColorProfileP, *mut ae::A_FpShort) -> ae::A_Err;
         type Ocio = unsafe extern "C" fn(ae::AEGP_PluginID, *mut ae::A_Boolean) -> ae::A_Err;
+        type Name = unsafe extern "C" fn(ae::AEGP_PluginID, *mut ae::AEGP_MemHandle) -> ae::A_Err;
+        type Names = unsafe extern "C" fn(
+            ae::AEGP_PluginID,
+            *mut ae::AEGP_MemHandle,
+            *mut ae::AEGP_MemHandle,
+        ) -> ae::A_Err;
         // SAFETY: each slot gets a function of that slot's signature.
         unsafe {
             table[3] = std::mem::transmute::<Profile, Stub>(working_space_profile);
             table[7] = std::mem::transmute::<Dispose, Stub>(dispose_profile);
             table[8] = std::mem::transmute::<Gamma, Stub>(profile_gamma);
             table[11] = std::mem::transmute::<Ocio, Stub>(ocio_used);
+            table[12] = std::mem::transmute::<Name, Stub>(ocio_configuration);
+            table[13] = std::mem::transmute::<Name, Stub>(ocio_file);
+            table[14] = std::mem::transmute::<Name, Stub>(ocio_working);
+            table[15] = std::mem::transmute::<Names, Stub>(ocio_display);
+            table[16] = std::mem::transmute::<Ocio, Stub>(ocio_aware);
         }
         table
     });
@@ -3856,6 +3959,117 @@ mod tests {
             assert_eq!(n, 2);
             assert_eq!(key_by_index(blob, section, 0, 32, name.as_mut_ptr()), ok());
             assert_eq!(std::ffi::CStr::from_ptr(name.as_ptr()), c"a number");
+        }
+    }
+
+    /// What a plug-in is told of OCIO: as After Effects 26.2.1 answers, asked with a plug-in of
+    /// our own in projects with and without it.
+    #[test]
+    fn plug_ins_are_told_what_ocio_does_in_the_project() {
+        use crate::host::World;
+        use bae_aex_host::ipc::{Depth, OcioNames};
+        type S = ae::AEGP_ColorSettingsSuite5;
+        for (slot, offset) in [
+            (11, std::mem::offset_of!(S, AEGP_IsOCIOColorManagementUsed)),
+            (12, std::mem::offset_of!(S, AEGP_GetOCIOConfigurationFile)),
+            (
+                13,
+                std::mem::offset_of!(S, AEGP_GetOCIOConfigurationFilePath),
+            ),
+            (14, std::mem::offset_of!(S, AEGPD_GetOCIOWorkingColorSpace)),
+            (15, std::mem::offset_of!(S, AEGPD_GetOCIODisplayColorSpace)),
+        ] {
+            assert_eq!(offset, slot * size_of::<usize>());
+        }
+        let file = std::env::temp_dir().join("show.ocio");
+        let own = |working: &str| OcioNames {
+            configuration: file.to_string_lossy().into_owned(),
+            file: Some(file.clone()),
+            working: working.into(),
+        };
+        let shipped = OcioNames {
+            configuration: "ACES 1.2".into(),
+            file: Some(file.clone()),
+            working: "ACES - ACEScg".into(),
+        };
+        let path = file.to_str().unwrap();
+        for (ocio, used, name, working) in [
+            (None, 0, "ACES 1.2", None),
+            (Some(shipped), 1, "ACES 1.2", Some("ACES - ACEScg")),
+            (Some(own("Scene Linear")), 1, path, Some("Scene Linear")),
+            (Some(own("")), 1, path, None),
+        ] {
+            let mut pixels = [0u8; 64];
+            let mut input = World {
+                width: 4,
+                height: 4,
+                depth: Depth::Eight,
+                origin: [0, 0],
+                pixels: &mut pixels,
+            };
+            Call::running_frame(when(), &mut input, &mut [], &[], true, |call| {
+                call.frame.as_mut().unwrap().ocio = ocio.clone();
+                let text = |handle: ae::AEGP_MemHandle| {
+                    (!handle.is_null()).then(|| {
+                        // SAFETY: a handle this got, once.
+                        let bytes = unsafe { script::taken_block(handle) };
+                        let units = bytes.chunks(2).map(|b| u16::from_ne_bytes([b[0], b[1]]));
+                        String::from_utf16(&units.collect::<Vec<_>>()).unwrap()
+                    })
+                };
+                let ended = |text: &str| Some(format!("{text}\0"));
+                let (mut on, mut handle) = (9, std::ptr::null_mut());
+                // SAFETY: out values that are there.
+                unsafe {
+                    assert_eq!(ocio_used(0, &mut on), ok());
+                    assert_eq!(on, used);
+                    assert_eq!(ocio_aware(0, &mut on), ok());
+                    assert_eq!(on, 0);
+                    assert_eq!(ocio_configuration(0, &mut handle), ok());
+                    assert_eq!(text(handle), ended(name));
+                    assert_eq!(ocio_working(0, &mut handle), ok());
+                    assert_eq!(text(handle), working.and_then(ended));
+                    // (Where After Effects is installed the shipped one is its own.)
+                    if name == path {
+                        assert_eq!(ocio_file(0, &mut handle), ok());
+                        assert_eq!(text(handle), ended(path));
+                    }
+                    let mut view = handle;
+                    assert_ne!(ocio_display(0, &mut handle, &mut view), ok());
+                    assert!(handle.is_null() && view.is_null());
+                    assert_ne!(ocio_used(0, std::ptr::null_mut()), ok());
+                }
+            });
+        }
+    }
+
+    fn when() -> When {
+        When {
+            at: FrameTime {
+                time: 0,
+                step: 1,
+                scale: 30,
+            },
+            scale: 1.0,
+            layer: LayerInfo {
+                start: 0.0,
+                in_point: 0.0,
+                out_point: 5.0,
+                stretch: 1.0,
+                draft: false,
+                pixel_aspect: 1.0,
+                duration: 5.0,
+                adjustment: false,
+                three_d: false,
+                solid: false,
+                bounds: [0.0, 0.0, 4.0, 4.0],
+                comp_background: [0.0, 0.0, 0.0],
+                to_world: Some(IDENTITY),
+                kind: LayerKind::Av,
+                id: 1,
+            },
+            linear: false,
+            asked: None,
         }
     }
 }

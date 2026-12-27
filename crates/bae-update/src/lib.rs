@@ -18,6 +18,7 @@
 
 mod command;
 pub mod fetch;
+mod go;
 mod keys;
 pub mod patience;
 mod place;
@@ -32,6 +33,7 @@ mod updater;
 mod version;
 
 pub use command::UpdateCliModule;
+pub use go::Go;
 pub use place::{Kind, Place};
 pub use problem::Problem;
 pub use product::Product;
@@ -81,8 +83,12 @@ pub fn step_if_asked(product: &Product) -> Option<ExitCode> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Start {
     Nothing,
-    /// A new version was downloaded and waits.
-    Waiting(Version),
+    /// A new version was downloaded and waits. `why`: what was in its way when BAE was closed
+    /// the last time (said once).
+    Waiting {
+        version: Version,
+        why: Option<Problem>,
+    },
     /// This version is new and starts for the first time: [`good`] once its window is there.
     First,
     /// The new version did not work, this is the old one again.
@@ -144,7 +150,11 @@ pub fn at_start(product: &Product, exe: &std::path::Path, arguments: &[OsString]
     match state.phase {
         Phase::Ready => match Version::parse(&state.to) {
             Some(version) if version > product.version && state.from == now => {
-                Start::Waiting(version)
+                let why = state.why.take();
+                if why.is_some() {
+                    let _ = place.set_state(&state);
+                }
+                Start::Waiting { version, why }
             }
             _ => {
                 place.clear();
