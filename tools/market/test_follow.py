@@ -93,11 +93,14 @@ class Follow(unittest.TestCase):
 
     def test_what_passes_everywhere_is_put_there(self):
         new = entry("com.a.glow", version("1.1.0", review="machine"), version("1.0.0"), summary={"en": "new words"})
+        old = self.options.served / "entries/com.a.glow.json"
+        follow.write_json(old, {**follow.read(old, {}), "about": {"en": "not said any more"}})
         good = {"wrong": [], "entry": new, "code": False,
                 "pictures": {"pictures/com.a.glow-12345678.png": base64.b64encode(b"a picture").decode()}}
         there, waiting, state = self.results(good, good)
         self.assertEqual([v["version"] for v in there["versions"]], ["1.1.0", "1.0.0"])
         self.assertEqual((there["summary"]["en"], waiting, state["done"]), ("new words", {}, "v1.1.0"))
+        self.assertNotIn("about", there)
         self.assertTrue((self.options.served / "pictures/com.a.glow-12345678.png").is_file())
         bad = {**good, "pictures": {"pictures/../../x.png": ""}}
         with self.assertRaises(ValueError):

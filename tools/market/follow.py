@@ -198,7 +198,9 @@ def write(options):
             waiting[name] = version
             continue
         before = entries(served).get(name, ours[name])
-        merged = {**before, **{k: entry[k] for k in WORDS if k in entry}}
+        # (What the new version does not say any more is not said any more.)
+        merged = {k: v for k, v in before.items() if k not in WORDS}
+        merged.update({k: entry[k] for k in WORDS if k in entry})
         rest = [v for v in before["versions"] if v["version"] != version["version"]]
         merged["versions"] = [version, *rest]
         for url, data in results[0]["pictures"].items():

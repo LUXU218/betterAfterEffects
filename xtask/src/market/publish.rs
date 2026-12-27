@@ -329,7 +329,7 @@ fn check(again: &Value, served: &Value, version: &Value, ours: &Value, out: &Pat
     same["review"] = version["review"].clone();
     ensure!(
         same == *version,
-        "GitHub's job wrote something else than is in the package"
+        "GitHub's job wrote something else than is in the package (it uses the newest released BAE: is this one older?)"
     );
     let asks = mine["permissions"]
         .as_array()
