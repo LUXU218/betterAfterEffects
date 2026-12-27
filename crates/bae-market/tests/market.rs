@@ -258,8 +258,13 @@ fn what_is_not_what_was_listed_is_not_installed() {
     let mut other = fs::read(file).unwrap();
     *other.last_mut().unwrap() ^= 1;
     world.server.put(&name, other);
-    let damaged = Problem::Fetching(bae_update::Problem::Damaged);
-    assert_eq!(world.install(), Err(damaged));
+    // (What is told is that the first address does not answer: that this one has something else
+    // is for the log.)
+    let away = world.install().unwrap_err();
+    assert!(matches!(
+        away,
+        Problem::Fetching(bae_update::Problem::NoConnection(_))
+    ));
     assert!(world.market.store.all().is_empty());
     // A catalog somebody else signed.
     world
