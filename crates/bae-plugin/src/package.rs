@@ -252,6 +252,26 @@ impl Package {
         })
     }
 
+    /// The loops in its shaders that may not end, or not soon enough. For whoever installs what
+    /// somebody else wrote: loading does not look for them, every start would take longer.
+    pub fn check_loops(&self) -> Vec<Diagnostic> {
+        let mut out = Vec::new();
+        for effect in &self.effects {
+            if effect.decl.implementation != EffectImplementation::Wgsl {
+                continue;
+            }
+            // (Loading said what is wrong with one that does not compile.)
+            let modules =
+                wgsl::compile_effect(&effect.decl, &effect.shader_files, WorkingFormat::default());
+            let faults = modules.map(|m| wgsl::check_loops(&effect.decl, &m));
+            let context = format!("effect \"{}\"", effect.decl.id);
+            out.extend(
+                (faults.unwrap_or_default().into_iter()).map(|d| d.in_context(context.clone())),
+            );
+        }
+        out
+    }
+
     /// The plugin id.
     pub fn id(&self) -> &str {
         &self.manifest.plugin.id

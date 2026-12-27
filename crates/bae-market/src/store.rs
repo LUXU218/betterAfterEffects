@@ -288,15 +288,7 @@ impl Store {
     }
 
     fn set(&self, id: &str, enabled: bool) -> Result<bool, Problem> {
-        let mut settings = self.settings.load().value;
-        let changed = match enabled {
-            true => settings.disabled.remove(id),
-            false => settings.disabled.insert(id.to_owned()),
-        };
-        if changed {
-            self.settings.save(&settings)?;
-        }
-        Ok(changed)
+        Ok(PluginSettings::enable(&self.settings, id, enabled)?)
     }
 
     /// The plug-ins that are not loaded because the user does not want them.

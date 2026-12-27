@@ -256,7 +256,7 @@ fn failed(problem: &Problem) -> Answer {
         "message": problem.sentence(),
     });
     let mut text = problem.sentence();
-    if let Problem::Invalid(all) = problem {
+    if let Problem::Invalid(all) | Problem::Loops(all) = problem {
         let all: Vec<String> = all.iter().map(ToString::to_string).collect();
         for more in &all[1.min(all.len())..] {
             text += &format!("\n  {more}");

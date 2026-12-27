@@ -24,6 +24,10 @@ pub(crate) const ZH: &[(&str, &str)] = &[
         "没有安装：这个插件加载不了。给作者看的原因：{what}",
     ),
     (
+        "Not installed: an effect of it could go round and round without end, and take the graphics card with it. For its author: {what}",
+        "没有安装：里面的一个效果可能一直转圈停不下来，把显卡卡死。给作者看的原因：{what}",
+    ),
+    (
         "Not installed: it is for BAE {what}.",
         "没有安装：它要 BAE {what}。",
     ),

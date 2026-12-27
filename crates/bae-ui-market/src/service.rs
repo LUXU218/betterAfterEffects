@@ -345,6 +345,11 @@ impl Service {
         self.load_again();
     }
 
+    /// Something else changed what is loaded.
+    pub fn read_again(self: &Arc<Self>) {
+        self.thread("bae-market-again", |me| me.load_again());
+    }
+
     /// What is installed, read from the disk.
     fn read_installed(&self) {
         let installed = Arc::new(self.market.store.all());
