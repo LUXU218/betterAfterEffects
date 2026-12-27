@@ -13,10 +13,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
 use anyhow::{Context as _, Result, bail, ensure};
-use serde_json::{Value, json};
+use serde_json::Value;
 
-use super::{compose, entries, here, read, read_withdrawn, signed, today};
-use crate::sign;
+use super::{compose, entries, here, read, read_withdrawn, today};
 use crate::sign::signature::measure;
 
 /// What was pushed the last time, beside the key.
@@ -630,6 +629,8 @@ fn unpack(tree: &str, to: &Path) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::json;
+
     use super::*;
 
     fn version(name: &str, more: Value) -> Value {
