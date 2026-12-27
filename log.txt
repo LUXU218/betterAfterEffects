@@ -1,0 +1,2227 @@
+++ cargo xtask update-key --key /tmp/k/market
++ export BAE_MARKET_KEY=f9f6f1b4a11b97cafbaae905efe9539468af2719f64133fdea2208d1afaa7f4d BAE_MARKET_CATALOG=http://127.0.0.1:8137/catalog.signed MARKET_KEY_FILE=/tmp/k/market
++ BAE_MARKET_KEY=f9f6f1b4a11b97cafbaae905efe9539468af2719f64133fdea2208d1afaa7f4d
++ BAE_MARKET_CATALOG=http://127.0.0.1:8137/catalog.signed
++ MARKET_KEY_FILE=/tmp/k/market
++ cargo clippy --locked --keep-going -p bae-market -p bae-ui-market -p bae-plugin -p xtask --all-targets -- -D warnings
+ Downloading crates ...
+  Downloaded accesskit v0.24.1
+  Downloaded accesskit_consumer v0.35.0
+  Downloaded ahash v0.8.12
+  Downloaded allocator-api2 v0.2.21
+  Downloaded aho-corasick v1.1.5
+  Downloaded colorchoice v1.0.5
+  Downloaded enum-as-inner v0.6.1
+  Downloaded arref v0.1.0
+  Downloaded anstyle-query v1.1.5
+  Downloaded cobs v0.3.0
+  Downloaded append-only-bytes v0.1.12
+  Downloaded dirs-sys v0.5.0
+  Downloaded dlib v0.5.3
+  Downloaded cfg_aliases v0.2.2
+  Downloaded dasp_sample v0.11.0
+  Downloaded ensure-cov v0.1.0
+  Downloaded bit_field v0.10.4
+  Downloaded extended v0.1.0
+  Downloaded fnv v1.0.7
+  Downloaded heck v0.4.1
+  Downloaded kittest v0.4.0
+  Downloaded symphonia-format-riff v0.6.1
+  Downloaded clap_lex v1.1.2
+  Downloaded byteorder-lite v0.1.0
+  Downloaded darling_macro v0.20.11
+  Downloaded dyn-clone v1.0.20
+  Downloaded hash32 v0.3.1
+  Downloaded icu_locale_fallback_data v2.3.0
+  Downloaded embedded-io v0.4.0
+  Downloaded ident_case v1.0.1
+  Downloaded is_terminal_polyfill v1.70.2
+  Downloaded embedded-io v0.6.1
+  Downloaded heck v0.5.0
+  Downloaded document-features v0.2.12
+  Downloaded derive_arbitrary v1.5.0
+  Downloaded hash32 v0.2.1
+  Downloaded enum-as-inner v0.5.1
+  Downloaded thread_local v1.1.10
+  Downloaded rand_chacha v0.3.1
+  Downloaded symphonia-common v0.6.1
+  Downloaded anstream v1.0.0
+  Downloaded anstyle v1.0.14
+  Downloaded bit-set v0.10.0
+  Downloaded crossbeam-deque v0.8.8
+  Downloaded directories v6.0.0
+  Downloaded archery v1.2.3
+  Downloaded byteorder v1.5.0
+  Downloaded icu_locale_fallback v2.3.0
+  Downloaded enum_dispatch v0.3.13
+  Downloaded find-msvc-tools v0.1.15
+  Downloaded displaydoc v0.2.7
+  Downloaded either v1.19.0
+  Downloaded ref-cast v1.0.27
+  Downloaded bit-vec v0.9.1
+  Downloaded raw-window-handle v0.6.2
+  Downloaded alsa-sys v0.4.0
+  Downloaded constant_time_eq v0.4.2
+  Downloaded emath v0.36.2
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded ecolor v0.36.2
+  Downloaded darling v0.20.11
+  Downloaded effectcraft-psd v0.9.2
+  Downloaded getrandom v0.2.17
+  Downloaded anstyle-parse v1.0.0
+  Downloaded crossbeam-epoch v0.9.21
+  Downloaded generic-btree v0.10.8
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded rustc_version v0.4.1
+  Downloaded arbitrary v1.5.0
+  Downloaded potential_utf v0.1.6
+  Downloaded symphonia-codec-pcm v0.6.1
+  Downloaded version_check v0.9.5
+  Downloaded imbl-sized-chunks v0.2.0
+  Downloaded target-features v0.1.6
+  Downloaded half v2.7.1
+  Downloaded icu_provider v2.4.0
+  Downloaded gpu-allocator v0.28.0
+  Downloaded ref-cast-impl v1.0.27
+  Downloaded alsa v0.11.0
+  Downloaded diff v0.1.13
+  Downloaded schemars_derive v1.2.3
+  Downloaded serde_columnar v0.3.14
+  Downloaded serde_columnar_derive v0.3.7
+  Downloaded serde_derive_internals v0.30.0
+  Downloaded icu_locale_core v2.4.0
+  Downloaded darling_core v0.20.11
+  Downloaded fontique v0.13.0
+  Downloaded clap v4.6.8
+  Downloaded getrandom v0.3.4
+  Downloaded heapless v0.8.0
+  Downloaded icu_normalizer_data v2.3.0
+  Downloaded rtrb v0.4.1
+  Downloaded codespan-reporting v0.13.1
+  Downloaded relative-path v2.0.3
+  Downloaded heapless v0.7.17
+  Downloaded symphonia-codec-aac v0.6.1
+  Downloaded arc-swap v1.9.5
+  Downloaded egui_kittest v0.36.2
+  Downloaded bytes v1.12.2
+  Downloaded image-webp v0.2.4
+  Downloaded symphonia v0.6.1
+  Downloaded presser v0.3.1
+  Downloaded rustc-hash v2.1.3
+  Downloaded symphonia-bundle-mp3 v0.6.1
+  Downloaded icu_collections v2.3.0
+  Downloaded renderdoc-sys v1.1.0
+  Downloaded scopeguard v1.2.0
+  Downloaded self_cell v1.3.0
+  Downloaded spin v0.9.9
+  Downloaded symphonia-bundle-flac v0.6.1
+  Downloaded wgpu-naga-bridge v30.0.2
+  Downloaded yoke-derive v0.8.4
+  Downloaded cc v1.11.2
+  Downloaded hashbrown v0.16.1
+  Downloaded icu_properties v2.3.0
+  Downloaded itertools v0.11.0
+  Downloaded md5 v0.7.0
+  Downloaded rayon-core v1.13.0
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded nonmax v0.5.5
+  Downloaded wgpu-core-deps-windows-linux-android v30.0.2
+  Downloaded parley_emoji v0.13.0
+  Downloaded multiversion-macros v0.8.1
+  Downloaded pollster v0.4.0
+  Downloaded loro-rle v1.6.0
+  Downloaded num-iter v0.1.46
+  Downloaded zerofrom v0.1.8
+  Downloaded heapless v0.9.4
+  Downloaded imbl v7.0.2
+  Downloaded itertools v0.12.1
+  Downloaded pretty_assertions v1.4.1
+  Downloaded rust-motion-color v1.1.0
+  Downloaded clap_builder v4.6.7
+  Downloaded icu_properties_data v2.3.0
+  Downloaded itertools v0.15.0
+  Downloaded matchers v0.2.0
+  Downloaded rand_core v0.9.5
+  Downloaded rustc-hash v1.1.0
+  Downloaded sharded-slab v0.1.7
+  Downloaded loro_fractional_index v1.18.0
+  Downloaded nohash-hasher v0.2.0
+  Downloaded num v0.4.3
+  Downloaded quick-error v2.0.1
+  Downloaded rand v0.8.8
+  Downloaded rand_core v0.6.4
+  Downloaded regex-lite v0.1.9
+  Downloaded yeslogic-fontconfig-sys v6.0.1
+  Downloaded blake3 v1.8.7
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded utf8_iter v1.1.0
+  Downloaded strsim v0.11.1
+  Downloaded cpal v0.18.2
+  Downloaded rayon v1.12.0
+  Downloaded safe_arch v0.7.4
+  Downloaded rand_xoshiro v0.7.0
+  Downloaded rquickjs v0.14.0
+  Downloaded static_assertions v1.1.0
+  Downloaded quick_cache v0.6.24
+  Downloaded ruzstd v0.9.1
+  Downloaded schemars v1.2.3
+  Downloaded exr v1.74.3
+  Downloaded image v0.25.10
+  Downloaded harfrust v0.15.0
+  Downloaded rust-motion-cms v1.1.0
+  Downloaded regex-syntax v0.8.12
+  Downloaded rquickjs-core v0.14.0
+  Downloaded utf8parse v0.2.2
+  Downloaded leb128 v0.2.7
+  Downloaded option-ext v0.2.0
+  Downloaded tinystr v0.8.5
+  Downloaded utf_types v1.0.0
+  Downloaded egui v0.36.2
+  Downloaded lebe v0.5.3
+  Downloaded symphonia-format-isomp4 v0.6.1
+  Downloaded tracing-attributes v0.1.31
+  Downloaded writeable v0.6.4
+  Downloaded loro-delta v1.18.0
+  Downloaded num-integer v0.1.47
+  Downloaded pin-project-lite v0.2.18
+  Downloaded profiling v1.0.18
+  Downloaded pkg-config v0.3.34
+  Downloaded thiserror v1.0.69
+  Downloaded tracing-log v0.2.0
+  Downloaded zune-core v0.5.3
+  Downloaded icu_normalizer v2.3.0
+  Downloaded lazy_static v1.5.1
+  Downloaded parlance v0.1.1
+  Downloaded naga-types v30.0.2
+  Downloaded skrifa v0.49.0
+  Downloaded xxhash-rust v0.8.21
+  Downloaded lock_api v0.4.14
+  Downloaded loro-kv-store v1.18.0
+  Downloaded loro-thunderdome v0.6.2
+  Downloaded multiversion v0.8.1
+  Downloaded num-complex v0.4.6
+  Downloaded num-rational v0.4.2
+  Downloaded thiserror-impl v1.0.69
+  Downloaded synstructure v0.14.0
+  Downloaded zune-inflate v0.2.54
+  Downloaded lz4_flex v0.11.7
+  Downloaded shlex v2.0.1
+  Downloaded symphonia-metadata v0.6.1
+  Downloaded tinyvec v1.13.3
+  Downloaded unicode-general-category v1.1.0
+  Downloaded nu-ansi-term v0.50.3
+  Downloaded yoke v0.8.4
+  Downloaded litemap v0.8.3
+  Downloaded litrs v1.0.1
+  Downloaded ordered-float v5.5.1
+  Downloaded parking_lot_core v0.9.12
+  Downloaded parley_data v0.13.0
+  Downloaded regex-automata v0.4.19
+  Downloaded libloading v0.8.9
+  Downloaded glam v0.34.3
+  Downloaded pxfm v0.1.30
+  Downloaded read-fonts v0.46.0
+  Downloaded parking_lot v0.12.5
+  Downloaded semver v1.0.28
+  Downloaded tracing-core v0.1.36
+  Downloaded twox-hash v2.1.5
+  Downloaded weezl v0.1.12
+  Downloaded memmap2 v0.9.12
+  Downloaded postcard v1.1.3
+  Downloaded zerovec-derive v0.11.7
+  Downloaded symphonia-core v0.6.1
+  Downloaded yansi v1.0.1
+  Downloaded uuid v1.29.3
+  Downloaded zune-jpeg v0.5.15
+  Downloaded tiff v0.11.3
+  Downloaded parley_engine v0.13.0
+  Downloaded zerotrie v0.2.5
+  Downloaded wide v0.7.33
+  Downloaded num-bigint v0.4.8
+  Downloaded unicode-segmentation v1.13.3
+  Downloaded wgpu-types v30.0.2
+  Downloaded zerocopy-derive v0.8.63
+  Downloaded zerovec v0.11.9
+  Downloaded parley v0.13.0
+  Downloaded unicode-normalization v0.1.26
+  Downloaded libm v0.2.16
+  Downloaded rust-motion-psd v1.1.0
+  Downloaded unicode-width v0.2.3
+  Downloaded moxcms v0.8.1
+  Downloaded tracing-subscriber v0.3.23
+  Downloaded wgpu v30.0.2
+  Downloaded syn v1.0.109
+  Downloaded rquickjs-sys v0.14.0
+  Downloaded icu_segmenter_data v2.3.0
+  Downloaded zerocopy v0.8.63
+  Downloaded ufbx v0.11.8
+  Downloaded tracing v0.1.44
+  Downloaded loro v1.18.0
+  Downloaded linesweeper v0.5.0
+  Downloaded icu_segmenter v2.3.0
+  Downloaded naga v30.0.2
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+    Checking cfg-if v1.0.5
+   Compiling syn v3.0.10
+   Compiling libm v0.2.16
+   Compiling num-traits v0.2.19
+   Compiling syn v2.0.119
+    Checking libc v0.2.191
+    Checking foldhash v0.2.0
+    Checking equivalent v1.0.3
+    Checking stable_deref_trait v1.2.1
+    Checking allocator-api2 v0.2.21
+    Checking once_cell v1.21.4
+   Compiling thiserror v2.0.21
+    Checking hashbrown v0.17.1
+   Compiling zerocopy v0.8.63
+    Checking bitflags v2.13.2
+    Checking scopeguard v1.2.0
+    Checking lock_api v0.4.14
+   Compiling parking_lot_core v0.9.12
+    Checking log v0.4.35
+    Checking num-complex v0.4.6
+    Checking simd-adler32 v0.3.10
+    Checking either v1.19.0
+    Checking indexmap v2.14.2
+   Compiling synstructure v0.14.0
+    Checking adler2 v2.0.1
+   Compiling serde_json v1.0.154
+    Checking memchr v2.8.3
+    Checking zmij v1.0.23
+    Checking hashbrown v0.16.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+    Checking itoa v1.0.19
+    Checking byteorder v1.5.0
+   Compiling cc v1.11.2
+    Checking unicode-ident v1.0.27
+    Checking crc32fast v1.5.5
+    Checking miniz_oxide v0.9.1
+    Checking zlib-rs v0.6.8
+   Compiling semver v1.0.28
+   Compiling version_check v0.9.5
+   Compiling getrandom v0.3.4
+   Compiling ahash v0.8.12
+   Compiling rustc_version v0.4.1
+    Checking flate2 v1.1.11
+    Checking num-integer v0.1.47
+   Compiling strsim v0.11.1
+   Compiling fnv v1.0.7
+   Compiling ident_case v1.0.1
+   Compiling darling_core v0.20.11
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck_derive v1.12.1
+    Checking bytemuck v1.25.2
+   Compiling thiserror-impl v2.0.21
+   Compiling zerocopy-derive v0.8.63
+    Checking smallvec v1.16.6
+    Checking arrayvec v0.7.8
+    Checking parking_lot v0.12.5
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling heapless v0.7.17
+    Checking tracing-core v0.1.36
+   Compiling thiserror v1.0.69
+    Checking rustc-hash v2.1.3
+   Compiling darling_macro v0.20.11
+   Compiling thiserror-impl v1.0.69
+    Checking zerofrom v0.1.8
+    Checking num-bigint v0.4.8
+    Checking hash32 v0.2.1
+    Checking itertools v0.11.0
+    Checking yoke v0.8.4
+    Checking spin v0.9.9
+    Checking num-rational v0.4.2
+   Compiling darling v0.20.11
+    Checking cobs v0.3.0
+   Compiling tracing-attributes v0.1.31
+    Checking num-iter v0.1.46
+    Checking hash32 v0.3.1
+    Checking getrandom v0.2.17
+   Compiling heapless v0.9.4
+    Checking pin-project-lite v0.2.18
+   Compiling syn v1.0.109
+    Checking rand_core v0.6.4
+    Checking num v0.4.3
+    Checking postcard v1.1.3
+   Compiling serde_columnar_derive v0.3.7
+   Compiling derive_arbitrary v1.5.0
+    Checking ppv-lite86 v0.2.21
+    Checking thread_local v1.1.10
+    Checking append-only-bytes v0.1.12
+   Compiling heck v0.5.0
+   Compiling heapless v0.8.0
+   Compiling enum-as-inner v0.6.1
+    Checking tracing v0.1.44
+    Checking loro-rle v1.6.0
+    Checking rand_chacha v0.3.1
+    Checking getrandom v0.4.3
+   Compiling zeroize_derive v1.5.0
+    Checking arbitrary v1.5.0
+    Checking safe_arch v0.7.4
+    Checking proc-macro2 v1.0.107
+    Checking twox-hash v2.1.5
+    Checking cpufeatures v0.3.1
+    Checking loro-thunderdome v0.6.2
+    Checking rand_core v0.9.5
+    Checking leb128 v0.2.7
+    Checking nonmax v0.5.5
+   Compiling heck v0.4.1
+    Checking arref v0.1.0
+    Checking generic-btree v0.10.8
+    Checking rand_xoshiro v0.7.0
+    Checking lz4_flex v0.11.7
+    Checking wide v0.7.33
+    Checking rand v0.8.8
+    Checking constant_time_eq v0.6.1
+    Checking quick_cache v0.6.24
+    Checking yansi v1.0.1
+    Checking zeroize v1.9.2
+    Checking imbl-sized-chunks v0.2.0
+    Checking diff v0.1.13
+   Compiling ref-cast v1.0.27
+    Checking xxhash-rust v0.8.21
+    Checking ensure-cov v0.1.0
+    Checking bytes v1.12.2
+    Checking archery v1.2.3
+    Checking typed-path v0.13.0
+    Checking imbl v7.0.2
+    Checking zip v9.8.0
+    Checking serde_columnar v0.3.14
+   Compiling enum_dispatch v0.3.13
+    Checking loro-common v1.18.0 (vendor/loro-common)
+    Checking loro-kv-store v1.18.0
+    Checking pretty_assertions v1.4.1
+    Checking loro_fractional_index v1.18.0
+   Compiling blake3 v1.8.7
+   Compiling ref-cast-impl v1.0.27
+    Checking itertools v0.12.1
+   Compiling enum-as-inner v0.5.1
+   Compiling serde_derive_internals v0.30.0
+    Checking md5 v0.7.0
+    Checking polycool v0.4.0
+   Compiling cfg_aliases v0.2.2
+    Checking lazy_static v1.5.1
+    Checking loro-delta v1.18.0
+    Checking constant_time_eq v0.4.2
+    Checking dyn-clone v1.0.20
+    Checking tinyvec v1.13.3
+    Checking unicode-normalization v0.1.26
+    Checking kurbo v0.13.1
+   Compiling zerovec-derive v0.11.7
+    Checking libloading v0.8.9
+   Compiling crossbeam-utils v0.8.23
+   Compiling pkg-config v0.3.34
+   Compiling rquickjs-sys v0.14.0
+   Compiling displaydoc v0.2.7
+    Checking zerovec v0.11.9
+    Checking linebender_resource_handle v0.1.1
+   Compiling crossbeam-epoch v0.9.21
+   Compiling schemars_derive v1.2.3
+    Checking loro-internal v1.18.0 (vendor/loro-internal)
+    Checking font-types v0.12.7
+    Checking writeable v0.6.4
+   Compiling crossbeam-deque v0.8.8
+    Checking read-fonts v0.46.0
+    Checking loro v1.18.0
+    Checking miniz_oxide v0.8.9
+    Checking schemars v1.2.3
+   Compiling rayon-core v1.13.0
+    Checking tinystr v0.8.5
+    Checking bae-model v0.2.5 (crates/bae-model)
+    Checking litemap v0.8.3
+    Checking icu_locale_core v2.4.0
+    Checking potential_utf v0.1.6
+    Checking zerotrie v0.2.5
+    Checking half v2.7.1
+   Compiling bae-anim v0.2.5 (crates/bae-anim)
+    Checking utf_types v1.0.0
+    Checking rustc-hash v1.1.0
+    Checking profiling v1.0.18
+    Checking naga-types v30.0.2
+    Checking utf8_iter v1.1.0
+    Checking icu_provider v2.4.0
+    Checking rayon v1.12.0
+    Checking skrifa v0.49.0
+   Compiling naga v30.0.2
+    Checking arc-swap v1.9.5
+    Checking glam v0.34.3
+    Checking bit-vec v0.9.1
+    Checking unicode-width v0.2.3
+    Checking codespan-reporting v0.13.1
+    Checking bit-set v0.10.0
+    Checking bae-app v0.2.5 (crates/bae-app)
+    Checking icu_collections v2.3.0
+    Checking harfrust v0.15.0
+   Compiling yeslogic-fontconfig-sys v6.0.1
+   Compiling icu_locale_fallback_data v2.3.0
+    Checking utf8parse v0.2.2
+    Checking static_assertions v1.1.0
+   Compiling icu_properties_data v2.3.0
+    Checking raw-window-handle v0.6.2
+    Checking wgpu-types v30.0.2
+    Checking anstyle-parse v1.0.0
+    Checking rust-motion-cms v1.1.0
+    Checking dlib v0.5.3
+   Compiling wgpu-hal v30.0.2 (vendor/wgpu-hal)
+    Checking memmap2 v0.9.12
+    Checking zune-core v0.5.3
+   Compiling icu_segmenter_data v2.3.0
+    Checking presser v0.3.1
+    Checking is_terminal_polyfill v1.70.2
+   Compiling icu_normalizer_data v2.3.0
+    Checking anstyle v1.0.14
+    Checking anstyle-query v1.1.5
+    Checking colorchoice v1.0.5
+    Checking anstream v1.0.0
+    Checking gpu-allocator v0.28.0
+    Checking zune-jpeg v0.5.15
+    Checking rust-motion-color v1.1.0
+    Checking anyhow v1.0.104
+   Compiling bae-color v0.2.5 (crates/bae-color)
+    Checking ordered-float v5.5.1
+    Checking parlance v0.1.1
+    Checking option-ext v0.2.0
+    Checking renderdoc-sys v1.1.0
+   Compiling rustix v1.1.6
+    Checking clap_lex v1.1.2
+    Checking clap_builder v4.6.7
+    Checking fontique v0.13.0
+    Checking dirs-sys v0.5.0
+    Checking icu_properties v2.3.0
+    Checking rust-motion-psd v1.1.0
+    Checking wgpu-naga-bridge v30.0.2
+    Checking icu_locale_fallback v2.3.0
+    Checking effectcraft-psd v0.9.2
+    Checking sharded-slab v0.1.7
+   Compiling wgpu-core v30.0.2 (vendor/wgpu-core)
+    Checking tracing-log v0.2.0
+    Checking fdeflate v0.3.7
+    Checking linux-raw-sys v0.12.1
+    Checking winnow v1.0.5
+   Compiling litrs v1.0.1
+    Checking nu-ansi-term v0.50.3
+    Checking tracing-subscriber v0.3.23
+    Checking toml_parser v1.1.5+spec-1.1.0
+   Compiling document-features v0.2.12
+    Checking png v0.18.1
+    Checking bae-interop-psd v0.2.5 (crates/bae-interop-psd)
+    Checking wgpu-core-deps-windows-linux-android v30.0.2
+    Checking icu_normalizer v2.3.0
+    Checking icu_segmenter v2.3.0
+    Checking parley_data v0.13.0
+    Checking clap v4.6.8
+    Checking directories v6.0.0
+    Checking linesweeper v0.5.0
+   Compiling wgpu v30.0.2
+   Compiling bae-interop-ae v0.2.5 (crates/bae-interop-ae)
+    Checking serde_spanned v1.1.3
+    Checking toml_datetime v1.1.3+spec-1.1.0
+    Checking quick-error v2.0.1
+    Checking toml_writer v1.2.0+spec-1.1.0
+    Checking parley_emoji v0.13.0
+    Checking parley_engine v0.13.0
+    Checking toml v1.2.1+spec-1.1.0
+    Checking rquickjs-core v0.14.0
+    Checking bae-platform v0.2.5 (crates/bae-platform)
+    Checking pxfm v0.1.30
+error: function `worth` is never used
+   --> crates/bae-platform/src/clipboard.rs:165:4
+    |
+165 | fn worth(kind: &str, all: &[String]) -> bool {
+    |    ^^^^^
+    |
+    = note: `-D dead-code` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: unneeded `return` statement
+   --> crates/bae-platform/src/lib.rs:156:9
+    |
+156 |         return;
+    |         ^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#needless_return
+    = note: `-D clippy::needless-return` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::needless_return)]`
+help: remove `return`
+    |
+155 -     if recorded(Launch::Sound) {
+156 -         return;
+155 +     if recorded(Launch::Sound) {
+    |
+
+error: could not compile `bae-platform` (lib) due to 2 previous errors
+warning: build failed, waiting for other jobs to finish...
+    Checking byteorder-lite v0.1.0
+    Checking image-webp v0.2.4
+    Checking rquickjs v0.14.0
+    Checking parley v0.13.0
+   Compiling ufbx v0.11.8
+    Checking moxcms v0.8.1
+    Checking ruzstd v0.9.1
+    Checking pollster v0.4.0
+    Checking bae-vector v0.2.5 (crates/bae-vector)
+    Checking bae-text v0.2.5 (crates/bae-text)
+error: function `run_of` is never used
+  --> crates/bae-text/src/outline.rs:59:15
+   |
+59 | pub(crate) fn run_of(run: &GlyphRun, glyph: crate::layout::PositionedGlyph) -> GlyphRun {
+   |               ^^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: function `wider_than_a_contour` is never used
+  --> crates/bae-text/src/outline.rs:71:15
+   |
+71 | pub(crate) fn wider_than_a_contour(run: &GlyphRun, glyph: u32, width: f64) -> bool {
+   |               ^^^^^^^^^^^^^^^^^^^^
+
+error: could not compile `bae-text` (lib) due to 2 previous errors
+    Checking image v0.25.10
+    Checking bae-vision v0.2.5 (crates/bae-vision)
+   Compiling bae-render v0.2.5 (crates/bae-render)
+   Compiling bae-script v0.2.5 (crates/bae-script)
+    Checking bae-i18n v0.2.5 (crates/bae-i18n)
+    Checking bae-package v0.2.5 (crates/bae-package)
+    Checking bae-extendscript v0.2.5 (crates/bae-extendscript)
+    Checking fastrand v2.5.0
+    Checking tempfile v3.27.0
+    Checking bae-ipc v0.2.5 (crates/bae-ipc)
+    Checking bae-plugin-sdk v0.2.5 (crates/bae-plugin-sdk)
+    Checking typenum v1.20.1
+    Checking symphonia-core v0.6.1
+    Checking bae-interop-ai v0.2.5 (crates/bae-interop-ai)
+    Checking hybrid-array v0.4.15
+    Checking color v0.3.3
+    Checking euclid v0.22.14
+    Checking peniko v0.6.1
+    Checking crypto-common v0.2.2
+    Checking guillotiere v0.7.0
+    Checking block-buffer v0.12.1
+    Checking fearless_simd v0.4.1
+    Checking regex-lite v0.1.9
+    Checking symphonia-metadata v0.6.1
+    Checking digest v0.11.3
+   Compiling target-features v0.1.6
+    Checking sha2 v0.11.1
+    Checking ed25519-compact v2.8.0
+    Checking uuid v1.29.3
+   Compiling unicode-general-category v1.1.0
+    Checking accesskit v0.24.1
+    Checking symphonia-common v0.6.1
+    Checking vello_common v0.1.0 (vendor/vello_common)
+   Compiling alsa-sys v0.4.0
+    Checking emath v0.36.2
+    Checking ecolor v0.36.2
+    Checking self_cell v1.3.0
+    Checking nohash-hasher v0.2.0
+    Checking unicode-segmentation v1.13.3
+    Checking vello_cpu v0.1.0
+   Compiling multiversion-macros v0.8.1
+    Checking epaint v0.36.2 (vendor/epaint)
+    Checking itertools v0.15.0
+   Compiling cpal v0.18.2
+    Checking extended v0.1.0
+    Checking symphonia-format-riff v0.6.1
+    Checking alsa v0.11.0
+    Checking symphonia-bundle-flac v0.6.1
+    Checking egui v0.36.2
+    Checking symphonia-format-isomp4 v0.6.1
+    Checking symphonia-codec-aac v0.6.1
+    Checking symphonia-bundle-mp3 v0.6.1
+    Checking symphonia-codec-pcm v0.6.1
+    Checking zune-inflate v0.2.54
+    Checking lebe v0.5.3
+    Checking weezl v0.1.12
+    Checking bit_field v0.10.4
+    Checking dasp_sample v0.11.0
+    Checking tiff v0.11.3
+    Checking symphonia v0.6.1
+    Checking accesskit_consumer v0.35.0
+    Checking bae-actions v0.2.5 (crates/bae-actions)
+    Checking bae-prefs v0.2.5 (crates/bae-prefs)
+    Checking rtrb v0.4.1
+    Checking kittest v0.4.0
+    Checking xtask v0.2.5 (xtask)
+error: method `is_of` is never used
+  --> xtask/src/../../crates/bae-update/src/signature.rs:63:12
+   |
+27 | impl Statement {
+   | -------------- method in this implementation
+...
+63 |     pub fn is_of(&self, file: &Path) -> io::Result<bool> {
+   |            ^^^^^
+   |
+   = note: `-D dead-code` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`
+
+error: could not compile `xtask` (bin "xtask") due to 1 previous error
+error: could not compile `xtask` (bin "xtask" test) due to 1 previous error
+    Checking bae-ui v0.2.5 (crates/bae-ui)
+    Checking egui_kittest v0.36.2
+    Checking multiversion v0.8.1
+    Checking exr v1.74.3
++ cargo test --locked -p bae-market -p bae-ui-market -p xtask
+   Compiling serde_core v1.0.229
+   Compiling libm v0.2.16
+   Compiling bytemuck v1.25.2
+   Compiling stable_deref_trait v1.2.1
+   Compiling allocator-api2 v0.2.21
+   Compiling thiserror v2.0.21
+   Compiling zerocopy v0.8.63
+   Compiling hashbrown v0.17.1
+   Compiling num-traits v0.2.19
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling num-complex v0.4.6
+   Compiling serde v1.0.229
+   Compiling bitflags v2.13.2
+   Compiling either v1.19.0
+   Compiling log v0.4.35
+   Compiling smallvec v1.16.6
+   Compiling arrayvec v0.7.8
+   Compiling indexmap v2.14.2
+   Compiling parking_lot_core v0.9.12
+   Compiling hashbrown v0.16.1
+   Compiling parking_lot v0.12.5
+   Compiling byteorder v1.5.0
+   Compiling serde_json v1.0.154
+   Compiling zerofrom v0.1.8
+   Compiling yoke v0.8.4
+   Compiling num-integer v0.1.47
+   Compiling getrandom v0.3.4
+   Compiling tracing-core v0.1.36
+   Compiling rustc-hash v2.1.3
+   Compiling ahash v0.8.12
+   Compiling num-bigint v0.4.8
+   Compiling hash32 v0.2.1
+   Compiling itertools v0.11.0
+   Compiling spin v0.9.9
+   Compiling thiserror v1.0.69
+   Compiling heapless v0.7.17
+   Compiling num-iter v0.1.46
+   Compiling num-rational v0.4.2
+   Compiling hash32 v0.3.1
+   Compiling cobs v0.3.0
+   Compiling getrandom v0.2.17
+   Compiling pin-project-lite v0.2.18
+   Compiling tracing v0.1.44
+   Compiling rand_core v0.6.4
+   Compiling postcard v1.1.3
+   Compiling num v0.4.3
+   Compiling ppv-lite86 v0.2.21
+   Compiling thread_local v1.1.10
+   Compiling append-only-bytes v0.1.12
+   Compiling rand_chacha v0.3.1
+   Compiling serde_columnar v0.3.14
+   Compiling loro-rle v1.6.0
+   Compiling arbitrary v1.5.0
+   Compiling heapless v0.9.4
+   Compiling safe_arch v0.7.4
+   Compiling twox-hash v2.1.5
+   Compiling rand_core v0.9.5
+   Compiling nonmax v0.5.5
+   Compiling leb128 v0.2.7
+   Compiling loro-thunderdome v0.6.2
+   Compiling arref v0.1.0
+   Compiling rand_xoshiro v0.7.0
+   Compiling generic-btree v0.10.8
+   Compiling loro-common v1.18.0 (vendor/loro-common)
+   Compiling lz4_flex v0.11.7
+   Compiling wide v0.7.33
+   Compiling rand v0.8.8
+   Compiling heapless v0.8.0
+   Compiling quick_cache v0.6.24
+   Compiling bytes v1.12.2
+   Compiling xxhash-rust v0.8.21
+   Compiling imbl-sized-chunks v0.2.0
+   Compiling ensure-cov v0.1.0
+   Compiling yansi v1.0.1
+   Compiling archery v1.2.3
+   Compiling diff v0.1.13
+   Compiling imbl v7.0.2
+   Compiling pretty_assertions v1.4.1
+   Compiling loro-kv-store v1.18.0
+   Compiling zeroize v1.9.2
+   Compiling loro-delta v1.18.0
+   Compiling loro_fractional_index v1.18.0
+   Compiling itertools v0.12.1
+   Compiling md5 v0.7.0
+   Compiling zip v9.8.0
+   Compiling ref-cast v1.0.27
+   Compiling dyn-clone v1.0.20
+   Compiling constant_time_eq v0.4.2
+   Compiling lazy_static v1.5.1
+   Compiling tinyvec v1.13.3
+   Compiling unicode-normalization v0.1.26
+   Compiling loro-internal v1.18.0 (vendor/loro-internal)
+   Compiling blake3 v1.8.7
+   Compiling schemars v1.2.3
+   Compiling polycool v0.4.0
+   Compiling libloading v0.8.9
+   Compiling zerovec v0.11.9
+   Compiling kurbo v0.13.1
+   Compiling crossbeam-utils v0.8.23
+   Compiling font-types v0.12.7
+   Compiling writeable v0.6.4
+   Compiling read-fonts v0.46.0
+   Compiling crossbeam-epoch v0.9.21
+   Compiling rquickjs-sys v0.14.0
+   Compiling crossbeam-deque v0.8.8
+   Compiling tinystr v0.8.5
+   Compiling litemap v0.8.3
+   Compiling rayon-core v1.13.0
+   Compiling icu_locale_core v2.4.0
+   Compiling rquickjs-core v0.14.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling bae-anim v0.2.5 (crates/bae-anim)
+   Compiling half v2.7.1
+   Compiling rustc-hash v1.1.0
+   Compiling utf_types v1.0.0
+   Compiling profiling v1.0.18
+   Compiling utf8_iter v1.1.0
+   Compiling naga-types v30.0.2
+   Compiling icu_provider v2.4.0
+   Compiling rquickjs v0.14.0
+   Compiling rayon v1.12.0
+   Compiling loro v1.18.0
+   Compiling bae-model v0.2.5 (crates/bae-model)
+   Compiling skrifa v0.49.0
+   Compiling arc-swap v1.9.5
+   Compiling glam v0.34.3
+   Compiling unicode-width v0.2.3
+   Compiling bit-vec v0.9.1
+   Compiling bit-set v0.10.0
+   Compiling codespan-reporting v0.13.1
+   Compiling bae-app v0.2.5 (crates/bae-app)
+   Compiling harfrust v0.15.0
+   Compiling icu_collections v2.3.0
+   Compiling static_assertions v1.1.0
+   Compiling utf8parse v0.2.2
+   Compiling raw-window-handle v0.6.2
+   Compiling wgpu-types v30.0.2
+   Compiling anstyle-parse v1.0.0
+   Compiling naga v30.0.2
+   Compiling rust-motion-cms v1.1.0
+   Compiling dlib v0.5.3
+   Compiling memmap2 v0.9.12
+   Compiling zune-core v0.5.3
+   Compiling presser v0.3.1
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle v1.0.14
+   Compiling anstyle-query v1.1.5
+   Compiling colorchoice v1.0.5
+   Compiling anstream v1.0.0
+   Compiling gpu-allocator v0.28.0
+   Compiling zune-jpeg v0.5.15
+   Compiling yeslogic-fontconfig-sys v6.0.1
+   Compiling wgpu-naga-bridge v30.0.2
+   Compiling rust-motion-color v1.1.0
+   Compiling icu_properties_data v2.3.0
+   Compiling icu_locale_fallback_data v2.3.0
+   Compiling bae-color v0.2.5 (crates/bae-color)
+   Compiling ordered-float v5.5.1
+   Compiling option-ext v0.2.0
+   Compiling renderdoc-sys v1.1.0
+   Compiling clap_lex v1.1.2
+   Compiling parlance v0.1.1
+   Compiling fontique v0.13.0
+   Compiling clap_builder v4.6.7
+   Compiling wgpu-hal v30.0.2 (vendor/wgpu-hal)
+   Compiling dirs-sys v0.5.0
+   Compiling rust-motion-psd v1.1.0
+   Compiling icu_locale_fallback v2.3.0
+   Compiling icu_properties v2.3.0
+   Compiling icu_segmenter_data v2.3.0
+   Compiling icu_normalizer_data v2.3.0
+   Compiling effectcraft-psd v0.9.2
+   Compiling sharded-slab v0.1.7
+   Compiling tracing-log v0.2.0
+   Compiling nu-ansi-term v0.50.3
+   Compiling tracing-subscriber v0.3.23
+   Compiling bae-interop-psd v0.2.5 (crates/bae-interop-psd)
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_segmenter v2.3.0
+   Compiling parley_data v0.13.0
+   Compiling directories v6.0.0
+   Compiling wgpu-core-deps-windows-linux-android v30.0.2
+   Compiling clap v4.6.8
+   Compiling linesweeper v0.5.0
+   Compiling symphonia-core v0.6.1
+   Compiling bae-interop-ae v0.2.5 (crates/bae-interop-ae)
+   Compiling parley_emoji v0.13.0
+   Compiling linux-raw-sys v0.12.1
+   Compiling quick-error v2.0.1
+   Compiling rustix v1.1.6
+   Compiling parley_engine v0.13.0
+   Compiling png v0.18.1
+   Compiling bae-vector v0.2.5 (crates/bae-vector)
+   Compiling bae-platform v0.2.5 (crates/bae-platform)
+warning: function `worth` is never used
+   --> crates/bae-platform/src/clipboard.rs:165:4
+    |
+165 | fn worth(kind: &str, all: &[String]) -> bool {
+    |    ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling wgpu-core v30.0.2 (vendor/wgpu-core)
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+warning: `bae-platform` (lib) generated 1 warning
+   Compiling serde_spanned v1.1.3
+   Compiling byteorder-lite v0.1.0
+   Compiling pxfm v0.1.30
+   Compiling image-webp v0.2.4
+   Compiling moxcms v0.8.1
+   Compiling wgpu v30.0.2
+   Compiling toml v1.2.1+spec-1.1.0
+   Compiling parley v0.13.0
+   Compiling euclid v0.22.14
+   Compiling color v0.3.3
+   Compiling regex-lite v0.1.9
+   Compiling ruzstd v0.9.1
+   Compiling pollster v0.4.0
+   Compiling bae-gpu v0.2.5 (crates/bae-gpu)
+   Compiling bae-interop-ai v0.2.5 (crates/bae-interop-ai)
+   Compiling symphonia-metadata v0.6.1
+   Compiling peniko v0.6.1
+   Compiling guillotiere v0.7.0
+   Compiling bae-text v0.2.5 (crates/bae-text)
+warning: function `run_of` is never used
+  --> crates/bae-text/src/outline.rs:59:15
+   |
+59 | pub(crate) fn run_of(run: &GlyphRun, glyph: crate::layout::PositionedGlyph) -> GlyphRun {
+   |               ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wider_than_a_contour` is never used
+  --> crates/bae-text/src/outline.rs:71:15
+   |
+71 | pub(crate) fn wider_than_a_contour(run: &GlyphRun, glyph: u32, width: f64) -> bool {
+   |               ^^^^^^^^^^^^^^^^^^^^
+
+   Compiling image v0.25.10
+warning: `bae-text` (lib) generated 2 warnings
+   Compiling bae-vision v0.2.5 (crates/bae-vision)
+   Compiling bae-render v0.2.5 (crates/bae-render)
+   Compiling bae-script v0.2.5 (crates/bae-script)
+   Compiling bae-i18n v0.2.5 (crates/bae-i18n)
+   Compiling vello_common v0.1.0 (vendor/vello_common)
+   Compiling bae-motion v0.2.5 (crates/bae-motion)
+   Compiling ufbx v0.11.8
+   Compiling bae-package v0.2.5 (crates/bae-package)
+   Compiling bae-extendscript v0.2.5 (crates/bae-extendscript)
+   Compiling uuid v1.29.3
+   Compiling accesskit v0.24.1
+   Compiling tempfile v3.27.0
+   Compiling vello_cpu v0.1.0
+warning: constant `STRAIGHT` is never used
+  --> crates/bae-render/src/color_pass.rs:83:7
+   |
+83 | const STRAIGHT: u32 = 1 << 30;
+   |       ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `INWARDS` is never used
+  --> crates/bae-render/src/color_pass.rs:84:7
+   |
+84 | const INWARDS: u32 = 1 << 31;
+   |       ^^^^^^^
+
+warning: method `for_one_frame` is never used
+   --> crates/bae-render/src/source.rs:213:19
+    |
+158 | impl GpuImage {
+    | ------------- method in this implementation
+...
+213 |     pub(crate) fn for_one_frame(mut self) -> Self {
+    |                   ^^^^^^^^^^^^^
+
+warning: field `revision` is never read
+  --> crates/bae-render/src/source_sound.rs:59:16
+   |
+57 | pub struct CompSound {
+   |            --------- field in this struct
+58 |     /// The state of the document it was read in, by whoever read it.
+59 |     pub(crate) revision: u64,
+   |                ^^^^^^^^
+
+warning: `bae-render` (lib) generated 4 warnings
+   Compiling symphonia-common v0.6.1
+   Compiling bae-ipc v0.2.5 (crates/bae-ipc)
+   Compiling emath v0.36.2
+   Compiling bae-plugin-sdk v0.2.5 (crates/bae-plugin-sdk)
+   Compiling bae-plugin v0.2.5 (crates/bae-plugin)
+   Compiling ecolor v0.36.2
+   Compiling unicode-general-category v1.1.0
+   Compiling bae-update v0.2.5 (crates/bae-update)
+   Compiling self_cell v1.3.0
+   Compiling nohash-hasher v0.2.0
+   Compiling unicode-segmentation v1.13.3
+   Compiling alsa-sys v0.4.0
+   Compiling epaint v0.36.2 (vendor/epaint)
+   Compiling itertools v0.15.0
+   Compiling extended v0.1.0
+   Compiling symphonia-format-riff v0.6.1
+   Compiling egui v0.36.2
+   Compiling bae-market v0.2.5 (crates/bae-market)
+error[E0277]: the trait bound `semver::Version: serde::Serialize` is not satisfied
+    --> crates/bae-market/src/catalog.rs:84:39
+     |
+  84 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+     |                                       ^^^^^^^^^ the trait `Serialize` is not implemented for `semver::Version`
+  85 | pub struct Release {
+  86 |     pub version: semver::Version,
+     |     --- required by a bound introduced by this call
+     |
+     = note: for local types consider adding `#[derive(serde::Serialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Serialize`:
+               &'a T
+               &'a mut T
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+               (T0, T1, T2, T3, T4)
+             and 823 others
+note: required by a bound in `ask::_::_serde::ser::SerializeStruct::serialize_field`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/mod.rs:1917:21
+     |
+1907 | pub trait SerializeStruct {
+...
+1915 |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+1916 |     where
+1917 |         T: ?Sized + Serialize;
+     |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+     = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `VersionReq: serde::Serialize` is not satisfied
+    --> crates/bae-market/src/catalog.rs:84:39
+     |
+  84 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+     |                                       ^^^^^^^^^ the trait `Serialize` is not implemented for `VersionReq`
+...
+  89 |     /// Which BAE it needs.
+     |     ----------------------- required by a bound introduced by this call
+     |
+     = note: for local types consider adding `#[derive(serde::Serialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Serialize`:
+               &'a T
+               &'a mut T
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+               (T0, T1, T2, T3, T4)
+             and 823 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Serialize`
+note: required by a bound in `ask::_::_serde::ser::SerializeStruct::serialize_field`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/mod.rs:1917:21
+     |
+1907 | pub trait SerializeStruct {
+...
+1915 |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+1916 |     where
+1917 |         T: ?Sized + Serialize;
+     |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+     = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:86:18
+     |
+  86 |     pub version: semver::Version,
+     |                  ^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1016 others
+note: required by a bound in `next_element`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1771:12
+     |
+1749 | pub trait SeqAccess<'de> {
+...
+1769 |     fn next_element<T>(&mut self) -> Result<Option<T>, Self::Error>
+1770 |     where
+1771 |         T: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `SeqAccess::next_element`
+
+error[E0277]: the trait bound `VersionReq: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:91:14
+     |
+  91 |     pub bae: Option<semver::VersionReq>,
+     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `VersionReq`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1016 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Deserialize<'_>`
+note: required by a bound in `next_element`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1771:12
+     |
+1749 | pub trait SeqAccess<'de> {
+...
+1769 |     fn next_element<T>(&mut self) -> Result<Option<T>, Self::Error>
+1770 |     where
+1771 |         T: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `SeqAccess::next_element`
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:86:18
+     |
+  86 |     pub version: semver::Version,
+     |                  ^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1016 others
+note: required by a bound in `next_value`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1916:12
+     |
+1837 | pub trait MapAccess<'de> {
+...
+1914 |     fn next_value<V>(&mut self) -> Result<V, Self::Error>
+1915 |     where
+1916 |         V: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `MapAccess::next_value`
+
+error[E0277]: the trait bound `VersionReq: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:91:14
+     |
+  91 |     pub bae: Option<semver::VersionReq>,
+     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `VersionReq`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1016 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Deserialize<'_>`
+note: required by a bound in `next_value`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1916:12
+     |
+1837 | pub trait MapAccess<'de> {
+...
+1914 |     fn next_value<V>(&mut self) -> Result<V, Self::Error>
+1915 |     where
+1916 |         V: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `MapAccess::next_value`
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+  --> crates/bae-market/src/catalog.rs:84:50
+   |
+84 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+   |                                                  ^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+   |
+   = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+   = note: for types from other crates check whether the crate offers a `serde` feature flag
+   = help: the following other types implement trait `Deserialize<'de>`:
+             &'a [u8]
+             &'a std::path::Path
+             &'a str
+             ()
+             (T,)
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+           and 1016 others
+note: required by a bound in `ask::_::_serde::__private229::de::missing_field`
+  --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/src/private/de.rs:26:8
+   |
+24 | pub fn missing_field<'de, V, E>(field: &'static str) -> Result<V, E>
+25 | where
+26 |     V: Deserialize<'de>,
+   |        ^^^^^^^^^^^^^^^^ required by this bound in `missing_field`
+   = note: this error originates in the derive macro `Deserialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `VersionReq: serde::Serialize` is not satisfied
+    --> crates/bae-market/src/catalog.rs:174:39
+     |
+ 174 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+     |                                       ^^^^^^^^^ the trait `Serialize` is not implemented for `VersionReq`
+ 175 | pub struct Withdrawn {
+ 176 |     /// Every version if there is none.
+     |     ----------------------------------- required by a bound introduced by this call
+     |
+     = note: for local types consider adding `#[derive(serde::Serialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Serialize`:
+               &'a T
+               &'a mut T
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+               (T0, T1, T2, T3, T4)
+             and 823 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Serialize`
+note: required by a bound in `ask::_::_serde::ser::SerializeStruct::serialize_field`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/mod.rs:1917:21
+     |
+1907 | pub trait SerializeStruct {
+...
+1915 |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+1916 |     where
+1917 |         T: ?Sized + Serialize;
+     |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+     = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `VersionReq: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:178:19
+     |
+ 178 |     pub versions: Option<semver::VersionReq>,
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `VersionReq`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1016 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Deserialize<'_>`
+note: required by a bound in `next_element`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1771:12
+     |
+1749 | pub trait SeqAccess<'de> {
+...
+1769 |     fn next_element<T>(&mut self) -> Result<Option<T>, Self::Error>
+1770 |     where
+1771 |         T: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `SeqAccess::next_element`
+
+error[E0277]: the trait bound `VersionReq: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:178:19
+     |
+ 178 |     pub versions: Option<semver::VersionReq>,
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `VersionReq`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1016 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Deserialize<'_>`
+note: required by a bound in `next_value`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1916:12
+     |
+1837 | pub trait MapAccess<'de> {
+...
+1914 |     fn next_value<V>(&mut self) -> Result<V, Self::Error>
+1915 |     where
+1916 |         V: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `MapAccess::next_value`
+
+error[E0277]: the trait bound `semver::Version: serde::Serialize` is not satisfied
+    --> crates/bae-market/src/store.rs:40:39
+     |
+  40 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+     |                                       ^^^^^^^^^ the trait `Serialize` is not implemented for `semver::Version`
+  41 | pub struct Record {
+  42 |     pub version: semver::Version,
+     |     --- required by a bound introduced by this call
+     |
+     = note: for local types consider adding `#[derive(serde::Serialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Serialize`:
+               &'a T
+               &'a mut T
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+               (T0, T1, T2, T3, T4)
+             and 823 others
+note: required by a bound in `ask::_::_serde::ser::SerializeStruct::serialize_field`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/mod.rs:1917:21
+     |
+1907 | pub trait SerializeStruct {
+...
+1915 |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+1916 |     where
+1917 |         T: ?Sized + Serialize;
+     |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+     = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/store.rs:42:18
+     |
+  42 |     pub version: semver::Version,
+     |                  ^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1009 others
+note: required by a bound in `next_element`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1771:12
+     |
+1749 | pub trait SeqAccess<'de> {
+...
+1769 |     fn next_element<T>(&mut self) -> Result<Option<T>, Self::Error>
+1770 |     where
+1771 |         T: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `SeqAccess::next_element`
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/store.rs:42:18
+     |
+  42 |     pub version: semver::Version,
+     |                  ^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1009 others
+note: required by a bound in `next_value`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1916:12
+     |
+1837 | pub trait MapAccess<'de> {
+...
+1914 |     fn next_value<V>(&mut self) -> Result<V, Self::Error>
+1915 |     where
+1916 |         V: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `MapAccess::next_value`
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+  --> crates/bae-market/src/store.rs:40:50
+   |
+40 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+   |                                                  ^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+   |
+   = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+   = note: for types from other crates check whether the crate offers a `serde` feature flag
+   = help: the following other types implement trait `Deserialize<'de>`:
+             &'a [u8]
+             &'a std::path::Path
+             &'a str
+             ()
+             (T,)
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+           and 1009 others
+note: required by a bound in `ask::_::_serde::__private229::de::missing_field`
+  --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/src/private/de.rs:26:8
+   |
+24 | pub fn missing_field<'de, V, E>(field: &'static str) -> Result<V, E>
+25 | where
+26 |     V: Deserialize<'de>,
+   |        ^^^^^^^^^^^^^^^^ required by this bound in `missing_field`
+   = note: this error originates in the derive macro `Deserialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `bae-market` (lib) due to 14 previous errors
+warning: build failed, waiting for other jobs to finish...
++ cargo build --locked -p bae --features bae-gpu/vulkan
+ Downloading crates ...
+  Downloaded accesskit_atspi_common v0.18.1
+  Downloaded accesskit_winit v0.32.2
+  Downloaded wayland-protocols-misc v0.3.12
+  Downloaded as-raw-xcb-connection v1.0.1
+  Downloaded atomic-waker v1.1.2
+  Downloaded async-recursion v1.2.0
+  Downloaded accesskit_unix v0.21.1
+  Downloaded cursor-icon v1.2.0
+  Downloaded enumflags2_derive v0.7.12
+  Downloaded calloop-wayland-source v0.3.0
+  Downloaded calloop-wayland-source v0.4.1
+  Downloaded dpi v0.1.2
+  Downloaded endi v1.1.1
+  Downloaded futures-task v0.3.34
+  Downloaded scoped-tls v1.0.1
+  Downloaded sha1 v0.11.0
+  Downloaded siphasher v1.0.4
+  Downloaded form_urlencoded v1.2.2
+  Downloaded parking v2.2.1
+  Downloaded phf_shared v0.13.1
+  Downloaded smol_str v0.2.2
+  Downloaded wayland-cursor v0.31.14
+  Downloaded wayland-protocols-wlr v0.3.12
+  Downloaded futures-io v0.3.34
+  Downloaded hex v0.4.3
+  Downloaded phf_generator v0.13.1
+  Downloaded wayland-protocols-experimental v20250721.0.1
+  Downloaded async-broadcast v0.7.2
+  Downloaded async-signal v0.2.14
+  Downloaded async-trait v0.1.92
+  Downloaded accesskit_consumer v0.36.0
+  Downloaded futures-core v0.3.34
+  Downloaded type-map v0.5.1
+  Downloaded wayland-csd-frame v0.3.0
+  Downloaded serde_repr v0.1.21
+  Downloaded idna_adapter v1.2.2
+  Downloaded proc-macro-crate v3.5.0
+  Downloaded gethostname v1.1.0
+  Downloaded percent-encoding v2.3.2
+  Downloaded futures-macro v0.3.34
+  Downloaded downcast-rs v1.2.1
+  Downloaded event-listener-strategy v0.5.4
+  Downloaded zbus-lockstep v0.5.2
+  Downloaded async-executor v1.14.1
+  Downloaded data-encoding v2.11.1
+  Downloaded atspi v0.29.0
+  Downloaded enumflags2 v0.7.12
+  Downloaded xcursor v0.3.11
+  Downloaded fax v0.2.7
+  Downloaded smithay-clipboard v0.7.3
+  Downloaded async-process v2.5.0
+  Downloaded async-channel v2.5.0
+  Downloaded async-lock v3.5.0
+  Downloaded async-io v2.6.0
+  Downloaded signal-hook-registry v1.4.8
+  Downloaded slab v0.4.12
+  Downloaded rand_core v0.10.1
+  Downloaded svg_fmt v0.4.5
+  Downloaded ordered-stream v0.2.0
+  Downloaded concurrent-queue v2.5.0
+  Downloaded jobserver v0.1.35
+  Downloaded async-task v4.7.1
+  Downloaded blocking v1.7.0
+  Downloaded chacha20 v0.10.2
+  Downloaded httparse v1.10.1
+  Downloaded piper v0.2.5
+  Downloaded arboard v3.7.0
+  Downloaded phf_macros v0.13.1
+  Downloaded vello_encoding v0.12.0
+  Downloaded phf v0.13.1
+  Downloaded futures-lite v2.6.1
+  Downloaded event-listener v5.4.2
+  Downloaded egui-winit v0.36.2
+  Downloaded clap_derive v4.6.8
+  Downloaded egui-wgpu v0.36.2
+  Downloaded iana-time-zone v0.1.65
+  Downloaded spirv v0.4.0+sdk-1.4.341.0
+  Downloaded xkbcommon-dl v0.4.2
+  Downloaded polling v3.11.0
+  Downloaded atspi-proxies v0.13.0
+  Downloaded const-oid v0.10.3
+  Downloaded roxmltree v0.21.2
+  Downloaded calloop v0.13.0
+  Downloaded calloop v0.14.5
+  Downloaded wayland-client v0.31.15
+  Downloaded vello v0.12.0
+  Downloaded crossbeam-channel v0.5.17
+  Downloaded tungstenite v0.30.0
+  Downloaded url v2.5.8
+  Downloaded toml_edit v0.25.19+spec-1.1.0
+  Downloaded wayland-backend v0.3.17
+  Downloaded futures-intrusive v0.5.0
+  Downloaded zbus-lockstep-macros v0.5.2
+  Downloaded zvariant_derive v5.15.1
+  Downloaded wayland-sys v0.31.11
+  Downloaded http v1.5.0
+  Downloaded rand v0.10.4
+  Downloaded keyboard-types v0.8.3
+  Downloaded wayland-protocols-plasma v0.3.12
+  Downloaded zvariant_utils v4.2.0
+  Downloaded web-time v1.1.0
+  Downloaded zbus_names v4.3.5
+  Downloaded zcheapstr v1.4.0
+  Downloaded smithay-client-toolkit v0.20.0
+  Downloaded muda v0.21.2
+  Downloaded smithay-client-toolkit v0.19.2
+  Downloaded idna v1.1.0
+  Downloaded atspi-common v0.13.0
+  Downloaded futures-util v0.3.34
+  Downloaded chrono v0.4.45
+  Downloaded quick-xml v0.41.0
+  Downloaded rustix v0.38.44
+  Downloaded ash v0.38.0+1.3.281
+  Downloaded zbus_xml v5.2.1
+  Downloaded zbus_macros v5.19.0
+  Downloaded linux-raw-sys v0.4.15
+  Downloaded wayland-scanner v0.31.11
+  Downloaded wayland-protocols v0.32.13
+  Downloaded x11-dl v2.21.0
+  Downloaded webbrowser v1.2.7
+  Downloaded xkeysym v0.2.1
+  Downloaded zvariant v5.15.1
+  Downloaded zbus v5.19.0
+  Downloaded x11rb v0.13.2
+  Downloaded x11rb-protocol v0.13.2
+  Downloaded winit v0.30.13
+   Compiling syn v3.0.10
+   Compiling rustix v1.1.6
+   Compiling linux-raw-sys v0.12.1
+   Compiling tracing v0.1.44
+   Compiling rand_core v0.10.1
+   Compiling getrandom v0.4.3
+   Compiling hashbrown v0.17.1
+   Compiling winnow v1.0.5
+   Compiling indexmap v2.14.2
+   Compiling futures-core v0.3.34
+   Compiling serde_core v1.0.229
+   Compiling zip v9.8.0
+   Compiling synstructure v0.14.0
+   Compiling serde_derive_internals v0.30.0
+   Compiling naga v30.0.2
+   Compiling ash v0.38.0+1.3.281
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling wgpu-hal v30.0.2 (vendor/wgpu-hal)
+   Compiling svg_fmt v0.4.5
+   Compiling guillotiere v0.7.0
+   Compiling wgpu-core v30.0.2 (vendor/wgpu-core)
+   Compiling serde v1.0.229
+   Compiling wgpu v30.0.2
+   Compiling num-traits v0.2.19
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling toml_edit v0.25.19+spec-1.1.0
+   Compiling enumflags2_derive v0.7.12
+   Compiling half v2.7.1
+   Compiling alsa v0.11.0
+   Compiling multiversion v0.8.1
+   Compiling proc-macro-crate v3.5.0
+   Compiling polling v3.11.0
+   Compiling zune-inflate v0.2.54
+   Compiling wayland-sys v0.31.11
+   Compiling lebe v0.5.3
+   Compiling bitflags v2.13.2
+   Compiling weezl v0.1.12
+   Compiling bit_field v0.10.4
+   Compiling parking v2.2.1
+   Compiling dasp_sample v0.11.0
+   Compiling tempfile v3.27.0
+   Compiling cpal v0.18.2
+   Compiling bae-color v0.2.5 (crates/bae-color)
+   Compiling uuid v1.29.3
+   Compiling wayland-backend v0.3.17
+   Compiling rtrb v0.4.1
+   Compiling endi v1.1.1
+   Compiling slab v0.4.12
+   Compiling downcast-rs v1.2.1
+   Compiling scoped-tls v1.0.1
+   Compiling bae-render v0.2.5 (crates/bae-render)
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling zerofrom-derive v0.1.8
+   Compiling bytemuck v1.25.2
+   Compiling yoke-derive v0.8.4
+   Compiling thiserror v2.0.21
+   Compiling cobs v0.3.0
+   Compiling derive_arbitrary v1.5.0
+   Compiling zerofrom v0.1.8
+   Compiling safe_arch v0.7.4
+   Compiling wide v0.7.33
+   Compiling smallvec v1.16.6
+   Compiling arrayvec v0.7.8
+   Compiling parking_lot_core v0.9.12
+   Compiling parking_lot v0.12.5
+   Compiling heapless v0.7.17
+   Compiling loro-rle v1.6.0
+   Compiling quick_cache v0.6.24
+   Compiling postcard v1.1.3
+   Compiling serde_columnar v0.3.14
+   Compiling imbl v7.0.2
+   Compiling loro-delta v1.18.0
+   Compiling loro_fractional_index v1.18.0
+   Compiling ref-cast-impl v1.0.27
+   Compiling schemars_derive v1.2.3
+   Compiling arbitrary v1.5.0
+   Compiling loro-common v1.18.0 (vendor/loro-common)
+   Compiling ref-cast v1.0.27
+   Compiling zerovec-derive v0.11.7
+   Compiling yoke v0.8.4
+   Compiling loro-kv-store v1.18.0
+   Compiling loro-internal v1.18.0 (vendor/loro-internal)
+   Compiling blake3 v1.8.7
+   Compiling displaydoc v0.2.7
+   Compiling zerovec v0.11.9
+   Compiling polycool v0.4.0
+   Compiling naga-types v30.0.2
+   Compiling font-types v0.12.7
+   Compiling read-fonts v0.46.0
+   Compiling schemars v1.2.3
+   Compiling kurbo v0.13.1
+   Compiling symphonia-core v0.6.1
+   Compiling tinystr v0.8.5
+   Compiling loro v1.18.0
+   Compiling bae-model v0.2.5 (crates/bae-model)
+   Compiling wgpu-types v30.0.2
+   Compiling wgpu-naga-bridge v30.0.2
+   Compiling icu_locale_core v2.4.0
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling bae-app v0.2.5 (crates/bae-app)
+   Compiling gpu-allocator v0.28.0
+   Compiling color v0.3.3
+   Compiling peniko v0.6.1
+   Compiling icu_provider v2.4.0
+   Compiling skrifa v0.49.0
+   Compiling symphonia-metadata v0.6.1
+   Compiling tracing-subscriber v0.3.23
+   Compiling bae-platform v0.2.5 (crates/bae-platform)
+warning: function `worth` is never used
+   --> crates/bae-platform/src/clipboard.rs:165:4
+    |
+165 | fn worth(kind: &str, all: &[String]) -> bool {
+    |    ^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling wgpu-core-deps-windows-linux-android v30.0.2
+   Compiling icu_collections v2.3.0
+warning: `bae-platform` (lib) generated 1 warning
+   Compiling symphonia-common v0.6.1
+   Compiling icu_properties v2.3.0
+   Compiling vello_common v0.1.0 (vendor/vello_common)
+   Compiling bae-anim v0.2.5 (crates/bae-anim)
+   Compiling rust-motion-color v1.1.0
+   Compiling image v0.25.10
+   Compiling rust-motion-psd v1.1.0
+   Compiling vello_cpu v0.1.0
+   Compiling zvariant_utils v4.2.0
+   Compiling symphonia-bundle-flac v0.6.1
+   Compiling symphonia-format-isomp4 v0.6.1
+   Compiling symphonia-codec-aac v0.6.1
+   Compiling icu_normalizer v2.3.0
+   Compiling symphonia-format-riff v0.6.1
+   Compiling harfrust v0.15.0
+   Compiling symphonia-bundle-mp3 v0.6.1
+   Compiling symphonia-codec-pcm v0.6.1
+   Compiling symphonia v0.6.1
+   Compiling zvariant_derive v5.15.1
+   Compiling bae-interop-psd v0.2.5 (crates/bae-interop-psd)
+   Compiling bae-gpu v0.2.5 (crates/bae-gpu)
+   Compiling exr v1.74.3
+   Compiling tiff v0.11.3
+   Compiling bae-package v0.2.5 (crates/bae-package)
+   Compiling bae-media v0.2.5 (crates/bae-media)
+   Compiling vello_encoding v0.12.0
+   Compiling quick-xml v0.41.0
+   Compiling wayland-client v0.31.15
+   Compiling fontique v0.13.0
+   Compiling wayland-scanner v0.31.11
+   Compiling icu_locale_fallback v2.3.0
+   Compiling futures-intrusive v0.5.0
+   Compiling futures-io v0.3.34
+   Compiling icu_segmenter v2.3.0
+   Compiling parley_data v0.13.0
+   Compiling enumflags2 v0.7.12
+   Compiling zcheapstr v1.4.0
+   Compiling linesweeper v0.5.0
+   Compiling vello_shaders v0.12.0 (vendor/vello_shaders)
+   Compiling event-listener v5.4.2
+   Compiling concurrent-queue v2.5.0
+   Compiling parley_engine v0.13.0
+   Compiling event-listener-strategy v0.5.4
+   Compiling zvariant v5.15.1
+   Compiling futures-lite v2.6.1
+   Compiling vello v0.12.0
+   Compiling bae-vector v0.2.5 (crates/bae-vector)
+   Compiling zbus_names v4.3.5
+   Compiling parley v0.13.0
+   Compiling bae-interop-ae v0.2.5 (crates/bae-interop-ae)
+   Compiling async-io v2.6.0
+   Compiling const-oid v0.10.3
+   Compiling digest v0.11.3
+   Compiling bae-text v0.2.5 (crates/bae-text)
+   Compiling bae-interop-ai v0.2.5 (crates/bae-interop-ai)
+   Compiling bae-vision v0.2.5 (crates/bae-vision)
+   Compiling errno v0.3.15
+   Compiling async-task v4.7.1
+   Compiling signal-hook-registry v1.4.8
+   Compiling async-channel v2.5.0
+   Compiling wayland-protocols v0.32.13
+   Compiling accesskit v0.24.1
+   Compiling bae-motion v0.2.5 (crates/bae-motion)
+   Compiling atomic-waker v1.1.2
+   Compiling piper v0.2.5
+   Compiling toml v1.2.1+spec-1.1.0
+   Compiling async-signal v0.2.14
+   Compiling zbus_xml v5.2.1
+   Compiling async-lock v3.5.0
+   Compiling emath v0.36.2
+   Compiling siphasher v1.0.4
+   Compiling ecolor v0.36.2
+   Compiling zbus-lockstep v0.5.2
+   Compiling async-process v2.5.0
+   Compiling blocking v1.7.0
+   Compiling serde_json v1.0.154
+   Compiling async-executor v1.14.1
+   Compiling zbus_macros v5.19.0
+   Compiling async-broadcast v0.7.2
+   Compiling bae-ipc v0.2.5 (crates/bae-ipc)
+   Compiling async-recursion v1.2.0
+   Compiling serde_repr v0.1.21
+   Compiling async-trait v0.1.92
+   Compiling ordered-stream v0.2.0
+   Compiling rustix v0.38.44
+   Compiling percent-encoding v2.3.2
+   Compiling hex v0.4.3
+   Compiling epaint v0.36.2 (vendor/epaint)
+   Compiling bae-script v0.2.5 (crates/bae-script)
+   Compiling zbus-lockstep-macros v0.5.2
+   Compiling phf_shared v0.13.1
+   Compiling cursor-icon v1.2.0
+   Compiling fastrand v2.5.0
+   Compiling linux-raw-sys v0.4.15
+   Compiling xcursor v0.3.11
+   Compiling httparse v1.10.1
+   Compiling xkeysym v0.2.1
+   Compiling bae-plugin v0.2.5 (crates/bae-plugin)
+   Compiling wayland-cursor v0.31.14
+   Compiling phf_generator v0.13.1
+   Compiling wayland-csd-frame v0.3.0
+   Compiling wayland-protocols-wlr v0.3.12
+   Compiling zbus v5.19.0
+   Compiling sha1 v0.11.0
+   Compiling bae-prefs v0.2.5 (crates/bae-prefs)
+   Compiling gethostname v1.1.0
+   Compiling chacha20 v0.10.2
+   Compiling as-raw-xcb-connection v1.0.1
+   Compiling x11rb-protocol v0.13.2
+   Compiling egui v0.36.2
+   Compiling rand v0.10.4
+   Compiling calloop v0.13.0
+   Compiling phf_macros v0.13.1
+   Compiling atspi-common v0.13.0
+   Compiling x11rb v0.13.2
+   Compiling http v1.5.0
+   Compiling x11-dl v2.21.0
+   Compiling roxmltree v0.21.2
+   Compiling iana-time-zone v0.1.65
+   Compiling smithay-client-toolkit v0.19.2
+   Compiling data-encoding v2.11.1
+   Compiling chrono v0.4.45
+   Compiling tungstenite v0.30.0
+   Compiling phf v0.13.1
+   Compiling atspi-proxies v0.13.0
+   Compiling calloop-wayland-source v0.3.0
+   Compiling bae-effects v0.2.5 (crates/bae-effects)
+   Compiling bae-catalog v0.2.5 (crates/bae-catalog)
+   Compiling accesskit_consumer v0.36.0
+   Compiling sha2 v0.11.1
+   Compiling idna_adapter v1.2.2
+   Compiling bae-actions v0.2.5 (crates/bae-actions)
+   Compiling futures-macro v0.3.34
+   Compiling calloop v0.14.5
+   Compiling winit v0.30.13
+   Compiling dpi v0.1.2
+   Compiling futures-task v0.3.34
+   Compiling smithay-client-toolkit v0.20.0
+   Compiling calloop-wayland-source v0.4.1
+   Compiling bae-ui v0.2.5 (crates/bae-ui)
+   Compiling idna v1.1.0
+   Compiling accesskit_atspi_common v0.18.1
+   Compiling atspi v0.29.0
+   Compiling bae-sync v0.2.5 (crates/bae-sync)
+   Compiling futures-util v0.3.34
+   Compiling xkbcommon-dl v0.4.2
+   Compiling form_urlencoded v1.2.2
+   Compiling bae-aex-host v0.2.5 (crates/bae-aex-host)
+   Compiling wayland-protocols-experimental v20250721.0.1
+   Compiling wayland-protocols-misc v0.3.12
+   Compiling wayland-protocols-plasma v0.3.12
+   Compiling smol_str v0.2.2
+   Compiling bae-update v0.2.5 (crates/bae-update)
+   Compiling bae-aex v0.2.5 (crates/bae-aex)
+   Compiling url v2.5.8
+   Compiling accesskit_unix v0.21.1
+   Compiling bae-import v0.2.5 (crates/bae-import)
+   Compiling arboard v3.7.0
+   Compiling bae-ui-motion v0.2.5 (crates/bae-ui-motion)
+   Compiling bae-cep v0.2.5 (crates/bae-cep)
+   Compiling web-time v1.1.0
+   Compiling muda v0.21.2
+   Compiling accesskit_winit v0.32.2
+   Compiling webbrowser v1.2.7
+   Compiling smithay-clipboard v0.7.3
+   Compiling bae-market v0.2.5 (crates/bae-market)
+error[E0277]: the trait bound `semver::Version: serde::Serialize` is not satisfied
+    --> crates/bae-market/src/catalog.rs:84:39
+     |
+  84 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+     |                                       ^^^^^^^^^ the trait `Serialize` is not implemented for `semver::Version`
+  85 | pub struct Release {
+  86 |     pub version: semver::Version,
+     |     --- required by a bound introduced by this call
+     |
+     = note: for local types consider adding `#[derive(serde::Serialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Serialize`:
+               &'a T
+               &'a mut T
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+               (T0, T1, T2, T3, T4)
+             and 894 others
+note: required by a bound in `ask::_::_serde::ser::SerializeStruct::serialize_field`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/mod.rs:1917:21
+     |
+1907 | pub trait SerializeStruct {
+...
+1915 |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+1916 |     where
+1917 |         T: ?Sized + Serialize;
+     |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+     = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `VersionReq: serde::Serialize` is not satisfied
+    --> crates/bae-market/src/catalog.rs:84:39
+     |
+  84 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+     |                                       ^^^^^^^^^ the trait `Serialize` is not implemented for `VersionReq`
+...
+  89 |     /// Which BAE it needs.
+     |     ----------------------- required by a bound introduced by this call
+     |
+     = note: for local types consider adding `#[derive(serde::Serialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Serialize`:
+               &'a T
+               &'a mut T
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+               (T0, T1, T2, T3, T4)
+             and 894 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Serialize`
+note: required by a bound in `ask::_::_serde::ser::SerializeStruct::serialize_field`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/mod.rs:1917:21
+     |
+1907 | pub trait SerializeStruct {
+...
+1915 |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+1916 |     where
+1917 |         T: ?Sized + Serialize;
+     |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+     = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:86:18
+     |
+  86 |     pub version: semver::Version,
+     |                  ^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1087 others
+note: required by a bound in `next_element`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1771:12
+     |
+1749 | pub trait SeqAccess<'de> {
+...
+1769 |     fn next_element<T>(&mut self) -> Result<Option<T>, Self::Error>
+1770 |     where
+1771 |         T: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `SeqAccess::next_element`
+
+error[E0277]: the trait bound `VersionReq: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:91:14
+     |
+  91 |     pub bae: Option<semver::VersionReq>,
+     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `VersionReq`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1087 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Deserialize<'_>`
+note: required by a bound in `next_element`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1771:12
+     |
+1749 | pub trait SeqAccess<'de> {
+...
+1769 |     fn next_element<T>(&mut self) -> Result<Option<T>, Self::Error>
+1770 |     where
+1771 |         T: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `SeqAccess::next_element`
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:86:18
+     |
+  86 |     pub version: semver::Version,
+     |                  ^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1087 others
+note: required by a bound in `next_value`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1916:12
+     |
+1837 | pub trait MapAccess<'de> {
+...
+1914 |     fn next_value<V>(&mut self) -> Result<V, Self::Error>
+1915 |     where
+1916 |         V: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `MapAccess::next_value`
+
+error[E0277]: the trait bound `VersionReq: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:91:14
+     |
+  91 |     pub bae: Option<semver::VersionReq>,
+     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `VersionReq`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1087 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Deserialize<'_>`
+note: required by a bound in `next_value`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1916:12
+     |
+1837 | pub trait MapAccess<'de> {
+...
+1914 |     fn next_value<V>(&mut self) -> Result<V, Self::Error>
+1915 |     where
+1916 |         V: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `MapAccess::next_value`
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+  --> crates/bae-market/src/catalog.rs:84:50
+   |
+84 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+   |                                                  ^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+   |
+   = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+   = note: for types from other crates check whether the crate offers a `serde` feature flag
+   = help: the following other types implement trait `Deserialize<'de>`:
+             &'a [u8]
+             &'a std::path::Path
+             &'a str
+             ()
+             (T,)
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+           and 1087 others
+note: required by a bound in `ask::_::_serde::__private229::de::missing_field`
+  --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/src/private/de.rs:26:8
+   |
+24 | pub fn missing_field<'de, V, E>(field: &'static str) -> Result<V, E>
+25 | where
+26 |     V: Deserialize<'de>,
+   |        ^^^^^^^^^^^^^^^^ required by this bound in `missing_field`
+   = note: this error originates in the derive macro `Deserialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `VersionReq: serde::Serialize` is not satisfied
+    --> crates/bae-market/src/catalog.rs:174:39
+     |
+ 174 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+     |                                       ^^^^^^^^^ the trait `Serialize` is not implemented for `VersionReq`
+ 175 | pub struct Withdrawn {
+ 176 |     /// Every version if there is none.
+     |     ----------------------------------- required by a bound introduced by this call
+     |
+     = note: for local types consider adding `#[derive(serde::Serialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Serialize`:
+               &'a T
+               &'a mut T
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+               (T0, T1, T2, T3, T4)
+             and 894 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Serialize`
+note: required by a bound in `ask::_::_serde::ser::SerializeStruct::serialize_field`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/mod.rs:1917:21
+     |
+1907 | pub trait SerializeStruct {
+...
+1915 |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+1916 |     where
+1917 |         T: ?Sized + Serialize;
+     |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+     = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `VersionReq: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:178:19
+     |
+ 178 |     pub versions: Option<semver::VersionReq>,
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `VersionReq`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1087 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Deserialize<'_>`
+note: required by a bound in `next_element`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1771:12
+     |
+1749 | pub trait SeqAccess<'de> {
+...
+1769 |     fn next_element<T>(&mut self) -> Result<Option<T>, Self::Error>
+1770 |     where
+1771 |         T: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `SeqAccess::next_element`
+
+error[E0277]: the trait bound `VersionReq: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/catalog.rs:178:19
+     |
+ 178 |     pub versions: Option<semver::VersionReq>,
+     |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `VersionReq`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `VersionReq` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1087 others
+     = note: required for `std::option::Option<VersionReq>` to implement `Deserialize<'_>`
+note: required by a bound in `next_value`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1916:12
+     |
+1837 | pub trait MapAccess<'de> {
+...
+1914 |     fn next_value<V>(&mut self) -> Result<V, Self::Error>
+1915 |     where
+1916 |         V: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `MapAccess::next_value`
+
+error[E0277]: the trait bound `semver::Version: serde::Serialize` is not satisfied
+    --> crates/bae-market/src/store.rs:40:39
+     |
+  40 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+     |                                       ^^^^^^^^^ the trait `Serialize` is not implemented for `semver::Version`
+  41 | pub struct Record {
+  42 |     pub version: semver::Version,
+     |     --- required by a bound introduced by this call
+     |
+     = note: for local types consider adding `#[derive(serde::Serialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Serialize`:
+               &'a T
+               &'a mut T
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+               (T0, T1, T2, T3, T4)
+             and 894 others
+note: required by a bound in `ask::_::_serde::ser::SerializeStruct::serialize_field`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/ser/mod.rs:1917:21
+     |
+1907 | pub trait SerializeStruct {
+...
+1915 |     fn serialize_field<T>(&mut self, key: &'static str, value: &T) -> Result<(), Self::Error>
+1916 |     where
+1917 |         T: ?Sized + Serialize;
+     |                     ^^^^^^^^^ required by this bound in `SerializeStruct::serialize_field`
+     = note: this error originates in the derive macro `Serialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/store.rs:42:18
+     |
+  42 |     pub version: semver::Version,
+     |                  ^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1080 others
+note: required by a bound in `next_element`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1771:12
+     |
+1749 | pub trait SeqAccess<'de> {
+...
+1769 |     fn next_element<T>(&mut self) -> Result<Option<T>, Self::Error>
+1770 |     where
+1771 |         T: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `SeqAccess::next_element`
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+    --> crates/bae-market/src/store.rs:42:18
+     |
+  42 |     pub version: semver::Version,
+     |                  ^^^^^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+     |
+     = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+     = note: for types from other crates check whether the crate offers a `serde` feature flag
+     = help: the following other types implement trait `Deserialize<'de>`:
+               &'a [u8]
+               &'a std::path::Path
+               &'a str
+               ()
+               (T,)
+               (T0, T1)
+               (T0, T1, T2)
+               (T0, T1, T2, T3)
+             and 1080 others
+note: required by a bound in `next_value`
+    --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229/src/de/mod.rs:1916:12
+     |
+1837 | pub trait MapAccess<'de> {
+...
+1914 |     fn next_value<V>(&mut self) -> Result<V, Self::Error>
+1915 |     where
+1916 |         V: Deserialize<'de>,
+     |            ^^^^^^^^^^^^^^^^ required by this bound in `MapAccess::next_value`
+
+error[E0277]: the trait bound `semver::Version: serde::Deserialize<'de>` is not satisfied
+  --> crates/bae-market/src/store.rs:40:50
+   |
+40 | #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+   |                                                  ^^^^^^^^^^^ the trait `Deserialize<'_>` is not implemented for `semver::Version`
+   |
+   = note: for local types consider adding `#[derive(serde::Deserialize)]` to your `semver::Version` type
+   = note: for types from other crates check whether the crate offers a `serde` feature flag
+   = help: the following other types implement trait `Deserialize<'de>`:
+             &'a [u8]
+             &'a std::path::Path
+             &'a str
+             ()
+             (T,)
+             (T0, T1)
+             (T0, T1, T2)
+             (T0, T1, T2, T3)
+           and 1080 others
+note: required by a bound in `ask::_::_serde::__private229::de::missing_field`
+  --> /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/src/private/de.rs:26:8
+   |
+24 | pub fn missing_field<'de, V, E>(field: &'static str) -> Result<V, E>
+25 | where
+26 |     V: Deserialize<'de>,
+   |        ^^^^^^^^^^^^^^^^ required by this bound in `missing_field`
+   = note: this error originates in the derive macro `Deserialize` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `bae-market` (lib) due to 14 previous errors
+warning: build failed, waiting for other jobs to finish...
++ for f in /tmp/out/pics/*.bmp
++ convert '/tmp/out/pics/*.bmp' '/tmp/out/pics/*.png'
+convert: unable to open image '/tmp/out/pics/*.bmp': No such file or directory @ error/blob.c/OpenBlob/3710.
+convert: no images defined `/tmp/out/pics/*.png' @ error/deprecate.c/ConvertImageCommand/3366.
++ rm '/tmp/out/pics/*.bmp'
+rm: cannot remove '/tmp/out/pics/*.bmp': No such file or directory
+exit 1
