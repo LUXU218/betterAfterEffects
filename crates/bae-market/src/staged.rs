@@ -103,6 +103,11 @@ impl Staged {
             tracing::info!("{}: {error}", manifest.display());
         }
         let package = Package::load(&source).map_err(Problem::Invalid)?;
+        // (Loading does not look for them: it is asked once, here.)
+        let loops = package.check_loops();
+        if !loops.is_empty() {
+            return Err(Problem::Loops(loops));
+        }
         let (fingerprint, size) = files::fingerprint(&files)?;
         Ok(Self {
             folder,

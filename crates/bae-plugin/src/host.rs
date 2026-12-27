@@ -28,6 +28,7 @@ use crate::diag::Diagnostic;
 use crate::manifest::{EffectImplementation, MANIFEST_FILE, PluginManifest};
 use crate::native::{NativeConfig, NativeEffect, NativePlugin, Notice, NoticeKind, Notices};
 use crate::package::{DirSource, Package, PackageSource};
+use crate::trial::Trials;
 
 /// Where a plugin was found. Ties between equal versions go to the more
 /// specific scope (spec §6.4): project > user > system > bundled.
@@ -242,6 +243,7 @@ pub struct PluginHost {
     bindings: Option<Arc<dyn crate::scripts::ScriptBindings>>,
     native: NativeConfig,
     notices: Notices,
+    trials: Option<Arc<Trials>>,
     disabled: BTreeSet<String>,
 }
 
@@ -286,7 +288,14 @@ impl PluginHost {
             native: NativeConfig::from_env(),
             notices: Notices::default(),
             disabled: BTreeSet::new(),
+            trials: None,
         }
+    }
+
+    /// Has what somebody else wrote drawn small and timed before it is drawn ([`crate::trial`]):
+    /// the effects loaded from now on.
+    pub fn set_trials(&mut self, trials: Trials) {
+        self.trials = Some(Arc::new(trials));
     }
 
     /// The plug-ins the user does not want loaded, from the next search on.
@@ -499,7 +508,7 @@ impl PluginHost {
                 });
             }
         }
-        let effects = DeclarativeEffect::from_package(&package);
+        let effects = DeclarativeEffect::from_package_tried(&package, self.trials.as_ref());
         let mut warnings = package.warnings.clone();
         let (native, native_effects) = match self.load_native(&package, scope) {
             Ok(n) => n,

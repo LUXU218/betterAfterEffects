@@ -33,6 +33,7 @@ use crate::diag::Diagnostic;
 use crate::host::{AppEffectRegistries, LoadError, PluginDir, PluginHost, Scope, UnloadReport};
 use crate::package::{DirSource, Package, PackageSource};
 use crate::settings::PluginSettings;
+use crate::trial::Trials;
 
 /// Extra plugin directories (`:`/`;`-separated like `PATH`), searched with
 /// project scope; for plugin development.
@@ -72,6 +73,10 @@ impl PluginRuntime {
         settings: Option<SettingsFile<PluginSettings>>,
     ) -> Self {
         let notices = host.notices().clone();
+        let mut host = host;
+        if let Some(settings) = &settings {
+            host.set_trials(Trials::new(settings.clone(), notices.clone()));
+        }
         Self {
             settings,
             host: Arc::new(Mutex::new(host)),
@@ -337,7 +342,12 @@ fn check(m: &ArgMatches) -> anyhow::Result<ExitCode> {
     let mut ok = true;
     for dir in m.get_many::<PathBuf>("dirs").into_iter().flatten() {
         let shown = dir.display();
-        match Package::load(&DirSource::new(dir)) {
+        // (What the market does not install is not fine.)
+        let loaded = Package::load(&DirSource::new(dir)).and_then(|p| match p.check_loops() {
+            faults if faults.is_empty() => Ok(p),
+            faults => Err(faults),
+        });
+        match loaded {
             Ok(p) => {
                 for w in &p.warnings {
                     println!("{shown}/{w}");

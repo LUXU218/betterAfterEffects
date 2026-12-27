@@ -39,12 +39,14 @@ pub mod expr;
 pub mod host;
 pub mod id;
 pub mod locale;
+mod loops;
 pub mod manifest;
 pub mod module;
 pub mod native;
 pub mod package;
 pub mod scripts;
 pub mod settings;
+pub mod trial;
 pub mod wgsl;
 
 pub use bae_plugin_sdk::ApiVersion;

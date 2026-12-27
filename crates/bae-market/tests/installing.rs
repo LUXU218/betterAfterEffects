@@ -162,6 +162,31 @@ fn a_running_bae_has_what_is_installed_updated_disabled_and_removed() {
 }
 
 #[test]
+fn an_effect_that_may_never_end_is_not_installed() {
+    let place = Place::new();
+    let shader = "fn tint(c: vec4<f32>, px: BaePixel) -> vec4<f32> {
+    var x = c.r;
+    while (x < params.amount) { x = x + c.g; }
+    return c * x;
+}";
+    let folder = place.folder(
+        "endless",
+        &[
+            ("bae-plugin.toml", &manifest(TINT, "1.0.0", EFFECT)),
+            ("tint.wgsl", shader),
+            ("presets/soft.baepreset", "{}"),
+        ],
+    );
+    let Err(problem @ Problem::Loops(_)) = place.store.stage(&folder) else {
+        panic!("it was taken");
+    };
+    // (Where it is, for its author.)
+    assert!(problem.sentence().contains("tint.wgsl:3:5"), "{problem:?}");
+    assert_eq!(problem.code(), "loop_without_limit");
+    assert!(place.there().is_empty());
+}
+
+#[test]
 fn nothing_is_installed_that_the_fingerprint_does_not_have() {
     let place = Place::new();
     let toml = manifest(TINT, "1.0.0", EFFECT);

@@ -23,6 +23,8 @@ pub enum Problem {
     TooLarge,
     /// It does not load. (What is wrong is for its author.)
     Invalid(Vec<Diagnostic>),
+    /// An effect of it could keep the graphics card for ever, or for too long.
+    Loops(Vec<Diagnostic>),
     /// For another version of BAE or another system.
     Misfit(Misfit),
     /// The id is one of BAE's own.
@@ -110,6 +112,7 @@ impl Problem {
             Problem::Name(_) => "bad_file_name",
             Problem::TooLarge => "too_large",
             Problem::Invalid(_) => "invalid",
+            Problem::Loops(_) => "loop_without_limit",
             Problem::Misfit(_) => "not_for_this_bae",
             Problem::Reserved(_) => "reserved_id",
             Problem::Native => "native_not_supported",
@@ -152,6 +155,7 @@ impl Problem {
                 | Problem::Name(_)
                 | Problem::TooLarge
                 | Problem::Invalid(_)
+                | Problem::Loops(_)
                 | Problem::Reserved(_)
                 | Problem::Listing(_)
                 | Problem::Tag(..)
@@ -171,6 +175,10 @@ impl Problem {
             Problem::Invalid(all) => {
                 let first = all.first().map(ToString::to_string).unwrap_or_default();
                 with("Not installed: the plug-in does not load. For its author: {what}", &first)
+            }
+            Problem::Loops(all) => {
+                let first = all.first().map(ToString::to_string).unwrap_or_default();
+                with("Not installed: an effect of it could go round and round without end, and take the graphics card with it. For its author: {what}", &first)
             }
             Problem::Misfit(Misfit::Version(needs)) => {
                 with("Not installed: it is for BAE {what}.", needs)
