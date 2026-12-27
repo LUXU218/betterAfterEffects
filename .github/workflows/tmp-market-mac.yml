@@ -1,0 +1,31 @@
+name: tmp market mac
+on: { push: { branches: ['tmp/market-mac-*'] } }
+permissions: { contents: write }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_DEV_DEBUG: '0' }
+jobs:
+  build:
+    if: ${{ !endsWith(github.ref, '-out') }}
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install || rustup show
+      - uses: Swatinem/rust-cache@v2.9.3
+        with: { shared-key: market-mac, save-if: true }
+      - run: |
+          mkdir -p out
+          cargo xtask update-key --key $PWD/out/market-key > out/public 2>/dev/null
+          export BAE_MARKET_KEY=$(cat out/public) BAE_MARKET_CATALOG=http://127.0.0.1:8137/catalog.signed MARKET_KEY_FILE=$PWD/out/market-key
+          cargo build --locked -p bae
+          cp target/debug/bae target/debug/xtask out/
+          tools/market/pictures.sh target/debug/bae out/pics || true
+          for f in out/pics/*.bmp; do sips -s format png $f --out ${f%.bmp}.png > /dev/null && rm $f; done
+          ls -la out out/pics
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: bae, path: out, retention-days: 3 }
+      - if: always()
+        run: |
+          mkdir -p /tmp/o && cd /tmp/o && git init -q . && git config user.name ci && git config user.email ci@users.noreply.github.com
+          cp -r "$GITHUB_WORKSPACE/out/pics" . || true; echo "${{ job.status }} ${{ github.run_id }}" > log.txt
+          git add . && git commit -q -m out && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/tmp/market-mac-2-out
