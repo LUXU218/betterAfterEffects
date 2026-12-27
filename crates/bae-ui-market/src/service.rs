@@ -373,6 +373,12 @@ impl Service {
         Picture::Coming
     }
 
+    #[cfg(test)]
+    pub fn all_pictures(&self) -> bool {
+        let pictures = self.pictures.lock().unwrap();
+        !pictures.values().any(|p| matches!(p, Picture::Coming))
+    }
+
     fn fetch_pictures(self: &Arc<Self>) -> mpsc::Sender<Remote> {
         let (sender, wanted) = mpsc::channel::<Remote>();
         let wanted = Arc::new(Mutex::new(wanted));

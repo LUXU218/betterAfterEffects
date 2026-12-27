@@ -7,6 +7,8 @@ mod cards;
 mod details;
 mod installed;
 mod panel;
+#[cfg(test)]
+mod pictures;
 mod service;
 #[cfg(test)]
 mod tests;
