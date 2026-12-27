@@ -734,7 +734,10 @@ pub fn run(mut app: App, global: &GlobalOptions, prefs: Arc<bae_prefs::PrefsStor
         cep_sessions: Default::default(),
     };
     shell.pending.extend(startup_ae.flatten());
-    shell.workspace.updates = updates;
+    shell.workspace.updates = updates.map(|mut updates| {
+        updates.plug_ins = shell.app.resource::<Arc<bae_ui_market::Service>>().cloned();
+        updates
+    });
     if let Some(discovery) = shell.app.resource::<Arc<crate::cep::Discovery>>() {
         discovery.log();
     }
@@ -5280,7 +5283,10 @@ impl ApplicationHandler<UserEvent> for Shell {
                 }
             }
             let look = self.workspace.updates.as_mut();
-            deadline = look.and_then(|updates| updates.tick(now));
+            deadline = look.and_then(|updates| {
+                updates.set_busy(playing || busy.is_some());
+                updates.tick(now)
+            });
         }
         if let Some(last) = self.last_resize {
             let settle = last + LIVE_RESIZE_SETTLE;

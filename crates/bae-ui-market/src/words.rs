@@ -68,7 +68,7 @@ pub(crate) const ZH: &[(&str, &str)] = &[
         "由 {owner} 发布，没有经过我们检查。",
     ),
     ("Update from There", "从那里更新"),
-    ("Check Now", "立即检查"),
+    ("Check Now", "现在检查"),
     ("Checking...", "正在检查..."),
     ("Go Back to {version}", "退回 {version}"),
     (

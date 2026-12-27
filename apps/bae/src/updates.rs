@@ -21,6 +21,8 @@ pub const CHECK: &str = "app.check_updates";
 pub const CHECK_NOW: &str = "updates.check_now";
 pub const AUTOMATICALLY: &str = "updates.check_automatically";
 pub const WITHOUT_ASKING: &str = "updates.install_automatically";
+/// Plug-ins without code, whose new versions draw the same.
+pub const PLUG_INS: &str = "updates.plug_ins_automatically";
 /// Quit, and start again as the new version ([`bae_ui::action::ids::QUIT`]).
 pub const RESTART: &str = "update";
 
@@ -57,6 +59,8 @@ pub struct Updates {
     closed: Option<Status>,
     /// The box is up.
     open: bool,
+    /// Looks for new versions of plug-ins on the same occasions.
+    pub plug_ins: Option<Arc<bae_ui_market::Service>>,
 }
 
 /// BAE ends at once: the old version is being put back and starts then.
@@ -105,6 +109,7 @@ impl Updates {
             asked: false,
             closed: None,
             open: false,
+            plug_ins: None,
         })
     }
 
@@ -143,6 +148,9 @@ impl Updates {
             self.asked = false;
             let install = self.prefs.current().bool(WITHOUT_ASKING) && self.place.is_ok();
             self.updater.look(false, install);
+            if let Some(plug_ins) = &self.plug_ins {
+                plug_ins.keep_up();
+            }
         }
         self.next_look = Some(now + BETWEEN_LOOKS);
         self.next_look
@@ -154,6 +162,17 @@ impl Updates {
         self.closed = None;
         self.news = None;
         self.updater.look(true, false);
+        if let Some(plug_ins) = &self.plug_ins {
+            plug_ins.check_now();
+        }
+    }
+
+    /// Whether something plays or is rendered `now`: a plug-in becomes no other one meanwhile.
+    pub fn set_busy(&self, now: bool) {
+        if let Some(plug_ins) = &self.plug_ins {
+            let prefs = self.prefs.current();
+            plug_ins.set(now, prefs.bool(AUTOMATICALLY) && prefs.bool(PLUG_INS));
+        }
     }
 
     /// Preferences ▸ Updates: what stands for `<Version>` and the others.
@@ -550,6 +569,7 @@ mod tests {
             asked: false,
             closed: None,
             open: false,
+            plug_ins: None,
         };
         let shown = Shown {
             updates,
