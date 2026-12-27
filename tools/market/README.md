@@ -7,6 +7,7 @@
 | `pictures.sh` | 不开窗口画出市场面板的截图：本机架一个临时目录，用临时钥匙签名 |
 | `check.py` | 上架检查：登记文件对不对，在真的 BAE 里装上、画一帧、再卸掉（`.github/workflows/market.yml` 用它） |
 | `follow.py` | 每小时去登记过的仓库看有没有新版（`.github/workflows/market-follow.yml` 用它），测试在 `test_follow.py` |
+| `rehearse.sh` | 把发布目录的整个过程演练一遍：假的远端、假的作者、临时钥匙，看它收什么、拒什么。改了发布命令就跑它 |
 | `bae.sh` | 在 GitHub 的机器上取最新发布的 BAE |
 
 ## 发布目录
