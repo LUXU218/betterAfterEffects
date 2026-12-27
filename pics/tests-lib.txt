@@ -1,0 +1,298 @@
+   Compiling syn v3.0.10
+   Compiling objc2 v0.6.5
+   Compiling zip v9.8.0
+   Compiling block2 v0.6.2
+   Compiling dispatch2 v0.3.1
+   Compiling objc2-core-foundation v0.3.2
+   Compiling objc2-foundation v0.3.2
+   Compiling synstructure v0.14.0
+   Compiling serde_derive_internals v0.30.0
+   Compiling objc2-metal v0.3.2
+   Compiling objc2-core-graphics v0.3.2
+   Compiling objc2-quartz-core v0.3.2
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling bytemuck v1.25.2
+   Compiling zerofrom-derive v0.1.8
+   Compiling thiserror v2.0.21
+   Compiling yoke-derive v0.8.4
+   Compiling serde v1.0.229
+   Compiling smallvec v1.16.6
+   Compiling arrayvec v0.7.8
+   Compiling parking_lot_core v0.9.12
+   Compiling parking_lot v0.12.5
+   Compiling zerofrom v0.1.8
+   Compiling heapless v0.7.17
+   Compiling cobs v0.3.0
+   Compiling derive_arbitrary v1.5.0
+   Compiling postcard v1.1.3
+   Compiling serde_columnar v0.3.14
+   Compiling loro-rle v1.6.0
+   Compiling safe_arch v0.7.4
+   Compiling wide v0.7.33
+   Compiling quick_cache v0.6.24
+   Compiling yoke v0.8.4
+   Compiling imbl v7.0.2
+   Compiling loro-delta v1.18.0
+   Compiling loro_fractional_index v1.18.0
+   Compiling ref-cast-impl v1.0.27
+   Compiling schemars_derive v1.2.3
+   Compiling arbitrary v1.5.0
+   Compiling loro-common v1.18.0 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/loro-common)
+   Compiling ref-cast v1.0.27
+   Compiling blake3 v1.8.7
+   Compiling loro-kv-store v1.18.0
+   Compiling loro-internal v1.18.0 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/loro-internal)
+   Compiling polycool v0.4.0
+   Compiling zerovec-derive v0.11.7
+   Compiling schemars v1.2.3
+   Compiling zerovec v0.11.9
+   Compiling kurbo v0.13.1
+   Compiling displaydoc v0.2.7
+   Compiling font-types v0.12.7
+   Compiling read-fonts v0.46.0
+   Compiling tinystr v0.8.5
+   Compiling icu_locale_core v2.4.0
+   Compiling loro v1.18.0
+   Compiling bae-model v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-model)
+   Compiling zerotrie v0.2.5
+   Compiling potential_utf v0.1.6
+   Compiling bae-app v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-app)
+   Compiling half v2.7.1
+   Compiling icu_provider v2.4.0
+   Compiling skrifa v0.49.0
+   Compiling naga-types v30.0.2
+   Compiling icu_collections v2.3.0
+   Compiling bae-anim v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-anim)
+   Compiling harfrust v0.15.0
+   Compiling naga v30.0.2
+   Compiling wgpu-types v30.0.2
+   Compiling tracing-subscriber v0.3.23
+   Compiling rust-motion-color v1.1.0
+   Compiling wgpu-naga-bridge v30.0.2
+   Compiling symphonia-core v0.6.1
+   Compiling raw-window-metal v1.1.0
+   Compiling objc2-app-kit v0.3.2
+   Compiling objc2-core-text v0.3.2
+   Compiling bae-color v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-color)
+   Compiling fontique v0.13.0
+   Compiling wgpu-hal v30.0.2 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/wgpu-hal)
+   Compiling bae-platform v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-platform)
+   Compiling icu_locale_fallback v2.3.0
+   Compiling icu_properties v2.3.0
+   Compiling rust-motion-psd v1.1.0
+   Compiling icu_normalizer v2.3.0
+   Compiling icu_segmenter v2.3.0
+   Compiling bae-interop-psd v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-interop-psd)
+   Compiling parley_data v0.13.0
+   Compiling wgpu-core-deps-apple v30.0.2
+   Compiling linesweeper v0.5.0
+   Compiling color v0.3.3
+   Compiling objc2-core-audio-types v0.3.2
+   Compiling parley_engine v0.13.0
+   Compiling symphonia-metadata v0.6.1
+   Compiling guillotiere v0.7.0
+   Compiling peniko v0.6.1
+   Compiling bae-vector v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-vector)
+   Compiling wgpu-core v30.0.2 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/wgpu-core)
+   Compiling vello_common v0.1.0 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/vello_common)
+   Compiling bae-interop-ae v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-interop-ae)
+   Compiling parley v0.13.0
+   Compiling wgpu v30.0.2
+   Compiling uuid v1.29.3
+   Compiling bae-interop-ai v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-interop-ai)
+   Compiling tempfile v3.27.0
+   Compiling accesskit v0.24.1
+   Compiling bae-gpu v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-gpu)
+   Compiling bae-text v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-text)
+warning: function `run_of` is never used
+  --> crates/bae-text/src/outline.rs:59:15
+   |
+59 | pub(crate) fn run_of(run: &GlyphRun, glyph: crate::layout::PositionedGlyph) -> GlyphRun {
+   |               ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wider_than_a_contour` is never used
+  --> crates/bae-text/src/outline.rs:71:15
+   |
+71 | pub(crate) fn wider_than_a_contour(run: &GlyphRun, glyph: u32, width: f64) -> bool {
+   |               ^^^^^^^^^^^^^^^^^^^^
+
+   Compiling vello_cpu v0.1.0
+warning: `bae-text` (lib) generated 2 warnings
+   Compiling image v0.25.10
+   Compiling symphonia-common v0.6.1
+   Compiling bae-vision v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-vision)
+   Compiling bae-render v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-render)
+   Compiling emath v0.36.2
+   Compiling ecolor v0.36.2
+   Compiling bae-motion v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-motion)
+   Compiling objc2-core-audio v0.3.2
+   Compiling bae-package v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-package)
+   Compiling objc2-core-video v0.3.2
+   Compiling epaint v0.36.2 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/epaint)
+   Compiling bae-script v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-script)
+   Compiling objc2-core-media v0.3.2
+   Compiling objc2-audio-toolbox v0.3.2
+   Compiling bae-update v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-update)
+   Compiling bae-ipc v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-ipc)
+   Compiling symphonia-format-riff v0.6.1
+   Compiling egui v0.36.2
+warning: constant `STRAIGHT` is never used
+  --> crates/bae-render/src/color_pass.rs:83:7
+   |
+83 | const STRAIGHT: u32 = 1 << 30;
+   |       ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `INWARDS` is never used
+  --> crates/bae-render/src/color_pass.rs:84:7
+   |
+84 | const INWARDS: u32 = 1 << 31;
+   |       ^^^^^^^
+
+warning: method `for_one_frame` is never used
+   --> crates/bae-render/src/source.rs:213:19
+    |
+158 | impl GpuImage {
+    | ------------- method in this implementation
+...
+213 |     pub(crate) fn for_one_frame(mut self) -> Self {
+    |                   ^^^^^^^^^^^^^
+
+warning: field `revision` is never read
+  --> crates/bae-render/src/source_sound.rs:59:16
+   |
+57 | pub struct CompSound {
+   |            --------- field in this struct
+58 |     /// The state of the document it was read in, by whoever read it.
+59 |     pub(crate) revision: u64,
+   |                ^^^^^^^^
+
+   Compiling coreaudio-rs v0.14.2
+   Compiling bae-plugin v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-plugin)
+warning: `bae-render` (lib) generated 4 warnings
+   Compiling symphonia-format-isomp4 v0.6.1
+   Compiling symphonia-codec-aac v0.6.1
+   Compiling symphonia-bundle-flac v0.6.1
+   Compiling accesskit_consumer v0.35.0
+   Compiling symphonia-bundle-mp3 v0.6.1
+   Compiling symphonia-codec-pcm v0.6.1
+   Compiling exr v1.74.3
+   Compiling cpal v0.18.2
+   Compiling tiff v0.11.3
+   Compiling symphonia v0.6.1
+   Compiling kittest v0.4.0
+   Compiling objc2-video-toolbox v0.3.2
+   Compiling objc2-av-foundation v0.3.2
+   Compiling bae-actions v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-actions)
+   Compiling objc2-avf-audio v0.3.2
+   Compiling bae-prefs v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-prefs)
+   Compiling bae-media v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-media)
+   Compiling bae-ui v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-ui)
+   Compiling egui_kittest v0.36.2
+   Compiling bae-market v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-market)
+   Compiling xtask v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/xtask)
+   Compiling bae-ui-market v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-ui-market)
+    Finished `test` profile [unoptimized] target(s) in 5m 09s
+     Running unittests src/lib.rs (target/debug/build/bae-market/e5e66497aa60f74a/out/bae_market-e5e66497aa60f74a)
+
+running 10 tests
+test ask::tests::only_code_is_asked_for ... ok
+test ask::tests::an_approval_is_for_these_files_and_permissions ... ok
+test catalog::tests::it_is_searched_in_both_languages ... ok
+test files::tests::a_package_has_nothing_that_runs_by_itself ... ok
+test catalog::tests::what_is_not_for_this_bae_is_not_offered ... ok
+test files::tests::names_are_ones_every_system_has ... ok
+test github::tests::a_repository_is_the_same_in_any_case ... ok
+test github::tests::a_tag_names_a_version_or_does_not ... ok
+test github::tests::people_write_repositories_in_many_ways ... ok
+test catalog::tests::a_catalog_is_read_only_as_it_was_signed ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/bae-ui-market/44ba770a71e5d7ab/out/bae_ui_market-44ba770a71e5d7ab)
+
+running 5 tests
+test service::tests::a_small_picture_is_the_mean_of_the_large_one ... ok
+test tests::a_plug_in_is_searched_for_and_looked_at ... ok
+test tests::a_repository_that_is_not_in_the_market_is_installed_from ... ok
+test tests::one_click_installs_and_what_carries_code_is_asked_about ... ok
+test tests::new_versions_come_by_themselves_when_nothing_goes_on ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.42s
+
+     Running unittests src/lib.rs (target/debug/build/bae-update/00300a6a4cbf3e14/out/bae_update-00300a6a4cbf3e14)
+
+running 8 tests
+test fetch::tests::a_page_that_is_not_there_is_no_lost_connection ... ok
+test fetch::tests::the_systems_proxy_is_found ... ok
+test keys::tests::every_key_is_one ... ok
+test patience::tests::a_file_in_use_is_waited_for ... ok
+test unpack::tests::a_package_stays_in_its_folder ... ok
+test version::tests::only_releases_are_versions ... ok
+test state::tests::only_a_state_that_was_read_says_that_a_version_works ... ok
+test unpack::tests::a_package_is_not_larger_than_it_may_be ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/bin/update-probe.rs (target/debug/build/bae-update/75d5e8d468625110/out/update_probe-75d5e8d468625110)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/xtask/62010fa496971e6f/out/xtask-62010fa496971e6f)
+
+running 45 tests
+test bench::tests::defaults_select_every_bench_target ... ok
+test bench::tests::criterion_args_are_forwarded ... ok
+test bench::tests::cargo_options_replace_defaults ... ok
+test dist::tests::civil_dates ... ok
+test dist::tests::bundle_builds_grow ... ok
+test dist::tests::dos_timestamps ... ok
+test dist::tests::bundle_version_drops_semver_suffixes ... ok
+test dist::tests::plist_has_every_required_key ... ok
+test dist::tests::macos_bundle_layout ... ok
+test dist::tests::xml_is_escaped ... ok
+test dmg::tests::records_name_the_picture_on_the_volume ... ok
+test dmg::tests::the_background_covers_the_window_at_both_scales ... ok
+test dmg::tests::the_blocks_cover_the_space_once ... ok
+test dmg::tests::the_layout_reads_back ... ok
+test icon::tests::finds_resource_types_in_a_pe_image ... ok
+test dist::tests::windows_package_layout ... ok
+test icon::tests::icns_rle_round_trips ... ok
+test dist::tests::plutil_reads_the_document_types ... ok
+test icon::tests::icns_layout ... ok
+test icon::tests::rect_helper_matches_layout ... ok
+test icon::tests::rendering_draws_the_body_and_keyframes ... ok
+test icon::tests::res_has_one_group_listing_every_icon ... ok
+test icon::tests::small_sizes_drop_the_handles ... ok
+test market::publish::tests::only_the_catalog_that_was_pushed_from_here_is_followed_by_another ... ok
+test market::publish::tests::only_what_carries_no_code_and_stays_what_it_is_is_taken_by_itself ... ok
+test market::publish::tests::what_people_read_stands_and_what_was_found_is_looked_at_once ... ok
+test market::publish::tests::whoever_reads_it_sees_what_is_new ... ok
+test market::tests::a_catalog_is_made_once_for_what_is_new ... ok
+test sign::tests::a_key_is_made_once_and_signs ... ok
+test sign::tests::packages_say_what_they_are ... ok
+test size::tests::arguments_are_parsed ... ok
+test size::tests::enforced_defaults_to_false ... ok
+test size::tests::invalid_budgets_are_rejected ... ok
+test size::tests::repository_budget_file_is_valid ... ok
+test size::tests::target_overrides_take_precedence ... ok
+test util::tests::digits_are_grouped ... ok
+test util::tests::host_triple_is_parsed_from_rustc_output ... ok
+test util::tests::human_sizes_use_binary_prefixes ... ok
+test util::tests::mib_conversions_round_trip ... ok
+test util::tests::options_accept_both_spellings ... ok
+test util::tests::size_table_renders_markdown ... ok
+test util::tests::target_naming ... ok
+test util::tests::verdicts_follow_budget_and_enforcement ... ok
+test icon::tests::icons_are_up_to_date ... ok
+test icon::tests::iconutil_reads_the_icns ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+

@@ -1,0 +1,157 @@
+   Compiling objc2-core-foundation v0.3.2
+   Compiling ahash v0.8.12
+   Compiling num-complex v0.4.6
+   Compiling num v0.4.3
+   Compiling loro-rle v1.6.0
+   Compiling hashbrown v0.16.1
+   Compiling loro-common v1.18.0 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/loro-common)
+   Compiling objc2-foundation v0.3.2
+   Compiling quick_cache v0.6.24
+   Compiling loro-kv-store v1.18.0
+   Compiling loro-internal v1.18.0 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/loro-internal)
+   Compiling objc2-metal v0.3.2
+   Compiling objc2-core-graphics v0.3.2
+   Compiling objc2-core-text v0.3.2
+   Compiling linebender_resource_handle v0.1.1
+   Compiling fontique v0.13.0
+   Compiling objc2-quartz-core v0.3.2
+   Compiling raw-window-metal v1.1.0
+   Compiling wgpu-hal v30.0.2 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/wgpu-hal)
+   Compiling harfrust v0.15.0
+   Compiling parley_engine v0.13.0
+   Compiling loro v1.18.0
+   Compiling bae-model v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-model)
+   Compiling wgpu-core-deps-apple v30.0.2
+   Compiling objc2-app-kit v0.3.2
+   Compiling bae-platform v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-platform)
+   Compiling wgpu-core v30.0.2 (/Users/runner/work/betterAfterEffects/betterAfterEffects/vendor/wgpu-core)
+   Compiling bae-anim v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-anim)
+   Compiling bae-vector v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-vector)
+   Compiling bae-interop-psd v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-interop-psd)
+   Compiling bae-interop-ae v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-interop-ae)
+   Compiling parley v0.13.0
+   Compiling bae-interop-ai v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-interop-ai)
+   Compiling bae-text v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-text)
+warning: function `run_of` is never used
+  --> crates/bae-text/src/outline.rs:59:15
+   |
+59 | pub(crate) fn run_of(run: &GlyphRun, glyph: crate::layout::PositionedGlyph) -> GlyphRun {
+   |               ^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `wider_than_a_contour` is never used
+  --> crates/bae-text/src/outline.rs:71:15
+   |
+71 | pub(crate) fn wider_than_a_contour(run: &GlyphRun, glyph: u32, width: f64) -> bool {
+   |               ^^^^^^^^^^^^^^^^^^^^
+
+warning: `bae-text` (lib) generated 2 warnings
+   Compiling wgpu v30.0.2
+   Compiling bae-vision v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-vision)
+   Compiling image v0.25.10
+   Compiling bae-gpu v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-gpu)
+   Compiling bae-motion v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-motion)
+   Compiling bae-package v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-package)
+   Compiling bae-script v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-script)
+   Compiling bae-render v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-render)
+   Compiling bae-update v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-update)
+warning: constant `STRAIGHT` is never used
+  --> crates/bae-render/src/color_pass.rs:83:7
+   |
+83 | const STRAIGHT: u32 = 1 << 30;
+   |       ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `INWARDS` is never used
+  --> crates/bae-render/src/color_pass.rs:84:7
+   |
+84 | const INWARDS: u32 = 1 << 31;
+   |       ^^^^^^^
+
+warning: method `for_one_frame` is never used
+   --> crates/bae-render/src/source.rs:213:19
+    |
+158 | impl GpuImage {
+    | ------------- method in this implementation
+...
+213 |     pub(crate) fn for_one_frame(mut self) -> Self {
+    |                   ^^^^^^^^^^^^^
+
+warning: field `revision` is never read
+  --> crates/bae-render/src/source_sound.rs:59:16
+   |
+57 | pub struct CompSound {
+   |            --------- field in this struct
+58 |     /// The state of the document it was read in, by whoever read it.
+59 |     pub(crate) revision: u64,
+   |                ^^^^^^^^
+
+warning: `bae-render` (lib) generated 4 warnings
+   Compiling bae-plugin v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-plugin)
+   Compiling bae-market v0.2.5 (/Users/runner/work/betterAfterEffects/betterAfterEffects/crates/bae-market)
+    Finished `test` profile [unoptimized] target(s) in 2m 10s
+     Running tests/github.rs (target/debug/build/bae-market/4701a22bf0447438/out/github-4701a22bf0447438)
+
+running 7 tests
+test a_repository_that_is_somebody_elses_now_is_not_followed_unasked ... ok
+test a_release_without_a_package_is_installed_from_its_source ... ok
+test a_script_is_approved_from_one_repository ... ok
+test the_market_and_whoever_was_first_keep_their_ids ... ok
+test the_newest_release_is_installed_and_updated_from_the_same_repository ... ok
+test what_is_not_there_is_said_so ... ok
+test github_still_answers_that_way ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.85s
+
+     Running tests/installing.rs (target/debug/build/bae-market/6fe1f967acebb560/out/installing-6fe1f967acebb560)
+
+running 8 tests
+test a_new_version_that_does_not_load_leaves_the_old_one ... ok
+test a_package_is_the_same_as_folder_and_as_file ... ok
+test nothing_is_installed_that_the_fingerprint_does_not_have ... ok
+test a_script_is_installed_only_as_it_was_approved ... ok
+test what_a_user_put_there_by_hand_is_theirs ... ok
+test the_command_line_does_the_same ... ok
+test what_does_not_belong_into_a_plug_in_is_not_installed ... ok
+test a_running_bae_has_what_is_installed_updated_disabled_and_removed ... FAILED
+
+failures:
+
+---- a_running_bae_has_what_is_installed_updated_disabled_and_removed stdout ----
+
+thread 'a_running_bae_has_what_is_installed_updated_disabled_and_removed' (99035) panicked at crates/bae-market/tests/installing.rs:146:5:
+assertion `left == right` failed
+  left: (0, 0)
+ right: (1, 1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    a_running_bae_has_what_is_installed_updated_disabled_and_removed
+
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+
+error: test failed, to rerun pass `-p bae-market --test installing`
+     Running tests/market.rs (target/debug/build/bae-market/e0ecb41d19943d05/out/market-e0ecb41d19943d05)
+
+running 6 tests
+test a_package_its_author_has_is_found_beside_the_catalog_when_they_are_away ... ok
+test a_script_from_the_market_waits_for_the_users_approval ... ok
+test harmful_ones_are_stopped_where_they_are ... ok
+test a_plug_in_is_listed_found_installed_and_updated ... ok
+test what_is_not_what_was_listed_is_not_installed ... ok
+test what_draws_the_same_comes_by_itself_until_the_user_goes_back ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.02s
+
+     Running tests/ours.rs (target/debug/build/bae-market/7f4f1ccc593e7603/out/ours-7f4f1ccc593e7603)
+
+running 1 test
+test our_own_plug_ins_are_complete ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+error: 1 target failed:
+    `-p bae-market --test installing`

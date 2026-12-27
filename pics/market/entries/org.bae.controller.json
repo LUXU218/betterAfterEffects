@@ -1,0 +1,59 @@
+{
+  "id": "org.bae.controller",
+  "kind": "script",
+  "name": {
+    "en": "Controller",
+    "zh-CN": "控制器"
+  },
+  "summary": {
+    "en": "One null for all selected layers: move it and they come along.",
+    "zh-CN": "给选中的图层建一个空对象，动它就一起动。"
+  },
+  "about": {
+    "en": "Makes a null in the middle of the selected layers and parents them to it. It begins with the first of them and ends with the last. Layers that have a parent already keep it, their topmost parent gets the null.",
+    "zh-CN": "在选中图层的正中间建一个空对象，把它们都绑上去。空对象从最早的图层开始，到最晚的结束。已经有父级的图层不动，由它们最上面的父级绑到空对象上。"
+  },
+  "author": {
+    "name": "BAE"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/FELIXDAD/betterAfterEffects/tree/dev/plugins/market/controller",
+  "category": "workflow",
+  "tags": [
+    "null",
+    "parent",
+    "rig",
+    "group",
+    "control",
+    "空对象",
+    "父级",
+    "绑定",
+    "成组",
+    "控制"
+  ],
+  "cover": {
+    "url": "pictures/org.bae.controller-57c043b0.jpg",
+    "size": 12163,
+    "sha256": "57c043b0d3d9241cf34a40d1f97dfafd777272fb5cd43de62b0ebc1833d219d2"
+  },
+  "versions": [
+    {
+      "version": "1.0.0",
+      "published": "2026-12-27",
+      "package": {
+        "url": "packages/org.bae.controller-1.0.0.baeplugin",
+        "size": 12176,
+        "sha256": "c75ddc69b7011b6e80ff5b3efc4e6cd8777df71d25b0a80f2f616f06e834ef5f"
+      },
+      "fingerprint": "b6481a1e48de7af5a18e25ba5c8a1dfc782155649b2771b41d76d8b6dfe55720",
+      "level": "script",
+      "permissions": [
+        "project:write"
+      ],
+      "changes": {
+        "en": "First version.",
+        "zh-CN": "第一版。"
+      }
+    }
+  ]
+}
