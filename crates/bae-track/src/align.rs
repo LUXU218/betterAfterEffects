@@ -175,8 +175,8 @@ pub struct Fit {
     pub alike: f64,
     /// The share of the tiles that do.
     pub share: f64,
-    /// Where they do not; nothing where that is most of it.
-    pub unfit: Cells,
+    /// Where they do not; `None` where that is most of it.
+    pub unfit: Option<Cells>,
 }
 
 impl Level {
@@ -494,11 +494,7 @@ impl Level {
             t,
             i,
             count,
-            unfit: if 10 * fits < 3 * weights.len() {
-                0
-            } else {
-                unfit
-            },
+            unfit: (10 * fits >= 3 * weights.len()).then_some(unfit),
             weights,
         })
     }
@@ -545,7 +541,7 @@ struct Weighed {
     gain: f64,
     alike: f64,
     share: f64,
-    unfit: Cells,
+    unfit: Option<Cells>,
 }
 
 /// `h` x = `e` for the first `n`, `h` symmetric with its lower half filled in (Cholesky).

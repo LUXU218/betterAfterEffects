@@ -138,18 +138,14 @@ struct Followed {
     outline: Vec<DVec2>,
     freedom: Freedom,
     first: Anchor,
-    /// A later picture, where it no longer looks as it did in the first.
-    later: Option<Anchor>,
+    /// It as it was last recognized for sure; at first the first.
+    recent: Option<Anchor>,
     /// The picture it was last seen in.
     last: Picture,
-    /// The share of its tiles that fit there, and lately, since it is compared with what it
-    /// is now.
-    share: f64,
-    usual: Option<f64>,
-    /// Frames in a row in which it moved as one with what little of it is recognized.
+    /// The share of its tiles that fits what it was recently, on average.
+    usual: f64,
+    /// Frames in a row in which only that was recognized, and moved on as one.
     calm: u32,
-    /// Frames since it was first compared with the later picture.
-    since: u32,
     /// From where it began to where it is.
     moved: DMat3,
     /// How far its middle goes in a frame, and went in the last ones.
@@ -162,26 +158,30 @@ struct Followed {
 /// Where a mask is in a frame.
 struct Place {
     moved: DMat3,
-    /// How alike it is to what it is compared with, 0 to 100; 0: it is not seen, and
-    /// goes on as it went.
+    /// How alike it is to how it began, 0 to 100; 0: it is not seen, and goes on as it
+    /// went.
     sure: f64,
 }
 
 /// Less alike than this, or with fewer of its tiles in place, a mask is not recognized;
 /// with fewer still where those are more alike.
 const KNOWN: [[f64; 2]; 2] = [[0.75, 0.35], [0.82, 0.25]];
-/// The same where it would have jumped: a plain place looks like many others.
+/// The same where it is far from where it should be: a plain place looks like many others.
 const JUMPED: [[f64; 2]; 1] = [[0.88, 0.6]];
-/// The same for all of it moving on as one from the frame before.
-const WHOLE: [[f64; 2]; 1] = [[0.9, 0.75]];
-/// The same for the picture it began in being good for it again.
-const BACK: [[f64; 2]; 1] = [[0.85, CLEAR]];
-/// After so many frames of that in a row nothing passes in front of it: it has changed.
-const CALM: u32 = 6;
-/// Below this it has changed: from then on it is compared with what it looks like now.
-const CHANGED: f64 = 0.9;
+/// The same for what it was recently.
+const RECENT: [[f64; 2]; 1] = [[0.85, 0.45]];
+/// The same for what it was a frame ago, where it changes slowly, and fast.
+const CALMLY: [[f64; 2]; 1] = [[0.9, 0.7]];
+const STEP: [[f64; 2]; 1] = [[0.93, 0.8]];
+/// The same for some of it still being as it began: what covers all of it is not the mask.
+const SOME: [[f64; 2]; 3] = [[0.6, 0.15], KNOWN[0], KNOWN[1]];
+/// With fewer of its tiles in place, how it began does not tell better than how it was
+/// recently where it is.
+const CORRECTS: f64 = 0.5;
 /// With fewer of its tiles in place, something may be in front of it.
 const CLEAR: f64 = 0.7;
+/// After so many calm frames it has changed.
+const CALM: u32 = 3;
 /// How far off a mask is looked for at most, in pixels, when it was not seen for long.
 const FAR: f64 = 200.0;
 
@@ -197,12 +197,10 @@ impl Followed {
             outline,
             freedom,
             first,
-            later: None,
+            recent: None,
             last: picture,
-            share: 1.0,
-            usual: None,
+            usual: 1.0,
             calm: 0,
-            since: 0,
             moved: DMat3::IDENTITY,
             velocity: DVec2::ZERO,
             way: VecDeque::new(),
@@ -242,17 +240,6 @@ impl Followed {
         point(a, self.middle()).distance(point(b, self.middle()))
     }
 
-    /// Whether `fit` is the mask, which was expected at `expected`.
-    fn is_it(&self, fit: &Fit, expected: &DMat3) -> bool {
-        let lost = f64::from(self.lost);
-        let far = self.apart(&fit.warp, expected);
-        let jumped = far > 0.08 * self.long(expected) + 4.0 + 3.0 * lost;
-        let grown = growth(&fit.warp, self.middle()) / growth(&self.moved, self.middle());
-        let most = 1.0 / (0.85 - 0.02 * lost).max(0.3);
-        let least: &[_] = if jumped { &JUMPED } else { &KNOWN };
-        alike(fit, least) && (1.0 / most..most).contains(&grown)
-    }
-
     /// What to compare it with from now on: it as `picture` shows it by `moved`, but for
     /// what is `without`.
     fn anchor(&self, picture: &Picture, moved: DMat3, without: Cells) -> Option<Anchor> {
@@ -262,110 +249,135 @@ impl Followed {
         })
     }
 
-    /// Whether less and less of it fits: something comes in front of it. Where it changes,
-    /// about as much of it fits from frame to frame.
-    fn covered(&self, share: f64) -> bool {
-        self.usual.is_some_and(|usual| share < usual - 0.15)
+    /// What moved with it since the frame before, by which it is at `moved` in `picture`;
+    /// what did not is no part of it.
+    fn with_it(&self, picture: &Picture, moved: DMat3) -> Option<Cells> {
+        let before = self.anchor(&self.last, self.moved, 0)?;
+        let fit = before.look(picture, moved, None)?;
+        fit.unfit.filter(|_| fit.alike > RECENT[0][0])
     }
 
-    /// Looks for it in `picture`. With what did not move with it since the frame before,
-    /// where that was looked at.
-    fn find(
-        &mut self,
-        picture: &Picture,
-        expected: DMat3,
-        reach: f64,
-    ) -> Option<(Fit, Option<Cells>)> {
-        let now = self.later.as_ref().unwrap_or(&self.first);
-        let look = |from: DMat3| {
-            let fit = now.look(picture, from, None);
-            fit.filter(|fit| self.is_it(fit, &expected))
-        };
-        let mut near = look(expected);
+    /// Follows it to `picture`. First comes where it is by what it was recently: from one
+    /// frame to the next it does not slip. How it began then puts that right, a little at a
+    /// time; where that says something quite different, it is wrong.
+    fn go_on(&mut self, picture: &Picture, expected: DMat3) -> Option<(Fit, f64)> {
         let long = self.long(&expected);
-        let before = (self.lost == 0).then(|| self.anchor(&self.last, self.moved, 0));
-        if let Some(before) = before.flatten() {
-            let slack = 0.01 * long + 1.0;
-            let far = |a: &Fit, b: &DMat3| self.apart(&a.warp, b);
-            let whole = |fit: &Fit| alike(fit, &WHOLE);
-            // (What comes in front of it covers more of it from frame to frame.)
-            let steady =
-                self.share >= CLEAR || (self.calm >= CALM / 2 && !self.covered(self.share));
-            let mut step = None;
-            let mut since = None;
-            if let Some(found) = &mut near {
-                if found.share >= CLEAR && far(found, &expected) < 0.02 * long + 1.5 {
-                    self.calm = 0;
-                    return Some((*found, None));
-                }
-                // Little of it is as it was, or it went another way: is that how it moved
-                // since the frame before?
-                since = before.look(picture, found.warp, None);
-                let same = |since: &Option<Fit>, found: &Fit| {
-                    (since.as_ref()).is_some_and(|s| whole(s) && far(s, &found.warp) < slack)
-                };
-                if !same(&since, found) {
-                    // It may have slipped to a place that looks much the same.
-                    let moved = before.look(picture, expected, None);
-                    let moved = moved.filter(|m| whole(m) && far(m, &found.warp) >= slack);
-                    if let Some(moved) = moved {
-                        let good = |fit: &Fit| fit.alike * fit.share;
-                        let again = look(moved.warp).filter(|fit| {
-                            far(fit, &moved.warp) < far(found, &moved.warp)
-                                && good(fit) > 0.8 * good(found)
-                        });
-                        if let Some(again) = again {
-                            (*found, since) = (again, Some(moved));
-                        } else if steady && far(&moved, &found.warp) > 3.0 * slack {
-                            step = Some(moved);
-                        }
-                    }
-                }
-                let same = found.share < CLEAR && same(&since, found) && !self.covered(found.share);
-                self.calm = if same { self.calm + 1 } else { 0 };
-            } else if steady {
-                step = [None, Some(reach)]
-                    .into_iter()
-                    .filter_map(|reach| before.look(picture, expected, reach))
-                    .find(whole)
-                    .filter(|fit| far(fit, &expected) < 0.04 * long + 3.0);
-            }
-            if let Some(fit) = step {
-                self.later = self.anchor(&self.last, self.moved, fit.unfit);
-                (self.calm, self.since, self.usual) = (0, 0, None);
-                let alike = 0.9 * fit.alike;
-                return Some((Fit { alike, ..fit }, None));
-            }
-            if let Some(near) = near {
-                return Some((near, since.map(|fit| fit.unfit)));
-            }
+        let (slack, near) = (0.01 * long + 1.0, 0.12 * long + 6.0);
+        let by_first = |from| self.first.look(picture, from, None);
+        let recent = match &self.recent {
+            Some(recent) => recent.look(picture, expected, None),
+            None => by_first(expected),
+        };
+        let is_near = |fit: &Fit, by: f64| self.apart(&fit.warp, &expected) < by;
+        let good = recent.filter(|fit| alike(fit, &RECENT) && is_near(fit, near));
+        let first = match (&self.recent, good) {
+            (None, _) => recent,
+            (_, Some(good)) => by_first(good.warp),
+            _ => by_first(expected),
+        };
+        let known = first.filter(|fit| alike(fit, &KNOWN) && is_near(fit, near));
+        let right = known.filter(|first| match &good {
+            Some(good) => first.share > CORRECTS && self.apart(&first.warp, &good.warp) < slack,
+            None => is_near(first, 0.03 * long + 3.0),
+        });
+        if let Some(fit) = right {
+            // What is in front of it does not become a part of it.
+            let without = match fit.share >= CLEAR {
+                true => fit.unfit,
+                false => self.with_it(picture, fit.warp),
+            };
+            self.renew(picture, fit.warp, without);
+            return Some((fit, sure(&fit)));
         }
-        // It jumped, or it comes back from behind something.
-        let now = self.later.as_ref().unwrap_or(&self.first);
-        let others = [Some(now), self.later.as_ref().map(|_| &self.first)];
-        let others = others.into_iter().flatten();
-        let others = others.filter_map(|a| a.look(picture, expected, Some(reach)));
-        near.into_iter()
-            .chain(others.filter(|fit| self.is_it(fit, &expected)))
-            .max_by(|a, b| (a.alike * a.share).total_cmp(&(b.alike * b.share)))
-            .map(|fit| (fit, None))
+        // How much of it is as it began, where it is said to be: no more than doubtful.
+        let doubtful = |first: Option<Fit>, fit: &Fit| {
+            let there = first.filter(|first| self.apart(&first.warp, &fit.warp) < 3.0 * slack);
+            there.map_or(1.0, |first| sure(&first).clamp(1.0, 79.0))
+        };
+        if let Some(fit) = good {
+            let doubtful = doubtful(first, &fit);
+            // Its first picture is no help any more. Where it goes on as one, and about as
+            // much of it fits from frame to frame, it has changed; else something comes in
+            // front of it.
+            let before = self.anchor(&self.last, self.moved, 0);
+            let since = before.and_then(|before| before.look(picture, fit.warp, None));
+            let same = since.is_some_and(|since| {
+                alike(&since, &CALMLY)
+                    && self.apart(&since.warp, &fit.warp) < slack
+                    && fit.share > self.usual - 0.15
+            });
+            self.calm = if same { self.calm + 1 } else { 0 };
+            self.usual += 0.25 * (fit.share - self.usual);
+            if self.calm >= CALM && fit.share < 0.85 {
+                self.renew(picture, fit.warp, since.and_then(|since| since.unfit));
+            }
+            return Some((fit, doubtful));
+        }
+        // It changes fast, but goes on where it should.
+        let before = self.anchor(&self.last, self.moved, 0)?;
+        let step = before.look(picture, expected, None)?;
+        if !alike(&step, &STEP) || !is_near(&step, 0.015 * long + 1.5) {
+            return None;
+        }
+        let first = by_first(step.warp).filter(|first| {
+            alike(first, &SOME) && self.apart(&first.warp, &step.warp) < 3.0 * slack
+        })?;
+        let doubtful = doubtful(Some(first), &step);
+        self.renew(picture, step.warp, step.unfit);
+        Some((step, doubtful))
     }
 
-    /// It as it began, where `picture` shows it so again where `fit` says it is.
-    fn back(&self, picture: &Picture, fit: &Fit) -> Option<Fit> {
-        let first = self.first.look(picture, fit.warp, None)?;
-        let near = self.apart(&first.warp, &fit.warp) < 0.04 * self.long(&fit.warp) + 3.0;
-        (near && alike(&first, &BACK)).then_some(first)
+    /// It is compared with what it looks like in `picture` from now on, without the parts
+    /// that are something else.
+    fn renew(&mut self, picture: &Picture, moved: DMat3, without: Option<Cells>) {
+        self.calm = 0;
+        if let Some(anchor) = without.and_then(|w| self.anchor(picture, moved, w)) {
+            self.recent = Some(anchor);
+            self.usual = 1.0;
+        }
+    }
+
+    /// Looks for it where it jumped, or comes back from behind something.
+    fn find(&mut self, picture: &Picture, expected: DMat3, reach: f64) -> Option<Fit> {
+        let lost = f64::from(self.lost);
+        let near = 0.03 * self.long(&expected) + 3.0 + 3.0 * lost;
+        let most = 1.0 / (0.85 - 0.02 * lost.min(20.0));
+        let is_it = |fit: &Fit| {
+            let grown = growth(&fit.warp, self.middle()) / growth(&self.moved, self.middle());
+            let close = self.apart(&fit.warp, &expected) < near;
+            (alike(fit, &JUMPED) || (close && alike(fit, &KNOWN)))
+                && (1.0 / most..most).contains(&grown)
+        };
+        let good = |fit: &Fit| fit.alike * fit.share;
+        let first = self.first.look(picture, expected, Some(reach));
+        let first = first.filter(is_it);
+        if let Some(fit) = first
+            && good(&fit) > 0.6
+        {
+            self.renew(picture, fit.warp, fit.unfit);
+            return Some(fit);
+        }
+        let recent = self.recent.as_ref();
+        let recent = recent.and_then(|recent| recent.look(picture, expected, Some(reach)));
+        let found = first.into_iter().chain(recent.filter(is_it));
+        found.max_by(|a, b| good(a).total_cmp(&good(b)))
     }
 
     /// Where it is in the next frame, by what `picture` shows around where it should be.
     fn follow(&mut self, picture: Option<Picture>) -> Place {
         let (expected, reach) = self.expected();
         let seen = picture.and_then(|picture| {
-            let (fit, apart) = self.find(&picture, expected, reach)?;
-            Some((fit, apart, picture))
+            let on = match self.lost {
+                0 => self.go_on(&picture, expected),
+                _ => None,
+            };
+            let found = on.or_else(|| {
+                let fit = self.find(&picture, expected, reach)?;
+                Some((fit, sure(&fit)))
+            });
+            found.map(|(fit, sure)| (fit, sure, picture))
         });
-        let Some((mut fit, apart, picture)) = seen else {
+        let Some((fit, sure, picture)) = seen else {
             self.moved = expected;
             self.calm = 0;
             self.lost += 1;
@@ -374,42 +386,21 @@ impl Followed {
                 sure: 0.0,
             };
         };
-        self.since += 1;
-        if self.later.is_some()
-            && self.since.is_multiple_of(4)
-            && let Some(first) = self.back(&picture, &fit)
-        {
-            fit = first;
-            self.later = None;
-            (self.calm, self.usual) = (0, None);
-        } else if (fit.alike < CHANGED && fit.share > CLEAR) || self.calm >= CALM {
-            // What does not move with it does not become a part of it.
-            let apart = apart.or_else(|| {
-                let before = self.anchor(&self.last, self.moved, 0)?;
-                Some(before.look(&picture, fit.warp, None)?.unfit)
-            });
-            if let Some(anchor) = self.anchor(&picture, fit.warp, apart.unwrap_or(0)) {
-                self.later = Some(anchor);
-            }
-            (self.calm, self.since, self.usual) = (0, 0, None);
-        }
         let middle = self.middle();
         let way = point(&fit.warp, middle) - point(&self.moved, middle);
         let faster = way / f64::from(1 + self.lost) - self.velocity;
         // One jump does not make it fast.
-        self.velocity += faster.clamp_length_max(0.08 * self.long(&fit.warp) + 4.0);
+        self.velocity += faster.clamp_length_max(0.04 * self.long(&fit.warp) + 2.0);
         self.way.push_back(self.velocity);
         if self.way.len() > 8 {
             self.way.pop_front();
         }
         self.moved = fit.warp;
         self.lost = 0;
-        let usual = self.usual.unwrap_or(fit.share);
-        self.usual = Some(usual + 0.25 * (fit.share - usual));
-        (self.last, self.share) = (picture, fit.share);
+        self.last = picture;
         Place {
             moved: fit.warp,
-            sure: 100.0 * fit.alike.min(1.0) * (fit.share / CLEAR).min(1.0),
+            sure,
         }
     }
 }
@@ -426,6 +417,11 @@ impl Anchor {
         fit.warp *= self.began;
         Some(fit)
     }
+}
+
+/// How sure `fit` is, from 0 to 100.
+fn sure(fit: &Fit) -> f64 {
+    100.0 * fit.alike.clamp(0.0, 1.0) * (fit.share / CLEAR).min(1.0)
 }
 
 /// Whether it is as much alike, with as much of it in place, as one of `least` asks for.
