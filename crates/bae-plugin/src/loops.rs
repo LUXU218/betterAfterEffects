@@ -74,7 +74,7 @@ pub fn check(
     }
     // And what is called comes before whoever calls it: then it is known how long that takes.
     for place in places.iter().rev() {
-        let all = look.rounds(*place, &look.function(*place).body, &rounds);
+        let all = look.rounds(&look.function(*place).body, &rounds);
         rounds.insert(*place, all);
     }
     let all = rounds.get(&start).copied().unwrap_or(0.0);
@@ -170,6 +170,9 @@ fn within(range: Range, scalar: Option<Scalar>) -> Range {
     }
 }
 
+/// From where a function is called, and with what.
+type Call = (Place, Vec<Handle<Expression>>);
+
 /// How a round changes the variable a loop counts with.
 #[derive(Clone, Copy, Debug)]
 enum Step {
@@ -219,7 +222,7 @@ struct Look<'a> {
     parameter: &'a dyn Fn(&str) -> Option<[f64; 2]>,
     reached: HashSet<Place>,
     /// With what a function is called, and from where.
-    calls: HashMap<Handle<Function>, Vec<(Place, Vec<Handle<Expression>>)>>,
+    calls: HashMap<Handle<Function>, Vec<Call>>,
     /// Where the variables are that loops count with.
     counters: HashMap<(Place, Handle<naga::LocalVariable>), Range>,
     limits: HashMap<At, f64>,
@@ -640,10 +643,8 @@ impl<'a> Look<'a> {
                         stay.first = !changed.contains(&stay.variable);
                     }
                 }
-                Statement::Block(inner) => {
-                    if !self.guards(place, inner, round, changed, out) {
-                        return false;
-                    }
+                Statement::Block(inner) if !self.guards(place, inner, round, changed, out) => {
+                    return false;
                 }
                 _ => {}
             }
@@ -780,12 +781,12 @@ impl<'a> Look<'a> {
     }
 
     /// The rounds of all loops in `block`, those of what it calls included.
-    fn rounds(&mut self, place: Place, block: &Block, known: &HashMap<Place, f64>) -> f64 {
+    fn rounds(&mut self, block: &Block, known: &HashMap<Place, f64>) -> f64 {
         let mut all = 0.0;
         for (statement, span) in block.span_iter() {
             let inner: Vec<f64> = parts(statement)
                 .into_iter()
-                .map(|b| self.rounds(place, b, known))
+                .map(|b| self.rounds(b, known))
                 .collect();
             all += match statement {
                 Statement::Loop { .. } => {
@@ -1360,9 +1361,9 @@ mod tests {
             assert_eq!(rounds(body), Err(vec![Fault::Endless]), "{body}");
         }
         // Lent to a function that may write there.
-        let set = "fn set(p: ptr<function, i32>) { *p = 0; }";
-        let body = "for (var i = 0; i < 64; i++) { set(&i); }";
-        assert_eq!(rounds_with(set, body), Err(vec![Fault::Endless]));
+        let back = "fn back(p: ptr<function, i32>) { *p = 0; }";
+        let body = "for (var i = 0; i < 64; i++) { back(&i); }";
+        assert_eq!(rounds_with(back, body), Err(vec![Fault::Endless]));
     }
 
     #[test]

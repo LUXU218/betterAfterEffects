@@ -282,6 +282,15 @@ impl DeclarativeEffect {
         self.program(gpu, None, format).map(|_| ())
     }
 
+    /// [`Package::check_loops`] of this one.
+    pub fn check_loops(&self) -> Vec<Diagnostic> {
+        let (decl, files) = (&self.shader.decl, &self.shader.files);
+        match wgsl::compile_effect(decl, files, WorkingFormat::default()) {
+            Ok(modules) => wgsl::check_loops(decl, &modules),
+            Err(faults) => faults,
+        }
+    }
+
     /// Number of compiled pipeline sets (one per working format used).
     pub fn compiled_formats(&self) -> usize {
         self.programs
@@ -912,7 +921,7 @@ impl DeclarativeEffect {
                 *texture = texture.intersect(&around);
             }
             let grid = frame.pixel_scale;
-            let mut make = |rect: IRect, f| create_image(gpu, pixel_rect(rect, grid), grid, f);
+            let make = |rect: IRect, f| create_image(gpu, pixel_rect(rect, grid), grid, f);
             let output = make(plan.output, program.format).ok()?;
             let textures = self.shader.decl.textures.iter().zip(&plan.textures);
             let textures = textures

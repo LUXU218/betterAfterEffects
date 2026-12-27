@@ -54,7 +54,7 @@ struct New {
 }
 
 impl New {
-    fn new() -> Self {
+    fn nothing() -> Self {
         let folder = tempfile::tempdir().unwrap();
         let settings = PluginSettings::file(folder.path());
         let notices = Notices::default();
@@ -156,7 +156,7 @@ fn what_it_takes_is_written_down_and_not_asked_again() {
     let Some(gpu) = bae_gpu::testing::shared_context() else {
         return;
     };
-    let (work, new) = New::new().effect(&shader(COUNTS));
+    let (work, new) = New::nothing().effect(&shader(COUNTS));
     work.prewarm(&gpu, FORMAT).unwrap();
     let [Outcome::Takes { usual, most }] = new.tried()[..] else {
         panic!("{:?}", new.tried());
@@ -185,7 +185,7 @@ fn one_that_is_too_slow_is_not_drawn_and_its_plug_in_is_switched_off() {
     let Some(gpu) = bae_gpu::testing::shared_context() else {
         return;
     };
-    let mut new = New::new();
+    let mut new = New::nothing();
     new.trials.limits.slowest = 1e-6;
     let (work, new) = new.effect(&shader(COUNTS));
     for _ in 0..2 {
@@ -203,7 +203,7 @@ fn one_that_is_too_slow_is_not_drawn_and_its_plug_in_is_switched_off() {
 
     // It began and BAE ended: nobody tries that again.
     new.trials.write(&work.key(&gpu), Outcome::Trying);
-    let (work, new) = New { ..new }.effect(&shader(COUNTS));
+    let (work, new) = new.effect(&shader(COUNTS));
     assert!(work.prewarm(&gpu, FORMAT).is_err());
     // Unless the user wants it: with other limits it is fast enough.
     PluginSettings::enable(&new.settings, ID, true).unwrap();
@@ -217,7 +217,7 @@ fn what_takes_long_is_drawn_in_parts_and_looks_the_same() {
     };
     let (whole, parts) = draw(&gpu, &effect(&shader(COUNTS), None)).unwrap();
     assert_eq!(parts, 1);
-    let mut new = New::new();
+    let mut new = New::nothing();
     new.trials.limits.part = 1.0;
     let (work, new) = new.effect(&shader(COUNTS));
     let (picture, parts) = draw(&gpu, &work).unwrap();
@@ -225,7 +225,7 @@ fn what_takes_long_is_drawn_in_parts_and_looks_the_same() {
     assert!(picture == whole, "the parts are not where they belong");
 
     // Even a part would take too long.
-    let mut new = New { ..new };
+    let mut new = new;
     (new.trials.limits.part, new.trials.limits.longest) = (1.0, 1.0);
     let (work, _new) = new.effect(&shader(COUNTS));
     let Err(RenderError::Other(why)) = draw(&gpu, &work) else {
@@ -240,7 +240,7 @@ fn one_that_may_never_end_is_not_even_tried() {
         return;
     };
     // (As somebody puts it into the folder by hand: the market does not install it.)
-    let (work, new) = New::new().effect(&shader("while (x.y < 9.0)"));
+    let (work, new) = New::nothing().effect(&shader("while (x.y < 9.0)"));
     let error = work.prewarm(&gpu, FORMAT).unwrap_err().to_string();
     assert!(error.contains("work.wgsl:6:5"), "{error}");
     assert!(new.tried().is_empty());

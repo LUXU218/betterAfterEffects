@@ -1,5 +1,6 @@
-//! The loops of everything BAE comes with and lists itself have limits that are found: a rule
-//! that is too strict for those is too strict for everybody.
+//! The loops of everything we list in the market ourselves have limits that are found: a rule that
+//! is too strict for those is too strict for everybody. (Those of the built-in effects are looked
+//! at in `bae-effects`.)
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -18,11 +19,7 @@ fn packages(folder: &str) -> Vec<PathBuf> {
 #[test]
 fn ours_all_end() {
     let (mut effects, mut faults) = (0, String::new());
-    for (folder, at_least) in [
-        ("../bae-effects/packages", 30),
-        ("../../plugins/market", 19),
-        ("../../plugins/examples", 3),
-    ] {
+    for (folder, at_least) in [("../../plugins/market", 19), ("../../plugins/examples", 3)] {
         let packages = packages(folder);
         assert!(packages.len() >= at_least, "{folder}: {}", packages.len());
         for path in packages {
