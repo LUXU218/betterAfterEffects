@@ -1,0 +1,14 @@
+### cargo test --locked -p bae --bin bae -- one_undo step_notice a_menu_command_a_script i18n:: --test-threads=2
+    Updating crates.io index
+warning: linker stderr: ld: __eh_frame section too large (max 16MB) to encode dwarf unwind offsets in compact unwind table, performance of exception handling might be affected
+  |
+  = note: `#[warn(linker_messages)]` on by default
+
+warning: `bae` (bin "bae" test) generated 1 warning
+    Finished `test` profile [unoptimized] target(s) in 10m 18s
+     Running unittests src/main.rs (target/debug/build/bae/3035d56d0eee5bb8/out/bae-3035d56d0eee5bb8)
+
+running 20 tests
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 676 filtered out; finished in 55.80s
+
