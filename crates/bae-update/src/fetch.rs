@@ -108,11 +108,17 @@ fn proxy_of_mac(said: &str) -> Option<String> {
 fn failed(code: Option<i32>, said: &[u8]) -> Problem {
     let said = String::from_utf8_lossy(said);
     let why = said.trim().strip_prefix("curl: ").unwrap_or(said.trim());
-    match code {
+    // What a server said. (Over HTTP/2 the curl of macOS ends with 56 then, not with 22.)
+    let answer = why.split_once("The requested URL returned error: ");
+    match (code, answer) {
+        // It is too busy, or was asked too often: that is no word about the file.
+        (_, Some((_, answer))) if answer.starts_with('5') || answer.starts_with("429") => {
+            Problem::NoConnection(why.to_owned())
+        }
         // The page is there, the file is not.
-        Some(22) => Problem::NoPackage,
+        (Some(22), _) | (_, Some(_)) => Problem::NoPackage,
         // Could not write what came.
-        Some(23) => Problem::NoSpace,
+        (Some(23), _) => Problem::NoSpace,
         _ => Problem::NoConnection(why.to_owned()),
     }
 }
@@ -281,6 +287,21 @@ fn bring(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_that_is_not_there_is_no_lost_connection() {
+        let said = b"curl: (56) The requested URL returned error: 404\n";
+        assert_eq!(failed(Some(56), said), Problem::NoPackage);
+        assert_eq!(failed(Some(22), b"curl: (22) ..."), Problem::NoPackage);
+        for (code, said) in [
+            (56, "(56) Recv failure: Connection reset by peer"),
+            (22, "(22) The requested URL returned error: 503"),
+            (56, "(56) The requested URL returned error: 429"),
+        ] {
+            let problem = failed(Some(code), format!("curl: {said}\n").as_bytes());
+            assert_eq!(problem, Problem::NoConnection(said.to_owned()));
+        }
+    }
 
     #[test]
     fn the_systems_proxy_is_found() {
