@@ -52,13 +52,13 @@ fn serve(folder: PathBuf) -> String {
     url
 }
 
-struct App {
-    panel: MarketPanel,
+pub(crate) struct App {
+    pub(crate) panel: MarketPanel,
     resources: Resources,
     stage: Stage,
     author: AuthorId,
-    service: Arc<Service>,
-    dirs: AppDirs,
+    pub(crate) service: Arc<Service>,
+    pub(crate) dirs: AppDirs,
 }
 
 impl App {
@@ -76,17 +76,26 @@ impl App {
         crate::Host.ui(ui.ctx(), &mut cx);
     }
 
-    fn store(&self) -> Store {
+    pub(crate) fn store(&self) -> Store {
         Store::new(&self.dirs)
     }
 }
 
 /// The market with two of our own plug-ins: one with code, one without.
 fn open(root: &Path) -> Harness<'static, App> {
+    open_with(root, &["halftone", "stagger"], [1060.0, 720.0], 1.0)
+}
+
+pub(crate) fn open_with(
+    root: &Path,
+    names: &[&str],
+    size: [f32; 2],
+    scale: f32,
+) -> Harness<'static, App> {
     let market = root.join("market");
     let author = Store::new(&AppDirs::under_root(root.join("author")));
     let mut entries = Vec::new();
-    for name in ["halftone", "stagger"] {
+    for name in names {
         let plugin = Path::new(env!("CARGO_MANIFEST_DIR"));
         let staged = author
             .stage(&plugin.join("../../plugins/market").join(name))
@@ -120,7 +129,8 @@ fn open(root: &Path) -> Harness<'static, App> {
         dirs,
     };
     Harness::builder()
-        .with_size([1060.0, 720.0])
+        .with_size(size)
+        .with_pixels_per_point(scale)
         .with_max_steps(1)
         .build_ui_state(
             |ui, app: &mut App| {
@@ -133,7 +143,7 @@ fn open(root: &Path) -> Harness<'static, App> {
 }
 
 /// Draws until `there` holds: what is asked for is done on other threads.
-fn until(
+pub(crate) fn until(
     h: &mut Harness<'static, App>,
     what: &str,
     there: impl Fn(&Harness<'static, App>) -> bool,
@@ -150,7 +160,7 @@ fn until(
     }
 }
 
-fn click(h: &mut Harness<'static, App>, label: &str) {
+pub(crate) fn click(h: &mut Harness<'static, App>, label: &str) {
     h.get_by_label(label).click();
     h.step();
     // (What it changed is drawn in the next one.)

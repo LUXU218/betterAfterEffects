@@ -25,7 +25,6 @@ fn shot(h: &mut Harness<'static, App>, name: &str) {
 #[test]
 fn pictures() {
     let root = tempfile::tempdir().unwrap();
-    crate::words::ZH.iter().for_each(|_| ());
     bae_market::register_words();
     bae_ui::i18n::register(crate::words::ZH);
     bae_ui::i18n::register(&[
