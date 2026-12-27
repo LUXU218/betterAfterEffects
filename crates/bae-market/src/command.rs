@@ -474,7 +474,7 @@ fn update(market: &Market, matches: &ArgMatches) -> Result<Answer, Problem> {
     };
     let (mut text, mut json) = (Vec::new(), Vec::new());
     let mut code = ExitCode::SUCCESS;
-    let mut failed =
+    let failed =
         |text: &mut Vec<String>, json: &mut Vec<Value>, id: &str, problem: &Problem| {
             text.push(format!("{id}: {}", problem.sentence()));
             json.push(json!({

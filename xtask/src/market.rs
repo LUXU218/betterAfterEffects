@@ -1,5 +1,7 @@
-//! `cargo xtask market`: makes the catalog of the plug-in market from `market/entries` and signs
-//! it (docs/spec/plugin-market.md). What BAE reads is `market/catalog.signed`.
+//! `cargo xtask market`: makes the catalog of the plug-in market and signs it
+//! (docs/spec/plugin-market.md). BAE reads it from the branch `market`, where [`publish`] puts it.
+
+mod publish;
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -19,15 +21,26 @@ const PRODUCT: &str = "BAE-MARKET";
 const FILE: &str = "catalog.json";
 
 const USAGE: &str = "\
-Usage: cargo xtask market [--key <file>] [--check] [--dir <folder>]
+Usage: cargo xtask market --publish [--look] [--bae <program>] [--remote <name>] [--key <file>]
+       cargo xtask market --check [--dir <folder>]
+       cargo xtask market [--dir <folder>] [--key <file>]
 
-Puts market/entries/*.json and market/withdrawn.json together as market/catalog.signed, with
-the next number, signed with ~/.config/bae-release/market-ed25519 or the --key. Only when
-something is new. --check only looks: the entries, and that the files in the folder are theirs.
+--publish  what is listed on `dev`, and the new versions GitHub's job found, are the catalog on
+           the branch `market`: every new version is downloaded and looked at here again, by a
+           BAE of 0.2.7 or later (/Applications/BAE.app without --bae), none is installed. What
+           carries code becomes a pull request. Stops if the branch has another catalog than the
+           one that was pushed from here. With --look nothing is pushed
+--check    the entries in the folder, and that the files beside them are theirs
+otherwise  <folder>/catalog.signed from what is in it, to try it
+
+Signed with ~/.config/bae-release/market-ed25519 or the --key, and only when something is new.
 ";
 
 pub fn run(args: Vec<String>) -> Result<()> {
     let (mut key, mut check, mut dir) = (None, false, PathBuf::from("market"));
+    let (mut publish, mut only_look) = (false, false);
+    let mut bae = PathBuf::from("/Applications/BAE.app/Contents/MacOS/bae");
+    let mut remote = "origin".to_owned();
     let mut args = args.into_iter();
     while let Some(arg) = args.next() {
         match arg.as_str() {
@@ -36,28 +49,58 @@ pub fn run(args: Vec<String>) -> Result<()> {
                 return Ok(());
             }
             "--check" => check = true,
+            "--publish" => publish = true,
+            "--look" => only_look = true,
+            "--bae" => bae = args.next().context("--bae needs a program")?.into(),
+            "--remote" => remote = args.next().context("--remote needs a name")?,
             "--key" => key = Some(PathBuf::from(args.next().context("--key needs a file")?)),
             "--dir" => dir = args.next().context("--dir needs a folder")?.into(),
             other => bail!("unknown option `{other}`\n\n{USAGE}"),
         }
     }
+    if publish {
+        return publish::run(&publish::Options {
+            key,
+            bae,
+            remote,
+            only_look,
+        });
+    }
     let plugins = entries(&dir)?;
-    let withdrawn = match fs::read(dir.join("withdrawn.json")) {
-        Ok(text) => serde_json::from_slice(&text).context("withdrawn.json")?,
-        Err(_) => json!({}),
-    };
+    let withdrawn = read_withdrawn(&dir)?;
     println!("{} plug-ins", plugins.len());
     if check {
         return Ok(());
     }
     let to = dir.join("catalog.signed");
     let before = fs::read_to_string(&to).ok().and_then(|text| read(&text));
-    let same = |b: &(u64, Value)| {
-        b.1["plugins"] == Value::from(plugins.clone()) && b.1["withdrawn"] == withdrawn
-    };
-    if let Some(before) = before.as_ref().filter(|b| same(b)) {
-        println!("nothing new since number {}", before.0);
-        return Ok(());
+    if let Some(text) = compose(before.as_ref(), plugins, withdrawn, key.as_deref())? {
+        fs::write(&to, text)?;
+        println!("{}", to.display());
+    }
+    Ok(())
+}
+
+fn read_withdrawn(dir: &Path) -> Result<Value> {
+    match fs::read(dir.join("withdrawn.json")) {
+        Ok(text) => serde_json::from_slice(&text).context("withdrawn.json"),
+        Err(_) => Ok(json!({})),
+    }
+}
+
+/// The signed catalog that follows `before`. `None`: it would be the same.
+fn compose(
+    before: Option<&(u64, Value)>,
+    plugins: Vec<Value>,
+    withdrawn: Value,
+    key: Option<&Path>,
+) -> Result<Option<String>> {
+    let plugins = Value::from(plugins);
+    if let Some((number, _)) =
+        before.filter(|(_, b)| b["plugins"] == plugins && b["withdrawn"] == withdrawn)
+    {
+        println!("nothing new since number {number}");
+        return Ok(None);
     }
     let number = before.map_or(1, |(n, _)| n + 1);
     let catalog = json!({
@@ -68,7 +111,7 @@ pub fn run(args: Vec<String>) -> Result<()> {
         "withdrawn": withdrawn,
     });
     let key = match key {
-        Some(key) => key,
+        Some(key) => key.to_owned(),
         None => PathBuf::from(std::env::var_os("HOME").context("no home folder: name the --key")?)
             .join(KEY),
     };
@@ -79,10 +122,8 @@ pub fn run(args: Vec<String>) -> Result<()> {
         KEYS.contains(&format!("\"{public}\"")) || public == trying,
         "BAE does not know this key: put {public} into crates/bae-market/src/market.rs, or name the right --key"
     );
-    let text = signed(&(serde_json::to_string(&catalog)? + "\n"), number, seed)?;
-    fs::write(&to, text)?;
-    println!("number {number}: {}", to.display());
-    Ok(())
+    println!("number {number}");
+    signed(&(serde_json::to_string(&catalog)? + "\n"), number, seed).map(Some)
 }
 
 /// `json` after a signed statement of it (`bae_market::Catalog::read`).
@@ -107,7 +148,8 @@ fn read(text: &str) -> Option<(u64, Value)> {
     Some((catalog["number"].as_u64()?, catalog))
 }
 
-/// Every entry, by id, looked at.
+/// Every entry, by id, looked at. A version of which nobody says how it was looked at was read
+/// by whoever merged it.
 fn entries(dir: &Path) -> Result<Vec<Value>> {
     let folder = dir.join("entries");
     let mut files: Vec<_> = (fs::read_dir(&folder)
@@ -120,8 +162,14 @@ fn entries(dir: &Path) -> Result<Vec<Value>> {
     let mut all = Vec::new();
     for file in files {
         let shown = file.display().to_string();
-        let entry: Value =
+        let mut entry: Value =
             serde_json::from_slice(&fs::read(&file)?).with_context(|| shown.clone())?;
+        for version in entry["versions"].as_array_mut().into_iter().flatten() {
+            if let Some(version) = version.as_object_mut() {
+                let review = version.entry("review");
+                review.or_insert_with(|| "person".into());
+            }
+        }
         let id = entry["id"]
             .as_str()
             .with_context(|| format!("{shown}: no id"))?;
