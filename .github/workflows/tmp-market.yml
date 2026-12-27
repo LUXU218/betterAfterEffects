@@ -1,0 +1,27 @@
+name: tmp market linux
+on: { push: { branches: ['tmp/market-*'] } }
+permissions: { contents: write }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_DEV_DEBUG: '0', CARGO_PROFILE_TEST_DEBUG: '0', BAE_GPU_VALIDATION: '0' }
+jobs:
+  run:
+    if: ${{ !endsWith(github.ref, '-out') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install || rustup show
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev libfontconfig1-dev pkg-config mesa-vulkan-drivers libvulkan1
+      - uses: Swatinem/rust-cache@v2.9.3
+        with: { shared-key: market-linux, cache-all-crates: true, save-if: true }
+      - name: commands
+        run: |
+          mkdir -p /tmp/out
+          set +e
+          ( set -x; cargo clippy --locked --no-deps -p bae-plugin -p bae-market -p bae-ui-market -p bae-update -p bae-prefs -p bae-effects -p xtask --all-targets -- -D warnings 2>&1 | grep -vE "Checking|Compiling" | tail -70; cargo test --locked --no-fail-fast -p bae-plugin --lib --test loops --test app_module --features bae-gpu/vulkan 2>&1 | grep -E "^test |test result|panicked|^error|left|right" | tail -80; cargo test --locked --no-fail-fast -p bae-market -p bae-update -p bae-prefs 2>&1 | grep -E "^test |test result|panicked|^error|left|right" | tail -150; cargo test --locked -p bae-ui-market --lib 2>&1 | tail -20; cargo test --locked -p xtask market 2>&1 | tail -14; cargo test --locked -p bae-effects --test loops_end 2>&1 | grep -v Compiling | cut -c1-140 | tail -30
+          ) > /tmp/out/log.txt 2>&1
+          echo "exit $?" >> /tmp/out/log.txt
+      - if: always()
+        run: |
+          cd /tmp/out && git init -q . && git config user.name ci && git config user.email ci@users.noreply.github.com
+          sed -i "s#/home/runner/work/betterAfterEffects/betterAfterEffects/##g" log.txt; tail -c 900000 log.txt > l && mv l log.txt
+          git add . && git commit -q -m out && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/tmp/market-l8-out
