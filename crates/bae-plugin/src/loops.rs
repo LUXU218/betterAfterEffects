@@ -458,24 +458,34 @@ impl<'a> Look<'a> {
         if let Some(v) = variable(function, pointer) {
             return Some(self.variable(place, v));
         }
-        // A parameter of the effect: the host keeps it in its range.
-        let Expression::AccessIndex { base, index } = function.expressions[pointer] else {
-            return None;
+        // A number of the host's, in one of its structures (or a part of one).
+        let (mut pointer, mut member) = (pointer, None);
+        let global = loop {
+            match function.expressions[pointer] {
+                Expression::AccessIndex { base, index } => (pointer, member) = (base, Some(index)),
+                Expression::Access { base, .. } => (pointer, member) = (base, None),
+                Expression::GlobalVariable(g) => break &self.module.global_variables[g],
+                _ => return None,
+            }
         };
-        let Expression::GlobalVariable(g) = function.expressions[base] else {
-            return None;
-        };
-        let global = &self.module.global_variables[g];
-        if global.name.as_deref() != Some("params") || global.space != naga::AddressSpace::Uniform {
+        if global.space != naga::AddressSpace::Uniform {
             return None;
         }
         let TypeInner::Struct { members, .. } = &self.module.types[global.ty].inner else {
             return None;
         };
-        let [lo, hi] = (self.parameter)(members.get(index as usize)?.name.as_deref()?)?;
-        // (It goes there with half as many digits.)
-        let wider = |x: f64, by: f64| x + x.abs() * by;
-        Some(Range::new(wider(lo, -1e-6), wider(hi, 1e-6)))
+        let member = members.get(member? as usize)?.name.as_deref()?;
+        match (global.name.as_deref()?, member) {
+            // It keeps a parameter in its range. (That goes there with half as many digits.)
+            ("params", name) => {
+                let [lo, hi] = (self.parameter)(name)?;
+                let wider = |x: f64, by: f64| x + x.abs() * by;
+                Some(Range::new(wider(lo, -1e-6), wider(hi, 1e-6)))
+            }
+            // How large the picture is drawn: half as large, a quarter.
+            ("frame", "downsample") => Some(Range::new(0.0, 2.0)),
+            _ => None,
+        }
     }
 
     /// Everything a variable of a function ever is.
@@ -966,30 +976,44 @@ fn binary(op: Op, a: Range, b: Range, whole: bool) -> Option<Range> {
 }
 
 fn math(fun: MathFunction, a: Range, b: Option<Range>, c: Option<Range>) -> Option<Range> {
-    let nan = a.nan || b.is_some_and(|b| b.nan) || c.is_some_and(|c| c.nan);
-    let low = |a: Range, b: Range| Range::new(a.lo.min(b.lo), a.hi.min(b.hi));
-    let high = |a: Range, b: Range| Range::new(a.lo.max(b.lo), a.hi.max(b.hi));
-    let range = match fun {
-        MathFunction::Min => low(a, b?),
-        MathFunction::Max => high(a, b?),
-        MathFunction::Clamp => low(high(a, b?), c?),
-        MathFunction::Saturate => low(high(a, Range::exactly(0.0)), Range::exactly(1.0)),
+    // Of a number and what is none these two are the number: WGSL says so.
+    let of_two = |a: Range, b: Range, both: Range| {
+        let both = if a.nan { both.with(b) } else { both };
+        let both = if b.nan { both.with(a) } else { both };
+        Range {
+            nan: a.nan && b.nan,
+            ..both
+        }
+    };
+    let least = |a: Range, b: Range| {
+        let both = Range::new(a.lo.min(b.lo), a.hi.min(b.hi));
+        of_two(a, b, both)
+    };
+    let most = |a: Range, b: Range| {
+        let both = Range::new(a.lo.max(b.lo), a.hi.max(b.hi));
+        of_two(a, b, both)
+    };
+    let nan = |r: Range| r.or_nan(a.nan);
+    Some(match fun {
+        MathFunction::Min => least(a, b?),
+        MathFunction::Max => most(a, b?),
+        MathFunction::Clamp => least(most(a, b?), c?),
+        MathFunction::Saturate => least(most(a, Range::exactly(0.0)), Range::exactly(1.0)),
         MathFunction::Abs => {
-            let most = a.lo.abs().max(a.hi.abs());
-            let least = if a.lo <= 0.0 && a.hi >= 0.0 {
+            let far = a.lo.abs().max(a.hi.abs());
+            let near = if a.lo <= 0.0 && a.hi >= 0.0 {
                 0.0
             } else {
                 a.lo.abs().min(a.hi.abs())
             };
-            Range::new(least, most)
+            nan(Range::new(near, far))
         }
-        MathFunction::Floor => Range::new(a.lo.floor(), a.hi.floor()),
-        MathFunction::Ceil => Range::new(a.lo.ceil(), a.hi.ceil()),
-        MathFunction::Round | MathFunction::Trunc => Range::new(a.lo.floor(), a.hi.ceil()),
-        MathFunction::Sign => Range::new(-1.0, 1.0),
+        MathFunction::Floor => nan(Range::new(a.lo.floor(), a.hi.floor())),
+        MathFunction::Ceil => nan(Range::new(a.lo.ceil(), a.hi.ceil())),
+        MathFunction::Round | MathFunction::Trunc => nan(Range::new(a.lo.floor(), a.hi.ceil())),
+        MathFunction::Sign => nan(Range::new(-1.0, 1.0)),
         _ => return None,
-    };
-    Some(range.or_nan(nan))
+    })
 }
 
 /// `a op b` as `b op a`.
@@ -1184,7 +1208,9 @@ mod tests {
     fn rounds_with(before: &str, body: &str) -> Result<f64, Vec<Fault>> {
         let text = format!(
             "struct P {{ n: i32, free: i32, r: f32 }}
+            struct F {{ time: f32, downsample: vec2<f32> }}
             @group(0) @binding(0) var<uniform> params: P;
+            @group(0) @binding(3) var<uniform> frame: F;
             @group(0) @binding(1) var picture: texture_2d<f32>;
             @group(0) @binding(2) var<storage, read_write> out: array<f32>;
             const SIDE: i32 = 8;
@@ -1213,6 +1239,19 @@ mod tests {
     #[test]
     fn what_counts_to_a_limit_ends() {
         for (body, exactly) in [
+            // What is no number is none any more after these.
+            (
+                "for (var i = 0; i < i32(min(x, 40.0)); i++) { sum += x; }",
+                40.0,
+            ),
+            (
+                "let n = u32(clamp(x / sum, 0.0, 18.0)); for (var i = 0u; i < n; i++) { sum += x; }",
+                18.0,
+            ),
+            (
+                "for (var i = 0; i < i32(params.r * frame.downsample.x); i++) { sum += x; }",
+                100.0,
+            ),
             ("for (var i = 0; i < 64; i = i + 1) { sum += x; }", 64.0),
             ("for (var i = 0; i <= SIDE; i++) { sum += x; }", 9.0),
             ("for (var i = -SIDE; i <= SIDE; i += 1) { sum += x; }", 17.0),
@@ -1327,8 +1366,9 @@ mod tests {
             // Nobody knows the limit.
             "for (var i = 0; i < params.free; i++) { sum += x; }",
             "for (var i = 0; i < i32(x); i++) { sum += x; }",
-            // No number becomes any whole number.
-            "for (var i = 0; i < i32(min(x, 64.0)); i++) { sum += x; }",
+            // What is no number can become any whole number.
+            "for (var i = 0; i < i32(params.r / (params.r - 1.0)); i++) { sum += x; }",
+            "for (var i = 0; i < i32(min(x, sum)); i++) { sum += x; }",
             // The wrong way, or not in every round.
             "for (var i = 0; i < 64; i--) { sum += x; }",
             "for (var i = 0; i < 64; i += 0) { sum += x; }",

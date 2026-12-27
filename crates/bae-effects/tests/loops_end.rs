@@ -4,13 +4,33 @@
 
 use bae_effects::{Implementation, builtins};
 
+/// They end, and nobody else's may be like them.
+const OTHERWISE: &[(&str, &str)] = &[
+    (
+        "ADBE Fractal",
+        "a million rounds for a pixel: its `cost` has it drawn in parts",
+    ),
+    (
+        "ADBE Lens Flare",
+        "a round takes one of 64 bits away until there is none",
+    ),
+];
+
 #[test]
 fn every_loop_has_a_limit_that_is_found() {
     let (mut effects, mut faults) = (0, String::new());
     for builtin in builtins() {
         if let Implementation::Declarative(effect) = &builtin.implementation {
             effects += 1;
-            for fault in effect.check_loops() {
+            let found = effect.check_loops();
+            let otherwise = OTHERWISE
+                .iter()
+                .any(|(id, _)| *id == builtin.info.match_name);
+            assert!(
+                !otherwise || !found.is_empty(),
+                "it is like the others by now"
+            );
+            for fault in found.iter().filter(|_| !otherwise) {
                 faults += &format!("{}: {fault}\n", builtin.info.match_name);
             }
         }

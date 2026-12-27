@@ -143,11 +143,11 @@ fn blur_horizontal(@builtin(global_invocation_id) id: vec3<u32>) {
 
 写坏的循环停不下来，会把用户的显卡卡死。所以装别人写的效果之前，BAE 会算每个循环最多转多少圈，算不出来就不装，`bae plugin check` 也会查。
 
-能算出来的写法：用一个数来数，每一圈都往同一个方向走，每一圈都和上限比，上限是常数、清单里写了 `range` 的参数，或者用 `min`、`clamp` 卡住的整数。
+能算出来的写法：用一个数来数，每一圈都往同一个方向走，每一圈都和上限比，上限是常数、清单里写了 `range` 的参数，或者用 `min`、`clamp` 卡住的数。
 
 ```wgsl
 const MAX_TAPS: i32 = 512;
-let n = clamp(i32(round(bae_scale(params.radius))), 0, MAX_TAPS);   // 先变成整数，再卡住
+let n = clamp(i32(round(bae_scale(params.radius))), 0, MAX_TAPS);
 for (var i = -n; i <= n; i++) { … }
 for (var i = 0; i < 64 && t < far; i++) { … }                       // 提前结束的条件随便加
 ```
@@ -155,7 +155,7 @@ for (var i = 0; i < 64 && t < far; i++) { … }                       // 提前�
 | 不行的写法 | 改成 |
 |---|---|
 | `while (t < far) { t += d; }`：`d` 可能是 0 | 外面套一个数圈的 `for`，里面 `break` |
-| `i < i32(min(x, 64.0))`：`x` 可能不是一个数 | `i < min(i32(x), 64)` |
+| `i < i32(x)`：`x` 是从画面里读的，可能是任何数 | `i < min(i32(x), 64)` |
 | `i < params.count`，清单里没写 `range` | 写上 `range`，或者用 `min` 卡住 |
 | 循环里又改了 `i`，或者先 `continue` 再加 | 把加的那一步放进 `for` 的括号里 |
 | `for (var t = 0.0; t < 1e9; t += 0.5)`：小数大到一定程度就加不动了 | 数整数 |
