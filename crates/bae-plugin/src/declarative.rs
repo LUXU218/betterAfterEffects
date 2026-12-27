@@ -27,6 +27,9 @@ use crate::package::{EffectPackage, Package, PackageSource};
 use crate::trial::{Key, Outcome, Trials};
 use crate::wgsl::{self, Source, SourceFile, UniformLayout, WorkingFormat};
 
+/// Degrees an angle can have: more is no angle, and what a shader makes of it is known then.
+pub(crate) const ANGLES: [f64; 2] = [-1e9, 1e9];
+
 /// One numeric parameter as the effect packs it.
 #[derive(Clone, Debug)]
 struct Slot {
@@ -148,8 +151,11 @@ impl DeclarativeEffect {
                     } else {
                         PointDefaultSpace::Pixels
                     },
-                    range: matches!(p.ty, ParamType::Float | ParamType::Int)
-                        .then(|| p.valid_range()),
+                    range: match p.ty {
+                        ParamType::Float | ParamType::Int => Some(p.valid_range()),
+                        ParamType::Angle => Some(ANGLES),
+                        _ => None,
+                    },
                     choices: p.choices.as_ref().map_or(0, Vec::len),
                 }
             })

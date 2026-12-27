@@ -11,6 +11,13 @@ const OTHERWISE: &[(&str, &str)] = &[
         "a million rounds for a pixel: its `cost` has it drawn in parts",
     ),
     (
+        "ADBE Median",
+        "from `p - r` to `p + r`, and halves the way to the middle value",
+    ),
+    ("ADBE PS Median", "the same"),
+    ("ADBE Dust & Scratches", "the same"),
+    ("CS LineSweep", "the lines a pixel touches, wherever it is"),
+    (
         "ADBE Lens Flare",
         "a round takes one of 64 bits away until there is none",
     ),

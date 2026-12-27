@@ -738,6 +738,7 @@ pub fn check_loops(effect: &EffectDecl, modules: &[CompiledModule]) -> Vec<Diagn
             ParamType::Float | ParamType::Int => Some(p.valid_range()),
             ParamType::Popup => Some([1.0, p.choices.as_ref().map_or(1, Vec::len) as f64]),
             ParamType::Checkbox => Some([0.0, 2.0]),
+            ParamType::Angle => Some(crate::declarative::ANGLES),
             _ => None,
         }
     };

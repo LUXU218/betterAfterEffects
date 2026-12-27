@@ -155,6 +155,7 @@ for (var i = 0; i < 64 && t < far; i++) { … }                       // 提前�
 | 不行的写法 | 改成 |
 |---|---|
 | `while (t < far) { t += d; }`：`d` 可能是 0 | 外面套一个数圈的 `for`，里面 `break` |
+| `for (var y = p.y - r; y <= p.y + r; y++)`：从哪数到哪都随像素变 | 数差多少：`for (var dy = -r; dy <= r; dy++)`，里面用 `p.y + dy` |
 | `i < i32(x)`：`x` 是从画面里读的，可能是任何数 | `i < min(i32(x), 64)` |
 | `i < params.count`，清单里没写 `range` | 写上 `range`，或者用 `min` 卡住 |
 | 循环里又改了 `i`，或者先 `continue` 再加 | 把加的那一步放进 `for` 的括号里 |

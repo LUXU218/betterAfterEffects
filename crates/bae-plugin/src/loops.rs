@@ -1011,7 +1011,12 @@ fn math(fun: MathFunction, a: Range, b: Option<Range>, c: Option<Range>) -> Opti
         MathFunction::Floor => nan(Range::new(a.lo.floor(), a.hi.floor())),
         MathFunction::Ceil => nan(Range::new(a.lo.ceil(), a.hi.ceil())),
         MathFunction::Round | MathFunction::Trunc => nan(Range::new(a.lo.floor(), a.hi.ceil())),
-        MathFunction::Sign => nan(Range::new(-1.0, 1.0)),
+        MathFunction::Sign | MathFunction::Fract => nan(Range::new(-1.0, 1.0)),
+        // (Of something without an end these are no number.)
+        MathFunction::Sin | MathFunction::Cos => Range::new(-1.0, 1.0).or_nan(!a.is_finite()),
+        MathFunction::Radians => nan(Range::new(a.lo.to_radians(), a.hi.to_radians())),
+        MathFunction::Degrees => nan(Range::new(a.lo.to_degrees(), a.hi.to_degrees())),
+        MathFunction::Sqrt if a.lo >= 0.0 => nan(Range::new(a.lo.sqrt(), a.hi.sqrt())),
         _ => return None,
     })
 }
@@ -1239,6 +1244,11 @@ mod tests {
     #[test]
     fn what_counts_to_a_limit_ends() {
         for (body, exactly) in [
+            (
+                "let t = params.r * sin(radians(params.r));
+                for (var i = i32(floor(-t)); i <= i32(ceil(t)); i++) { sum += x; }",
+                100.0,
+            ),
             // What is no number is none any more after these.
             (
                 "for (var i = 0; i < i32(min(x, 40.0)); i++) { sum += x; }",
