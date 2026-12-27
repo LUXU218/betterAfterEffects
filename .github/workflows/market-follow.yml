@@ -32,6 +32,8 @@ jobs:
           echo "served=$served" >> "$GITHUB_OUTPUT"
           [ -n "$served" ] || { echo "nothing is published yet"; exit 0; }
           git fetch -q --depth 1 origin "$served" && git worktree add -q --detach served FETCH_HEAD
+          # (Else it has only the folders of this checkout.)
+          git -C served sparse-checkout disable
           python3 tools/market/follow.py look --market market --served served --out new.json
           echo "new=$(python3 -c 'import json; print(len(json.load(open("new.json"))["new"]))')" >> "$GITHUB_OUTPUT"
       - if: steps.look.outputs.served != ''
@@ -89,6 +91,7 @@ jobs:
           for try in 1 2 3; do
             rm -rf served && git worktree prune
             git fetch -q --depth 1 origin market && git worktree add -q --detach served FETCH_HEAD
+            git -C served sparse-checkout disable
             python3 tools/market/follow.py write --market market --served served --new new/new.json \
               --results results-macos-latest --results results-windows-latest --issue issue.md
             cd served
