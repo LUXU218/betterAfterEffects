@@ -1,0 +1,58 @@
+{
+  "id": "org.bae.loops",
+  "kind": "preset",
+  "name": {
+    "en": "Endless Motion",
+    "zh-CN": "循环动效"
+  },
+  "summary": {
+    "en": "9 presets that keep a layer moving for as long as it is there.",
+    "zh-CN": "9 个预设，让图层一直动着，直到结束。"
+  },
+  "about": {
+    "en": "Small movements that never end: for icons, stickers and backgrounds that should not stand still. Two sliders in Effect Controls set how long one round takes and how large it is. They work on what the layer does already.",
+    "zh-CN": "不会停的小动作：图标、贴纸、背景不想死死停住时用。效果控件里两个滑块，一个管一圈多长时间，一个管幅度。图层原来的动画照样有效。"
+  },
+  "author": {
+    "name": "BAE"
+  },
+  "license": "Apache-2.0",
+  "category": "motion",
+  "tags": [
+    "loop",
+    "float",
+    "pulse",
+    "spin",
+    "wiggle",
+    "shake",
+    "idle",
+    "循环",
+    "漂浮",
+    "呼吸",
+    "旋转",
+    "抖动",
+    "待机"
+  ],
+  "cover": {
+    "url": "pictures/org.bae.loops-7fe17075.jpg",
+    "size": 14976,
+    "sha256": "7fe1707505e60461427467c0808289b4466cc16476461b08edd3e17e168847de"
+  },
+  "versions": [
+    {
+      "version": "1.0.0",
+      "published": "2026-12-27",
+      "package": {
+        "url": "packages/org.bae.loops-1.0.0.baeplugin",
+        "size": 20980,
+        "sha256": "4f8da0df469d57bfea2d79f37ba0230c0ee86ad0cc77415cd91985c3af308a25"
+      },
+      "fingerprint": "8edf9ad440419af925834d7befc706fdbda4c3440a9dc9e5e84617d3ada418c3",
+      "level": "content",
+      "changes": {
+        "en": "First version.",
+        "zh-CN": "第一版。"
+      }
+    }
+  ]
+}

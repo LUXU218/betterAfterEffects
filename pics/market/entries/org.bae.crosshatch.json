@@ -1,0 +1,55 @@
+{
+  "id": "org.bae.crosshatch",
+  "kind": "effect",
+  "name": {
+    "en": "Crosshatch",
+    "zh-CN": "素描排线"
+  },
+  "summary": {
+    "en": "Draws the picture with a pen: more lines where it is darker.",
+    "zh-CN": "用笔画出画面：越暗的地方线越多。"
+  },
+  "about": {
+    "en": "Up to four layers of lines cross each other as the picture gets darker, a little uneven as a hand draws them. The lines can stand still or move a few times a second.",
+    "zh-CN": "画面越暗，排线叠得越多，最多四层，带一点手画的不均匀。线可以不动，也可以每秒抖几下。"
+  },
+  "author": {
+    "name": "BAE"
+  },
+  "license": "Apache-2.0",
+  "category": "stylize",
+  "tags": [
+    "drawing",
+    "sketch",
+    "pen",
+    "engraving",
+    "ink",
+    "素描",
+    "手绘",
+    "钢笔",
+    "版画",
+    "排线"
+  ],
+  "cover": {
+    "url": "pictures/org.bae.crosshatch-054a4646.jpg",
+    "size": 196805,
+    "sha256": "054a46469dcb00575062a041cec69f15acb589b9f7d3254b41fb5c7dfee95aa5"
+  },
+  "versions": [
+    {
+      "version": "1.0.0",
+      "published": "2026-12-27",
+      "package": {
+        "url": "packages/org.bae.crosshatch-1.0.0.baeplugin",
+        "size": 202509,
+        "sha256": "17dc31173489c27485d8c0f1ae842f25cbec6d130bac03f73059416a38ce1788"
+      },
+      "fingerprint": "d3b1c37ff4f77feba29b7e42186ceb231bf7dbb47b911c9fa94754bb00666b8d",
+      "level": "content",
+      "changes": {
+        "en": "First version.",
+        "zh-CN": "第一版。"
+      }
+    }
+  ]
+}

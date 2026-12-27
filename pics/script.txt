@@ -1,0 +1,7 @@
+2026-12-27T13:04:39.999275Z  INFO bae::startup: BAE 0.2.5 (aarch64-macos, debug)
+2026-12-27T13:04:40.000644Z  WARN bae::session: the last session did not end normally; system crash reports kept: none
+2026-12-27T13:04:40.030934Z  INFO bae_plugin::module: plugins loaded: org.bae.crt-screen, org.bae.entrances, org.bae.halftone
+2026-12-27T13:04:40.031077Z  INFO bae_aex: bae-aex-runner not found: AE plug-ins are not loaded
+2026-12-27T13:04:40.104308Z  INFO bae_ui::theme: UI fonts: System Font, Heiti SC, Hiragino Sans, Apple SD Gothic Neo, Apple Symbols, System Font, Hiragino Sans GB (71.3 ms)
+2026-12-27T13:04:40.184741Z  INFO bae_gpu::context: GPU device created adapter=Apple Paravirtual device backend=Metal device_type=IntegratedGpu driver=
+smoke test passed: 300 frames 2120×1440 offscreen in 928.1 ms (3.09 ms/frame) on Apple Paravirtual device (Metal, integrated)

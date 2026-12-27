@@ -1,0 +1,58 @@
+{
+  "id": "org.bae.snap-to-pixels",
+  "kind": "script",
+  "name": {
+    "en": "Snap to Pixels",
+    "zh-CN": "对齐到像素"
+  },
+  "summary": {
+    "en": "Puts layers on whole pixels, so that text and lines are sharp.",
+    "zh-CN": "把图层放到整像素上，文字和线条不发虚。"
+  },
+  "about": {
+    "en": "A layer between two pixels looks soft. This rounds the position of the selected layers, every keyframe of it too, to whole pixels or to a grid of ten. Nothing selected: all layers of the composition.",
+    "zh-CN": "图层落在两个像素中间就会发虚。它把选中图层的位置取整，每个关键帧也一起，可以对到整像素，也可以对到 10 像素的网格。什么都没选时处理合成里的全部图层。"
+  },
+  "author": {
+    "name": "BAE"
+  },
+  "license": "Apache-2.0",
+  "category": "workflow",
+  "tags": [
+    "align",
+    "sharp",
+    "blurry",
+    "grid",
+    "round",
+    "对齐",
+    "清晰",
+    "发虚",
+    "网格",
+    "取整"
+  ],
+  "cover": {
+    "url": "pictures/org.bae.snap-to-pixels-d3efb90b.jpg",
+    "size": 29349,
+    "sha256": "d3efb90be407f5017dc382d011744e9a31201d6ea7b6dd9a252cf2b4a940aad3"
+  },
+  "versions": [
+    {
+      "version": "1.0.0",
+      "published": "2026-12-27",
+      "package": {
+        "url": "packages/org.bae.snap-to-pixels-1.0.0.baeplugin",
+        "size": 12153,
+        "sha256": "41a7c553c816c25e550ed2e84735a49ec74ed50cf9e97070a1dd677439575266"
+      },
+      "fingerprint": "7ad1f5fe639e737856b34aadbd0e1d96d4530165515f3829f46d814cac17ee1c",
+      "level": "script",
+      "permissions": [
+        "project:write"
+      ],
+      "changes": {
+        "en": "First version.",
+        "zh-CN": "第一版。"
+      }
+    }
+  ]
+}
