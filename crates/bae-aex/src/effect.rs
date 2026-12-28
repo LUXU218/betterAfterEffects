@@ -3756,15 +3756,21 @@ fn kind_of(kind: bae_render::effect::LayerKind) -> LayerKind {
 /// meaning, its value in AE's units; `None` for properties AE has no layer
 /// stream for.
 fn layer_stream(p: &bae_render::effect::LayerProperty) -> Option<bae_aex_host::ipc::LayerStream> {
+    use bae_interop_ae::mapping::Conv;
     let which = layer_stream_of(p.attr)?;
-    let value = bae_aex_host::ipc::stream_numbers(&p.value)?;
+    // (After Effects has Audio Levels the other way round.)
+    let numbers = |v: &Value| match p.attr {
+        "audio:levels" => bae_aex_host::ipc::stream_numbers(&Conv::Sides.export(v)?),
+        _ => bae_aex_host::ipc::stream_numbers(v),
+    };
+    let value = numbers(&p.value)?;
     Some(bae_aex_host::ipc::LayerStream {
         which,
         value,
         animated: p.animated,
         expression: (p.expression.as_ref()).map(|e| bae_aex_host::ipc::StreamExpression {
             source: e.source.to_string(),
-            value: (e.value.as_ref()).and_then(bae_aex_host::ipc::stream_numbers),
+            value: (e.value.as_ref()).and_then(numbers),
         }),
     })
 }
@@ -3832,15 +3838,23 @@ fn layer_stream_of(attr: &str) -> Option<i32> {
 /// document and gone with it.
 fn key_set(curves: &bae_render::effect::LayerCurves) -> bae_aex_host::keys::KeySet {
     use bae_aex_host::keys::{KeySet, StreamKeys};
+    use bae_interop_ae::mapping::Conv;
     let make = || -> Arc<[StreamKeys]> {
         let marker = |m: &bae_render::effect::MarkerFacts| {
             let text = serde_json::to_string(&ae_marker(m)).unwrap_or_default();
             (m.time, bae_model::Keyframe::linear(Value::String(text)))
         };
         let own = curves.curves.iter().filter_map(|c| {
+            let sides = |(t, k): &(_, bae_model::Keyframe)| {
+                let value = Conv::Sides.export(&k.value)?;
+                Some((*t, Conv::Sides.key(k, value)))
+            };
             Some(StreamKeys {
                 which: layer_stream_of(c.attr)?,
-                keys: c.keys.clone(),
+                keys: match c.attr {
+                    "audio:levels" => c.keys.iter().filter_map(sides).collect(),
+                    _ => c.keys.clone(),
+                },
                 spatial: c.spatial,
             })
         });

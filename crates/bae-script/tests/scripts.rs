@@ -3804,6 +3804,25 @@ fn layers_with_sound_have_audio_levels() {
             [-6.0, -3.0]
         ])
     );
+    // A script has the right side first, as AE stores it; BAE, its mix and expressions the left.
+    let levels = |fx: &Fx| {
+        let layer = fx.stage.prim(&layer).unwrap();
+        layer.attr("audio:levels").cloned().unwrap()
+    };
+    assert_eq!(levels(&fx).value, Some(Value::Vec2([-3.0, -6.0])));
+    let keys = "var p = s.audio.audioLevels, e = function (n) { return new KeyframeEase(0, n); }; \
+                p.setValueAtTime(0, [0, -48]); p.setValueAtTime(1, [-12, 0]); \
+                p.setTemporalEaseAtKey(1, [e(20), e(70)], [e(20), e(70)]); var o = p.keyOutTemporalEase(1); \
+                [p.keyValue(1), p.valueAtTime(1, true), o[0].influence, o[1].influence]";
+    assert_eq!(
+        fx.ok(&format!("{look} {keys}")),
+        json!([[0.0, -48.0], [-12.0, 0.0], 20.0, 70.0])
+    );
+    let stored = levels(&fx).keyframes;
+    let first = stored.values().next().unwrap();
+    assert_eq!(first.value, Value::Vec2([-48.0, 0.0]));
+    let of: Vec<f64> = first.ease_out.iter().map(|e| e.influence).collect();
+    assert_eq!(of, [70.0, 20.0]);
 }
 
 /// What is on now: `active` follows the time, the eye and the solo switches,

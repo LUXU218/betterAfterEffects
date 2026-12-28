@@ -26,8 +26,7 @@ use std::path::Path;
 use bae_model::effect::{EffectDef, ParamKind, param_attr, param_id};
 use bae_model::schema;
 use bae_model::{
-    AttrSpec, FrameRate, Keyframe, Op, PrimPath, PrimSpec, PrimTree, PrimType, Specifier, Stage,
-    Time, Value,
+    AttrSpec, FrameRate, Op, PrimPath, PrimSpec, PrimTree, PrimType, Specifier, Stage, Time, Value,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -1456,13 +1455,8 @@ pub(crate) fn convert(a: &AttrSpec, m: &mapping::PropertyMap) -> Option<AttrSpec
     }
     if keeps_keyframes(m) {
         for (t, k) in &a.keyframes {
-            out.keyframes.insert(
-                *t,
-                Keyframe {
-                    value: conv.import(&k.value)?,
-                    ..k.clone()
-                },
-            );
+            out.keyframes
+                .insert(*t, conv.key(k, conv.import(&k.value)?));
         }
     } else if let Some((_, first)) = a.keyframes.iter().next() {
         // A discrete BAE setting: the value at the first key.
