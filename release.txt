@@ -1,0 +1,51 @@
+warning: method `shown_in` is never used
+   --> crates\bae-text\src\layout.rs:540:19
+    |
+404 | impl TextLayout {
+    | --------------- method in this implementation
+...
+540 |     pub(crate) fn shown_in(
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bae-text` (lib) generated 1 warning
+warning: `bae-text` (lib) generated 1 warning (1 duplicate)
+warning: constant `STRAIGHT` is never used
+  --> crates\bae-render\src\color_pass.rs:83:7
+   |
+83 | const STRAIGHT: u32 = 1 << 30;
+   |       ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `INWARDS` is never used
+  --> crates\bae-render\src\color_pass.rs:84:7
+   |
+84 | const INWARDS: u32 = 1 << 31;
+   |       ^^^^^^^
+
+warning: method `for_one_frame` is never used
+   --> crates\bae-render\src\source.rs:213:19
+    |
+158 | impl GpuImage {
+    | ------------- method in this implementation
+...
+213 |     pub(crate) fn for_one_frame(mut self) -> Self {
+    |                   ^^^^^^^^^^^^^
+
+warning: field `revision` is never read
+  --> crates\bae-render\src\source_sound.rs:59:16
+   |
+57 | pub struct CompSound {
+   |            --------- field in this struct
+58 |     /// The state of the document it was read in, by whoever read it.
+59 |     pub(crate) revision: u64,
+   |                ^^^^^^^^
+
+warning: `bae-render` (lib) generated 4 warnings
+warning: `bae-render` (lib) generated 4 warnings (4 duplicates)
+    Finished `release` profile [optimized] target(s) in 15m 30s
+  Executable unittests src\lib.rs (target\release\build\bae-plugin/d8c986fd2ae935b3\out\bae_plugin-d8c986fd2ae935b3.exe)
+  Executable tests\declarative_gpu.rs (target\release\build\bae-plugin/9b737256e893e6c1\out\declarative_gpu-9b737256e893e6c1.exe)
+exit 0

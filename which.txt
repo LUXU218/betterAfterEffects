@@ -1,0 +1,1 @@
+5b9be36 market: what comes out of a repository is updated by itself, now that effects are tried first
