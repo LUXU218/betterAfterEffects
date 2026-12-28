@@ -403,7 +403,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [paste_keys, press_keys, use_mouse, presets, quiet_scripts, change_scale, own_folders, auto_save, panel_checks, covered_panel, reveal_keys, fill_expressions]
+        test: [paste_keys, press_keys, use_mouse, presets, quiet_scripts, change_scale, own_folders, auto_save, panel_checks, covered_panel, reveal_keys, fill_expressions, h265]
     steps:
       - uses: actions/checkout@v4
 

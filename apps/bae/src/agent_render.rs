@@ -35,6 +35,9 @@ pub struct GpuFrames {
     effects: Arc<Registry<dyn Effect>>,
     media: Option<Arc<bae_media::MediaLibrary>>,
     assets: Mutex<Option<bae_render::AssetFiles>>,
+    /// The desktop app: where the open project is, whose footage may be found beside it
+    /// or in it only.
+    place: Option<bae_ui::files::ProjectFile>,
     prefs: Option<Arc<bae_prefs::PrefsStore>>,
     /// Kept between calls (texture pools, frame-independent caches); one render
     /// at a time.
@@ -46,7 +49,16 @@ struct Cached {
     sources: u64,
     renderer: Renderer,
     evaluator: AnimEvaluator,
+    /// What the evaluator was made for.
+    seen: Option<Seen>,
+}
+
+#[derive(Clone, PartialEq, Eq)]
+struct Seen {
     revision: u64,
+    project: Option<std::path::PathBuf>,
+    /// [`bae_media::MediaLibrary::generation`]: files were found, changed or can be read.
+    files: u64,
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -56,7 +68,10 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 impl GpuFrames {
     /// For the desktop app: the GPU arrives with the window ([`bae_gpu::WarmUp`]).
     pub fn for_app(app: &bae_app::App, prefs: Arc<bae_prefs::PrefsStore>) -> Self {
-        Self::new(app, Gpu::App(None), Some(prefs))
+        GpuFrames {
+            place: app.resource::<bae_ui::files::ProjectFile>().cloned(),
+            ..Self::new(app, Gpu::App(None), Some(prefs))
+        }
     }
 
     /// For `bae mcp`: a headless GPU made when the first frame is asked for;
@@ -98,6 +113,7 @@ impl GpuFrames {
                 .unwrap_or_else(|| Arc::new(Registry::default())),
             media: app.resource::<Arc<bae_media::MediaLibrary>>().cloned(),
             assets: Mutex::default(),
+            place: None,
             prefs,
             cached: Mutex::new(None),
         }
@@ -169,16 +185,26 @@ impl GpuFrames {
                 gpu,
                 sources,
                 renderer,
-                evaluator: self.evaluator(),
-                revision,
+                evaluator: AnimEvaluator::new(None),
+                seen: None,
             });
         }
         let cached = slot.as_mut().expect("made above");
         // MCP snapshots have no shared event stream. Compiled comps are
         // reusable only within one snapshot (e.g. a contact sheet).
-        if cached.revision != revision {
+        let seen = Seen {
+            revision,
+            project: self.place.as_ref().and_then(|place| place.get()),
+            files: cached.renderer.media_library().generation(),
+        };
+        let before = cached.seen.as_ref();
+        if before != Some(&seen) {
+            if self.place.is_some() && before.is_none_or(|b| b.project != seen.project) {
+                let assets = bae_render::AssetFiles::open(seen.project.as_deref());
+                *lock(&self.assets) = Some(assets);
+            }
             cached.evaluator = self.evaluator();
-            cached.revision = revision;
+            cached.seen = Some(seen);
         }
         cached
     }
@@ -383,5 +409,67 @@ mod tests {
             .unwrap();
         let updated = frames.render(&scene.into_stage(), &req).unwrap();
         assert_eq!(updated.pixel(4, 4), [0, 0, 255, 255]);
+    }
+
+    /// Footage that is only where the project is (it came from another computer) is in the
+    /// frames of the app, too: they had colour bars. The project is opened after the start.
+    #[test]
+    fn footage_beside_the_project_is_in_the_frames() {
+        let Some(gpu) = bae_gpu::testing::shared_context() else {
+            return;
+        };
+        let dir = tempfile::tempdir().unwrap();
+        // (A project is a folder or a file; where footage is, is counted from it.)
+        let there = dir.path().join("there");
+        let film = there.join("Film.bae");
+        std::fs::create_dir_all(&film).unwrap();
+        let plate = there.join("plate.png");
+        let blue = bae_gpu::transfer::ImageData {
+            width: 16,
+            height: 16,
+            format: bae_gpu::wgpu::TextureFormat::Rgba8Unorm,
+            bytes_per_row: 64,
+            data: [0, 0, 255, 255].repeat(256),
+        };
+        bae_render::png_out::write_rgba8(&plate, &blue).unwrap();
+        let mut scene = bae_render::fixture::SceneBuilder::new();
+        let rate = FrameRate::new(30, 1);
+        let comp = scene
+            .comp("film", 16, 16, rate, Time::from_seconds(1.0))
+            .unwrap();
+        let asset = scene
+            .footage_asset("plate", &plate, Some(&film), Some([16, 16]))
+            .unwrap();
+        let layer = scene
+            .layer(&comp, "plate", "footage", Some(&asset))
+            .unwrap();
+        let middle = bae_model::Value::Vec3([8.0, 8.0, 0.0]);
+        for of in ["transform:anchor_point", "transform:position"] {
+            scene.set(&layer, of, middle.clone()).unwrap();
+        }
+        let here = dir.path().join("here");
+        std::fs::rename(&there, &here).unwrap();
+
+        let app = bae_app::AppBuilder::new().build();
+        let place = bae_ui::files::ProjectFile::default();
+        let frames = GpuFrames {
+            place: Some(place.clone()),
+            ..GpuFrames::new(&app, Gpu::App(Some(gpu)), None)
+        };
+        let req = FrameRequest {
+            comp,
+            frame: 0,
+            time: Time::ZERO,
+            width: 16,
+            height: 16,
+            frame_count: 30,
+        };
+        let stage = scene.into_stage();
+        let before = frames.render(&stage, &req).unwrap();
+        assert_ne!(before.pixel(2, 2), [0, 0, 255, 255]);
+        place.set(Some(here.join("Film.bae")));
+        let image = frames.render(&stage, &req).unwrap();
+        assert_eq!(image.pixel(2, 2), [0, 0, 255, 255]);
+        assert_eq!(image.pixel(13, 13), [0, 0, 255, 255]);
     }
 }

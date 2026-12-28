@@ -1289,7 +1289,14 @@ pub struct MediaLibrary {
     swept: AtomicU64,
     /// Files that failed to open, and layers of Photoshop files, with why
     /// ([`Self::open_error`]).
-    failed: Mutex<HashMap<(PathBuf, Option<LayerKey>), String>>,
+    failed: Mutex<HashMap<(PathBuf, Option<LayerKey>), Failure>>,
+}
+
+/// Why a file did not open.
+struct Failure {
+    why: String,
+    /// [`MediaError::needs_component`].
+    component: bool,
 }
 
 impl std::fmt::Debug for MediaLibrary {
@@ -1333,7 +1340,37 @@ impl MediaLibrary {
     /// it opens, or after [`Self::invalidate`]. `layer`: of a Photoshop file that one alone:
     /// one the file does not have says nothing about the others.
     pub fn open_error(&self, path: &Path, layer: Option<LayerKey>) -> Option<String> {
-        self.failed.lock().get(&(path.to_owned(), layer)).cloned()
+        let of = (path.to_owned(), layer);
+        Some(self.failed.lock().get(&of)?.why.clone())
+    }
+
+    /// Whether the decoder component is what `path` needs. A movie or a sound that nobody
+    /// tried yet is opened for that, and closed again.
+    pub fn needs_component(&self, path: &Path) -> bool {
+        if let Some(failure) = self.failed.lock().get(&(path.to_owned(), None)) {
+            return failure.component;
+        }
+        let open = |sources: &Sources| sources.slots.keys().any(|key| key.path == path);
+        if !crate::component::supports(path) || open(&self.sources.lock()) {
+            return false;
+        }
+        let whole = OpenOptions::default();
+        if crate::audio::is_audio_file(path) {
+            // (Not as a movie: it would be one that cannot be read, for it has no picture.)
+            if crate::component::installed() || crate::audio::file_info(path).is_some() {
+                return false;
+            }
+            self.failed(path, &whole, &MediaError::DecoderComponentRequired);
+            return true;
+        }
+        // (As far as the library opens it: no decoder is made for what the headers tell.)
+        match self.formats.open_for_library(path, &whole) {
+            Ok(_) => false,
+            Err(error) => {
+                self.failed(path, &whole, &error);
+                error.needs_component()
+            }
+        }
     }
 
     fn failed(&self, path: &Path, options: &OpenOptions, error: &MediaError) {
@@ -1341,7 +1378,11 @@ impl MediaLibrary {
             return;
         }
         let layer = options.psd_layer.map(|layer| layer.key);
-        (self.failed.lock()).insert((path.to_owned(), layer), error.to_string());
+        let failure = Failure {
+            why: error.to_string(),
+            component: error.needs_component(),
+        };
+        self.failed.lock().insert((path.to_owned(), layer), failure);
     }
 
     /// Extracts embedded media under `dir` (e.g. the project's `cache/`
@@ -2476,6 +2517,11 @@ impl MediaLibrary {
             self.cache.remove_source(slot.file.id);
             crate::pictures::remove(slot.file.id);
         }
+    }
+
+    /// Another number after each [`Self::invalidate`]: what is known of files may be old.
+    pub fn generation(&self) -> u64 {
+        self.generation.load(Ordering::Acquire)
     }
 
     /// Number of open files.

@@ -199,7 +199,7 @@ BAE 自带 MCP 接口。动图是 Claude 写的 MCP 调用从空工程一步步�
 - 工程　`.aep` `.bae` `.baez`，还有 AE 做的动态图形模板 `.mogrt`
 - 脚本和扩展　`.jsx` `.jsxbin`　CEP 扩展面板
 - 插件　`.aex`（Windows）　`.plugin`（Mac）
-- 视频　`.mov` `.mp4` `.m4v`（ProRes、H.264、HEVC、QuickTime Animation）；装上解码组件还能读 AV1、VP9、CineForm、DNxHD、MXF、WMV
+- 视频　`.mov` `.mp4` `.m4v`（ProRes、H.264、HEVC、QuickTime Animation）；装上解码组件还能读 AV1、VP9、CineForm、DNxHD、MXF、WMV。Windows 上读 H.265（HEVC）也要它，BAE 会提示，点一下就下载，见[说明](docs/user/h265.md)
 - 图片　`.png` `.jpg` `.tif` `.exr` `.dpx` `.psd` `.psb` `.webp` `.gif`（动画也行）
 - 矢量　`.ai` `.pdf`
 - 三维模型　`.gltf` `.glb` `.obj` `.fbx`
