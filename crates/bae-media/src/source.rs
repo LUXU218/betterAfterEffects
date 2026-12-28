@@ -65,6 +65,14 @@ pub enum MediaError {
         /// What went wrong.
         message: String,
     },
+    /// The Photoshop file is read, and has no such layer.
+    #[error("cannot decode {path}: {message}")]
+    NoLayer {
+        /// The file.
+        path: PathBuf,
+        /// Which.
+        message: String,
+    },
     /// The requested frame index is outside the source.
     #[error("frame {index} is outside the source (0..{count})")]
     FrameOutOfRange {
@@ -124,6 +132,21 @@ impl MediaError {
                 | Self::DecoderComponentRequired
                 | Self::UnsupportedH264422TenBit
         )
+    }
+
+    /// Whether the file is only held by another program now: it is being saved, or put in the
+    /// place of the one before.
+    pub fn is_held(&self) -> bool {
+        /// `ERROR_SHARING_VIOLATION`, `ERROR_LOCK_VIOLATION`.
+        const HELD: [i32; 2] = [32, 33];
+        let Self::Io { source, .. } = self else {
+            return false;
+        };
+        cfg!(windows)
+            && source
+                .raw_os_error()
+                .is_some_and(|code| HELD.contains(&code))
+            || source.kind() == std::io::ErrorKind::NotFound
     }
 
     /// A [`MediaError::Decode`] for `path`.

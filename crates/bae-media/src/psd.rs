@@ -122,6 +122,12 @@ pub fn open(path: &Path, layer: Option<LayerImage>) -> Result<Box<dyn MediaSourc
             cache.pending.take();
         }
     }
+    if let Some(layer) = layer
+        && let Err(error) = bae_interop_psd::resolve(&doc, layer.key)
+    {
+        let (path, message) = (path.to_owned(), error.to_string());
+        return Err(MediaError::NoLayer { path, message });
+    }
     let rect = bounds(&doc, layer).map_err(|e| MediaError::decode(path, e))?;
     let depth = doc.header.depth;
     let mut color = ColorInfo::srgb();

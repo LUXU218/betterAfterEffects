@@ -1297,6 +1297,10 @@ struct Failure {
     why: String,
     /// [`MediaError::needs_component`].
     component: bool,
+    /// [`MediaError::is_held`].
+    held: bool,
+    /// The Photoshop file was read, and has no such layer.
+    gone: bool,
 }
 
 impl std::fmt::Debug for MediaLibrary {
@@ -1344,6 +1348,14 @@ impl MediaLibrary {
         Some(self.failed.lock().get(&of)?.why.clone())
     }
 
+    /// Whether something of `path` could not be read, and then whether that is because another
+    /// program had it. (A layer that a Photoshop file does not have is not in this.)
+    pub fn unread(&self, path: &Path) -> Option<bool> {
+        let failed = self.failed.lock();
+        let of_it = failed.iter().filter(|((of, _), f)| of == path && !f.gone);
+        of_it.map(|(_, f)| f.held).reduce(|a, b| a || b)
+    }
+
     /// Whether the decoder component is what `path` needs. A movie or a sound that nobody
     /// tried yet is opened for that, and closed again.
     pub fn needs_component(&self, path: &Path) -> bool {
@@ -1381,6 +1393,8 @@ impl MediaLibrary {
         let failure = Failure {
             why: error.to_string(),
             component: error.needs_component(),
+            held: error.is_held(),
+            gone: matches!(error, MediaError::NoLayer { .. }),
         };
         self.failed.lock().insert((path.to_owned(), layer), failure);
     }
