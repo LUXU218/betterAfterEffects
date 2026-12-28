@@ -1,0 +1,40 @@
+name: pointer walk
+on: { push: { branches: ['tmp/pointer-walk-*'] } }
+permissions: { contents: write, actions: read }
+jobs:
+  walk:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env: { GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          gh run download 52188627055 -n programs -D package
+          $zip = (Get-ChildItem package -Recurse -Filter 'BAE-*-x86_64-windows.zip')[0].FullName
+          Expand-Archive -LiteralPath $zip -DestinationPath program
+          pip install pillow comtypes --quiet
+          python -c "import ctypes as C; U=C.windll.user32; b=C.create_string_buffer(220); out=set(); i=0
+          while True:
+              C.memset(b,0,220); C.c_ushort.from_buffer(b,68).value=220
+              if not U.EnumDisplaySettingsW(None,i,b): break
+              out.add((C.c_ulong.from_buffer(b,172).value,C.c_ulong.from_buffer(b,176).value)); i+=1
+          print('modes',sorted(out))"
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          $env:BAE_PACKAGE = $zip; $exe = (Get-ChildItem program -Recurse -Filter bae.exe)[0].FullName
+          python tools/windows/run_all.py $exe out tool_pointers; $code = $LASTEXITCODE
+          Get-Content out/tool_pointers/out.txt -Encoding UTF8; exit $code
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pointers-3
+          path: |
+            out/**/*.png
+            out/**/*.txt
+          retention-days: 5
+      - if: always()
+        shell: bash
+        run: |
+          cp out/tool_pointers/out.txt result.txt 2>/dev/null || echo 'no output' > result.txt; echo "${{ job.status }}" >> result.txt
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git reset -q --hard; git checkout -q --orphan r; git rm -rfq --cached . ; git add -f result.txt; git commit -qm result; git push -qf origin HEAD:refs/heads/tmp/pointer-walk-3-result

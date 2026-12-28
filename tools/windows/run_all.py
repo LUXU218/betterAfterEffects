@@ -31,6 +31,7 @@ TESTS = [
     ("panel_checks", "eyes", 5, []),
     ("covered_panel", "eyes", 10, []),
     ("fill_expressions", "eyes", 10, []),
+    ("tool_pointers", "eyes", 40, []),
     ("solid_color", "eyes", 8, []),
     ("behind_others", "eyes", 8, []),
 ]
