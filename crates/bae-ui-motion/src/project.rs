@@ -56,16 +56,18 @@ impl ItemDrag {
             return;
         };
         let items = self.layer_items(cx.stage, &active);
-        for (k, item) in items.iter().enumerate() {
-            let placement = match &placement {
-                DropPlacement::Viewer(p) => DropPlacement::Viewer(*p),
-                DropPlacement::Timeline { index, start } => DropPlacement::Timeline {
-                    index: index + k,
-                    start: *start,
-                },
-            };
-            add_item_layer(cx, session, item, placement);
-        }
+        cx.one_step(|cx| {
+            for (k, item) in items.iter().enumerate() {
+                let placement = match &placement {
+                    DropPlacement::Viewer(p) => DropPlacement::Viewer(*p),
+                    DropPlacement::Timeline { index, start } => DropPlacement::Timeline {
+                        index: index + k,
+                        start: *start,
+                    },
+                };
+                add_item_layer(cx, session, item, placement);
+            }
+        });
     }
 }
 

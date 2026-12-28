@@ -1245,7 +1245,7 @@ impl Workbench {
                 &mut self.requests,
             );
             pcx.focused = true;
-            if panel.on_action(inv, &mut pcx) {
+            if pcx.one_step_of(inv, |pcx| panel.on_action(inv, pcx)) {
                 self.apply_panel_requests(cx);
                 return true;
             }
@@ -1268,7 +1268,7 @@ impl Workbench {
                 cx.resources,
                 &mut self.requests,
             );
-            if h.handle(inv, &mut pcx) {
+            if pcx.one_step_of(inv, |pcx| h.handle(inv, pcx)) {
                 self.apply_panel_requests(cx);
                 return true;
             }

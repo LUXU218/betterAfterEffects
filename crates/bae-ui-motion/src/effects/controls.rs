@@ -1364,16 +1364,16 @@ fn param_row(
                     .iter()
                     .map(|(id, value)| json!({"path": effect, "attr": param_attr(*id), "time": t, "value": value}))
                     .collect();
-                if !spec.is_animated() && !sync.is_empty() {
-                    cx.invoke_with("attr.set_many", json!({"edits": sync}));
-                }
-                cx.invoke_with(
-                    "attr.set_animated",
-                    json!({"path": effect, "attr": attr, "animated": !spec.is_animated(), "time": t}),
-                );
-                if spec.is_animated() && !sync.is_empty() {
-                    cx.invoke_with("attr.set_many", json!({"edits": sync}));
-                }
+                let on = !spec.is_animated();
+                cx.one_step_named(common::stopwatch_step(on), |cx| {
+                    if on && !sync.is_empty() {
+                        cx.invoke_with("attr.set_many", json!({"edits": sync}));
+                    }
+                    common::set_stopwatches(cx, [effect], &attr, on, now);
+                    if !on && !sync.is_empty() {
+                        cx.invoke_with("attr.set_many", json!({"edits": sync}));
+                    }
+                });
             }
         }
         // A name without a stopwatch starts where the stopwatch would be.

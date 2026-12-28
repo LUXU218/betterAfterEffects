@@ -63,6 +63,9 @@ pub(crate) struct RunState<'a, 'e, 't> {
     /// `app.beginUndoGroup` / `endUndoGroup` state, kept across the parts of
     /// an interactive run.
     pub undo: UndoRun,
+    /// The undo step the run is, once something of it runs outside it
+    /// ([`RunState::step`]).
+    pub(crate) step: Option<bae_model::UndoGroup>,
     /// The script file (`$.fileName`), when it runs from one.
     pub file: Option<String>,
 }
@@ -100,6 +103,20 @@ impl RunState<'_, '_, '_> {
     pub fn limit(&self) -> Option<std::time::Duration> {
         let told = self.env.time_limit;
         told.or_else(|| (!self.by_user).then_some(crate::TIME_LIMIT))
+    }
+}
+
+impl RunState<'_, '_, '_> {
+    /// The undo step of this run: what the app does for it afterwards (a menu
+    /// command) joins it, as in AE, where `app.executeCommand` between
+    /// `beginUndoGroup` and `endUndoGroup` is undone with the rest.
+    fn step(&mut self) -> bae_model::UndoGroup {
+        let tx = &mut *self.tx;
+        *self.step.get_or_insert_with(|| {
+            let step = bae_model::UndoGroup::new();
+            tx.join_undo_group(step);
+            step
+        })
     }
 }
 
@@ -1795,12 +1812,13 @@ fn answer(s: &mut RunState<'_, '_, '_>, method: &str, args: &Json) -> R {
                 "folder" | "pickFile" => desktop.call(&s.scope, s.stage(), &op, &args["args"]),
                 // Menu commands, Save and Render need the app's window: they
                 // run right after this run of the session.
-                "menu" | "save" | "render" => desktop.call(
-                    &s.scope,
-                    s.stage(),
-                    "post",
-                    &json!({"op": op, "args": args["args"].clone()}),
-                ),
+                "menu" | "save" | "render" => {
+                    let mut asked = json!({"op": op, "args": args["args"].clone()});
+                    if op == "menu" {
+                        asked["step"] = json!(s.step());
+                    }
+                    desktop.call(&s.scope, s.stage(), "post", &asked)
+                }
                 // After the run too; the others would leave the script with
                 // the project that goes.
                 "replaceProject" if args["args"]["how"] == "close" => {

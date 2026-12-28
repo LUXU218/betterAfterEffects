@@ -1074,7 +1074,12 @@ impl bae_script::ScriptApplication for Desktop {
                     } else {
                         serde_json::from_str(item.params).map_err(|e| e.to_string())?
                     };
-                    self.post(bae_ui::Invocation::with_params(item.action, params))
+                    let menu = bae_ui::Invocation::with_params(item.action, params);
+                    let step = serde_json::from_value(args["step"].clone());
+                    self.post(match step {
+                        Ok(step) => bae_ui::action::part_of(menu, step),
+                        Err(_) => menu,
+                    })
                 }
                 Some("save") => {
                     let path = self.save_target(&args["args"])?;

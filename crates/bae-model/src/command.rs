@@ -323,7 +323,7 @@ impl CommandRegistry {
         } else {
             author
         };
-        let label = cmd.info().title.clone();
+        let label = take_undo_label(&mut params).unwrap_or_else(|| cmd.info().title.clone());
         let group = take_undo_group(&mut params);
         let (output, event) = stage.transact(author, &label, |tx| {
             if let Some(group) = group {
@@ -344,6 +344,20 @@ pub const UNDO_GROUP: &str = "undo_group";
 pub fn take_undo_group(params: &mut serde_json::Value) -> Option<crate::UndoGroup> {
     let value = params.as_object_mut()?.remove(UNDO_GROUP)?;
     serde_json::from_value(value).ok()
+}
+
+/// The parameter (an English title) that names the undo step a command makes
+/// or begins, where the command's own title says less than what the user did
+/// ("Toggle Keyframes" for the first of the commands Alt+Shift+P runs). Not a
+/// parameter of the command itself.
+pub const UNDO_LABEL: &str = "undo_label";
+
+/// Removes [`UNDO_LABEL`] from `params`; the name it gives the step, if any.
+pub fn take_undo_label(params: &mut serde_json::Value) -> Option<String> {
+    match params.as_object_mut()?.remove(UNDO_LABEL)? {
+        serde_json::Value::String(name) if !name.is_empty() => Some(name),
+        _ => None,
+    }
 }
 
 /// The parameter (`true`) of a command BAE runs by itself (footage of an After

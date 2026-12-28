@@ -4945,30 +4945,37 @@ pub(crate) fn act(inv: &Invocation, cx: &mut PanelContext<'_>, session: &SharedS
             // AE's "Add and Reveal a New … Keyframe" (`only`): a key is added,
             // never removed, and only that property is shown.
             let only = inv.params.get("only").and_then(|v| v.as_bool()) == Some(true);
-            for (l, path) in &targets {
-                let kt = query::to_key_time(stage, path, now);
+            // The current time in each one's own, and whether it has a keyframe there.
+            let here = targets.iter().map(|(_, path)| {
+                let time = query::to_key_time(stage, path, now);
                 let spec = query::attr_spec(stage, path, attr);
-                match spec {
-                    Some(a) if a.keyframes.contains_key(&kt) && only => {}
-                    Some(a) if a.keyframes.contains_key(&kt) => {
-                        cx.invoke_with(
-                            "key.delete",
-                            json!({"keys": [KeyRef::new(path.clone(), attr, kt)]}),
-                        );
+                (time, spec.is_some_and(|a| a.keyframes.contains_key(&time)))
+            });
+            let here: Vec<(Time, bool)> = here.collect();
+            // AE 26.2.1: the layer selected first decides for all of them. With a
+            // keyframe here on it, the ones here go; without, each gets one that
+            // has none. One step, whatever they had.
+            let remove = !only && here.first().is_some_and(|(_, key)| *key);
+            let (mut keys, mut edits) = (Vec::new(), Vec::new());
+            for ((_, path), (time, key)) in targets.iter().zip(here) {
+                if key {
+                    if remove {
+                        keys.push(KeyRef::new(path.clone(), attr, time));
                     }
-                    Some(a) if a.is_animated() => {
-                        if let Some(v) = query::sample_attr(stage, path, attr, kt) {
-                            cx.invoke_with(
-                                "attr.set_at",
-                                json!({"path": path, "attr": attr, "time": kt, "value": v}),
-                            );
-                        }
-                    }
-                    _ => cx.invoke_with(
-                        "attr.set_animated",
-                        json!({"path": path, "attr": attr, "animated": true, "time": kt}),
-                    ),
+                } else if !remove && let Some(v) = query::sample_attr(stage, path, attr, time) {
+                    edits.push(json!({"path": path, "attr": attr, "time": time, "value": v}));
                 }
+            }
+            cx.one_step_named("Toggle Keyframes", |cx| {
+                if !keys.is_empty() {
+                    cx.invoke_with("key.delete", json!({ "keys": keys }));
+                }
+                if !edits.is_empty() {
+                    let params = json!({ "edits": edits, "auto_key": true });
+                    cx.invoke_with("attr.set_many", params);
+                }
+            });
+            for (l, _) in &targets {
                 let mut r = match s.reveal.get(l) {
                     Some(Reveal::Attrs(v)) if !only => v.clone(),
                     _ => Vec::new(),

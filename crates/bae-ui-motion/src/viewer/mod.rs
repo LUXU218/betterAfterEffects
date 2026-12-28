@@ -3376,11 +3376,13 @@ pub(crate) fn set_resolution(
         }
         i += 1;
     }
-    for c in comps {
-        if comp_steps(cx.stage, &c) != steps {
-            cx.invoke_with("comp.set_settings", json!({"comp": c, "resolution": steps}));
+    cx.one_step(|cx| {
+        for c in comps {
+            if comp_steps(cx.stage, &c) != steps {
+                cx.invoke_with("comp.set_settings", json!({"comp": c, "resolution": steps}));
+            }
         }
-    }
+    });
 }
 
 /// A layer's anchor point as AE draws it on a selected layer: a 4 pt ring

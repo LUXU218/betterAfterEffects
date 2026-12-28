@@ -210,6 +210,7 @@ impl H {
     }
 
     fn apply(&mut self, r: &PanelRequests) {
+        bae_ui::testing::assert_one_undo_step(&r.invocations);
         for inv in &r.invocations {
             let params = if inv.params.is_null() {
                 json!({})
@@ -234,7 +235,9 @@ impl H {
             &mut requests,
         );
         cx.focused = true;
-        assert!(tl.on_action(&inv, &mut cx), "{} not handled", inv.id);
+        // As the workbench does.
+        let done = cx.one_step_of(&inv, |cx| tl.on_action(&inv, cx));
+        assert!(done, "{} not handled", inv.id);
         requests
     }
 

@@ -75,9 +75,10 @@ impl HistoryLog {
         self.lock().next_label = Some(label.into());
     }
 
-    /// The next event is a step of undo group `group` (one of the commands of
-    /// a dialog's OK): it replaces the newest entry when that is of the same
-    /// group, so the dialog shows as one entry.
+    /// The next event is part of undo group `group` (one of the commands of a
+    /// dialog's OK, or of what the user did to several layers at once): it
+    /// joins the newest entry when that is of the same group, so what was done
+    /// once shows as one entry.
     pub fn group_next(&self, group: u64) {
         self.lock().next_group = Some(group);
     }
@@ -104,12 +105,10 @@ impl HistoryLog {
             inner.seq += 1;
             let seq = inner.seq;
             if let Some(last) = inner.entries.back_mut() {
+                // Called as Edit ▸ Undo calls it: by the step's first command.
                 last.seq = seq;
-                last.changes = event.changes.len();
+                last.changes += event.changes.len();
                 last.time = SystemTime::now();
-                if let Some(label) = label {
-                    last.label = label;
-                }
             }
             return;
         }

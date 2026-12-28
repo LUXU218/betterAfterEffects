@@ -822,7 +822,7 @@ impl Stage {
             }
         }
         if !inverse.is_empty() {
-            let mut entry = UndoEntry {
+            let entry = UndoEntry {
                 label: label.to_owned(),
                 edits: inverse.into_iter().rev().collect(),
                 group: group.map(|(g, _)| g),
@@ -838,8 +838,8 @@ impl Stage {
                 // first, then the earlier ones. The step keeps its name unless
                 // this transaction named it.
                 Some(last) if entry.group.is_some() && last.group == entry.group => {
-                    entry.edits.append(&mut last.edits);
-                    last.edits = entry.edits;
+                    // (In place: one click can be a command for each of hundreds of layers.)
+                    last.edits.splice(0..0, entry.edits);
                     if group.is_some_and(|(_, named)| named) {
                         last.label = entry.label;
                     }

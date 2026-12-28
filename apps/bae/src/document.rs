@@ -1217,16 +1217,17 @@ impl Document {
                 // The commands of a dialog's OK: one step (and one History entry).
                 let group_id = params[UNDO_GROUP].as_u64();
                 let group = bae_model::take_undo_group(&mut params);
-                // The variant's name ("New Solid") when one matches, else the title.
-                // It becomes the undo label (Edit > Undo) and the History entry.
+                // What the user did when the command says it; else the variant's name
+                // ("New Solid") when one matches, else the title. It becomes the undo
+                // label (Edit > Undo) and the History entry.
+                let named = bae_model::take_undo_label(&mut params);
                 let variants = self.variants.as_ref().map(|r| r.snapshot());
-                let text = variants
-                    .as_ref()
-                    .and_then(|v| {
+                let text = named.unwrap_or_else(|| {
+                    let variant = variants.as_ref().and_then(|v| {
                         bae_ui::action::variant_title(v.iter().map(|e| &**e.item()), id, &params)
-                    })
-                    .unwrap_or(&cmd.info().title)
-                    .to_owned();
+                    });
+                    variant.unwrap_or(&cmd.info().title).to_owned()
+                });
                 label(Some(&text));
                 if let (Some(log), Some(id), Some(_)) = (&self.history, group_id, group) {
                     log.group_next(id);

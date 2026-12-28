@@ -331,6 +331,51 @@ fn scripts_copy_paste_groups_sample_shapes_and_close_before_quitting() {
     assert!(!h.state().doc.is_dirty());
 }
 
+/// `app.executeCommand` between `beginUndoGroup` and `endUndoGroup` is undone
+/// with the rest (AE), whether the script has the app's window or a session.
+#[test]
+fn a_menu_command_a_script_runs_is_part_of_its_undo_step() {
+    use super::monkey::{difference, lines};
+    let dir = tempfile::tempdir().unwrap();
+    let mut h = desktop(dir.path());
+    let app = &h.state().app;
+    let actions = app.resource::<bae_ui::Actions>().unwrap().clone();
+    let desktop = app.resource::<bae_ui_motion::script_services::Desktop>();
+    desktop.unwrap().use_actions(move |inv| actions.send(inv));
+    run(
+        &mut h,
+        "var c = app.project.items.addComp('S', 200, 100, 1, 2, 25); \
+         c.layers.addSolid([1, 0, 0], 'a', 50, 50, 1); c.openInViewer();",
+    );
+    let source = r#"
+        app.beginUndoGroup("Both");
+        var layer = app.project.activeItem.layer(1);
+        layer.property("Opacity").setValue(50);
+        layer.selected = true;
+        app.executeCommand(app.findMenuCommandId("Fit to Comp"));
+        app.endUndoGroup();
+    "#;
+    for params in [
+        json!({"source": source, "interactive": true}),
+        json!({"source": source, "session": "main"}),
+    ] {
+        h.state_mut().doc.clear_undo();
+        let before = lines(h.state().stage());
+        run_with(&mut h, params);
+        settle(&mut h);
+        let layer = h.state().layers()[0].clone();
+        let stage = h.state().stage();
+        let scale =
+            query::attr_spec(stage, &layer, "transform:scale").and_then(|s| s.value.clone());
+        assert_eq!(scale, Some(bae_model::Value::Vec3([400.0, 200.0, 100.0])));
+        assert_eq!(h.state().doc.undo_state().0.as_deref(), Some("Both"));
+        h.state_mut().dispatch(Invocation::new(ids::UNDO));
+        settle(&mut h);
+        assert_eq!(difference(&before, &lines(h.state().stage())), None);
+        assert_eq!(h.state().doc.undo_state().0, None);
+    }
+}
+
 #[test]
 fn jsx_folder_settings_and_render_queue_use_application_state() {
     let dir = tempfile::tempdir().unwrap();

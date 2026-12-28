@@ -4,7 +4,7 @@ BAE 可以运行 After Effects 风格的脚本：用 JavaScript 写，对象模�
 
 - 脚本由 BAE 自己的 ExtendScript 引擎运行（`crates/bae-extendscript`），语言规则照 AE 用的 ExtendScript，`.jsxbin` 也能直接运行。
 - 脚本对工程的**每一次修改都是一个 BAE 命令**（`layer.create`、`attr.set_at`、`attr.set_animated`、`key.delete`、`effect.apply`……），和菜单、快捷键、MCP 工具执行的是同一批命令。
-- **一次运行 = 一个撤销步骤**：脚本做了多少修改，“编辑 ▸ 撤销”一次全部撤回。
+- **一次运行 = 一个撤销步骤**：脚本做了多少修改，“编辑 ▸ 撤销”一次全部撤回，`app.executeCommand` 运行的菜单命令也算在里面。
 
 代码在 `crates/bae-script`；菜单入口在 `crates/bae-ui-motion/src/scripts.rs`。
 

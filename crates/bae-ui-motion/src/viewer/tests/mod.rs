@@ -154,6 +154,7 @@ impl H {
 
     /// Run the commands a frame asked for (the shell does this between frames).
     fn apply(&mut self, r: &PanelRequests) {
+        bae_ui::testing::assert_one_undo_step(&r.invocations);
         for inv in &r.invocations {
             let params = if inv.params.is_null() {
                 json!({})
@@ -362,9 +363,10 @@ impl H {
             &mut requests,
         );
         cx.focused = true;
+        // As the workbench does.
+        let inv = Invocation::with_params(id, params);
         assert!(
-            self.viewer
-                .on_action(&Invocation::with_params(id, params), &mut cx),
+            cx.one_step_of(&inv, |cx| self.viewer.on_action(&inv, cx)),
             "{id}"
         );
         requests

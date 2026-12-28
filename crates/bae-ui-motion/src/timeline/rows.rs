@@ -1280,10 +1280,10 @@ impl TimelinePanel {
                     json!({"path": path, "attr": attr, "source": source}),
                 );
             } else {
-                cx.invoke_with(
-                    "attr.set_animated",
-                    json!({"path": path, "attr": attr, "animated": !animated, "time": key_now}),
-                );
+                // AE: one of several selected layers answers for all of them.
+                let peers = common::edit_peers(stage, session, path, attr);
+                let paths = std::iter::once(path).chain(&peers);
+                common::set_stopwatches(cx, paths, attr, !animated, now);
             }
         }
         let name_color = if spec.expression.is_some() {

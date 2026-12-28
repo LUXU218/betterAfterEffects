@@ -362,6 +362,7 @@ fn new_state<'a, 'e, 't>(
             ..ScriptReport::default()
         },
         undo: host::UndoRun::default(),
+        step: None,
         file: None,
     }
 }

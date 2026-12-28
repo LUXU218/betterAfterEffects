@@ -151,11 +151,13 @@ pub(crate) fn publish_media(
     session: &SharedSession,
     layers: &[PrimPath],
 ) {
-    for layer in addable_media(cx.stage, layers) {
-        if let Some(comp) = bae_motion::essential::comp_of(cx.stage, &layer) {
-            publish(cx, session, &comp, &layer, essential::MEDIA, "", None);
+    cx.one_step(|cx| {
+        for layer in addable_media(cx.stage, layers) {
+            if let Some(comp) = bae_motion::essential::comp_of(cx.stage, &layer) {
+                publish(cx, session, &comp, &layer, essential::MEDIA, "", None);
+            }
         }
-    }
+    });
     cx.open_panel(ID);
 }
 

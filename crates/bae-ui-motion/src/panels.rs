@@ -288,13 +288,8 @@ fn prop_row(
                 common::goto(ui, left + PROP_STOPWATCH);
                 let mut on = spec.is_animated();
                 if widgets::stopwatch_for(ui, &mut on, tr(label)).clicked() {
-                    for p in std::iter::once(path).chain(also) {
-                        cx.invoke_with(
-                            "attr.set_animated",
-                            json!({"path": p, "attr": attr, "animated": !spec.is_animated(),
-                                "time": query::to_key_time(stage, p, now)}),
-                        );
-                    }
+                    let paths = std::iter::once(path).chain(also);
+                    common::set_stopwatches(cx, paths, attr, !spec.is_animated(), now);
                 }
             }
             common::goto(ui, left + PROP_NAME);

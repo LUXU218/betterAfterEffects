@@ -1161,6 +1161,35 @@ pub(crate) fn apply_edit_with(
     }
 }
 
+/// A click on the stopwatch of `attr` for every one of `paths`: on, a first
+/// keyframe now; off, no keyframes. One undo step, called as AE calls it.
+pub(crate) fn set_stopwatches<'p>(
+    cx: &mut PanelContext<'_>,
+    paths: impl IntoIterator<Item = &'p PrimPath>,
+    attr: &str,
+    on: bool,
+    now: Time,
+) {
+    let stage = cx.stage;
+    cx.one_step_named(stopwatch_step(on), |cx| {
+        for p in paths {
+            let time = query::to_key_time(stage, p, now);
+            cx.invoke_with(
+                "attr.set_animated",
+                json!({"path": p, "attr": attr, "animated": on, "time": time}),
+            );
+        }
+    });
+}
+
+/// What AE calls the step a stopwatch makes (26.2.1).
+pub(crate) fn stopwatch_step(on: bool) -> &'static str {
+    match on {
+        true => "Enable Stop Watch(es)",
+        false => "Disable Stop Watch(es)",
+    }
+}
+
 /// The same property as `attr` of `path` elsewhere in the selection, which an
 /// edit of it changes too (AE): on the other selected layers when `path`'s
 /// layer is one of several selected, and the same property selected on other

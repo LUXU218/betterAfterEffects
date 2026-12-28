@@ -67,6 +67,7 @@ mod menus;
 mod menus_over_panels;
 mod modal_text_edit;
 mod monkey;
+mod one_undo;
 mod panel_parity;
 mod plugin_waits;
 mod preference_controls;
@@ -251,6 +252,8 @@ pub(crate) struct Gui {
     pub dispatched: Vec<Invocation>,
     /// Document outcomes of model commands: `(id, outcome)`.
     pub outcomes: Vec<(String, String)>,
+    /// As the shell's.
+    step_notice: crate::ui::step_notice::StepNotice,
     /// The merge dialog's preview being worked out (as the shell's).
     merge_preview: Option<crate::collab::MergeJob>,
     /// Quit went through (the window would close).
@@ -314,6 +317,7 @@ impl Gui {
             themed: false,
             dispatched: Vec::new(),
             outcomes: Vec::new(),
+            step_notice: Default::default(),
             merge_preview: None,
             quit: false,
             alerts: false,
@@ -538,7 +542,8 @@ impl Gui {
                         // What the step tells its author (a take-over, a
                         // hidden edit), else nothing.
                         let notes = self.doc.take_edit_notes();
-                        self.status.notice = crate::ui::edit_notice(self.doc.stage(), &notes);
+                        let text = crate::ui::edit_notice(self.doc.stage(), &notes);
+                        self.status.notice = self.step_notice.after(&inv, None).unwrap_or(text);
                         self.status.notice_action = crate::ui::edit_notice_action(
                             self.doc.stage(),
                             &notes,
@@ -555,7 +560,9 @@ impl Gui {
                     }
                     Outcome::ReadOnly => "read-only".to_owned(),
                     Outcome::Failed(error) => {
-                        self.status.notice = crate::ui::failure_notice(&error);
+                        let failure = Some(crate::ui::failure_notice(&error));
+                        let text = self.step_notice.after(&inv, failure);
+                        self.status.notice = text.unwrap_or_default();
                         self.status.notice_action = None;
                         format!("failed: {error}")
                     }
