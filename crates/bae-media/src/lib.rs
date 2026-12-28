@@ -77,6 +77,7 @@ pub mod psd;
 pub mod quicktime;
 pub mod sequence;
 mod share;
+pub mod small;
 mod source;
 mod staging;
 pub mod still;
