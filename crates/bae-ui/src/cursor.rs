@@ -309,7 +309,8 @@ fn draw(shape: Shape, scale: f32) -> CustomCursorImage {
                             }
                             let at = y as usize * w + x as usize;
                             let away = ((dx * dx + dy * dy) as f32).sqrt();
-                            outline[at] = outline[at].max(m * covered(away, wide));
+                            // (From the pixel's middle; the outline begins at its edge.)
+                            outline[at] = outline[at].max(m * covered(away, 0.5 + wide));
                             if (dx, dy) == (0, 0) {
                                 inside[at] = inside[at].max(m);
                             }
@@ -397,6 +398,44 @@ mod tests {
         }
     }
 
+    /// White never lies on the ground itself: on a white picture a pointer is its outline.
+    #[test]
+    fn every_icon_has_a_whole_outline_at_every_scale() {
+        use Icon::*;
+        let icons = [
+            Hand,
+            Zoom,
+            Rotate,
+            PanBehind,
+            Pen,
+            PenAdd,
+            PenDelete,
+            PenConvert,
+            MaskFeather,
+            Orbit,
+            PanCamera,
+            Dolly,
+        ];
+        for icon in icons {
+            for scale in [1.0, 1.25, 1.5, 2.0, 2.5, 4.0] {
+                let hot = vec2(8.0, 8.0);
+                let mark = None;
+                let p = draw(Shape::Icon { icon, hot, mark }, scale);
+                let w = usize::from(p.size[0]);
+                let pixels = p.rgba.as_chunks::<4>().0;
+                let mut white = 0;
+                for (i, _) in (pixels.iter().enumerate()).filter(|(_, c)| c[0] > 200 && c[3] > 240)
+                {
+                    white += 1;
+                    for beside in [i - 1, i + 1, i - w, i + w] {
+                        assert!(pixels[beside][3] > 230, "{icon:?} at {scale}");
+                    }
+                }
+                assert!(white > 5, "{icon:?} at {scale}");
+            }
+        }
+    }
+
     #[test]
     fn the_last_pointer_of_a_pass_is_shown_and_a_picture_is_made_once() {
         let ctx = Context::default();
@@ -469,5 +508,24 @@ mod tests {
         let [x, y] = p.hotspot.map(usize::from);
         assert!(alpha(&p, x + 100, y) > 200 && alpha(&p, x - 100, y) > 200);
         assert!(alpha(&p, x, y) == 0 && alpha(&p, x + 95, y) == 0);
+    }
+
+    #[test]
+    fn dump() {
+        use Icon::*;
+        let c = Vec2::splat(8.0);
+        let pen = Some(Mark::Circle(vec2(9.0, 12.0)));
+        let sign = |s| Some(Mark::Sign(s, Vec2::ZERO));
+        let icons = [(Hand, c, None), (Zoom, vec2(6.67, 6.67), sign(Sign::Plus)), (Zoom, vec2(6.67, 6.67), sign(Sign::Minus)), (Rotate, c, None), (PanBehind, c, None),
+            (Pen, vec2(2.0, 14.8), None), (Pen, vec2(2.0, 14.8), pen), (PenAdd, vec2(2.0, 11.6), None), (PenDelete, vec2(2.0, 11.6), None),
+            (PenConvert, vec2(2.0, 11.6), None), (MaskFeather, vec2(2.0, 11.6), None), (Orbit, c, None), (PanCamera, c, None), (Dolly, c, None)];
+        std::fs::create_dir_all("/tmp/looks").unwrap();
+        for (i, (icon, hot, mark)) in icons.into_iter().enumerate() {
+            for scale in [1.0_f32, 1.5, 2.0, 2.5] {
+                let p = draw(Shape::Icon { icon, hot, mark }, scale);
+                let name = format!("/tmp/looks/{i:02}_{icon:?}_{scale}_{}x{}_{}_{}.rgba", p.size[0], p.size[1], p.hotspot[0], p.hotspot[1]);
+                std::fs::write(name, &p.rgba[..]).unwrap();
+            }
+        }
     }
 }

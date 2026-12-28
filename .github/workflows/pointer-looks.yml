@@ -1,0 +1,40 @@
+name: pointer looks
+on: { push: { branches: ['tmp/linux-pointer-looks-*'] } }
+permissions: { contents: write }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_DEV_DEBUG: '0' }
+jobs:
+  looks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install || rustup show
+      - run: sudo apt-get update -q && sudo apt-get install -y -q libasound2-dev libfontconfig1-dev pkg-config
+      - uses: Swatinem/rust-cache@v2.9.3
+        with: { shared-key: shell-linux, save-if: false }
+      - shell: bash
+        run: cargo test --locked --no-fail-fast -p bae-ui --lib -- cursor 2>&1 | tee all.txt
+      - if: always()
+        run: |
+          pip install pillow --quiet --break-system-packages || pip install pillow --quiet
+          python3 - <<'E'
+          import glob,re
+          from PIL import Image,ImageDraw
+          fs=sorted(glob.glob('/tmp/looks/*.rgba')); rows=sorted({f.split('/')[-1].split('_')[0] for f in fs}); T=5
+          all_=Image.new('RGB',(4*430,len(rows)*235),(90,90,90))
+          for f in fs:
+              i,icon,sc,wh,hx,hy=f.split('/')[-1][:-5].split('_'); w,h=map(int,wh.split('x')); t=max(1,int(T*2/float(sc)/1.0)) if False else {1.0:6,1.5:4,2.0:3,2.5:2}[float(sc)]
+              im=Image.frombytes('RGBA',(w,h),open(f,'rb').read()); x=[1.0,1.5,2.0,2.5].index(float(sc))*430+4; y=rows.index(i)*235+16
+              ImageDraw.Draw(all_).text((x,y-14),f'{i} {icon} x{sc} {w}x{h}',fill=(255,255,255))
+              for k,g in enumerate((255,128,0)):
+                  b=Image.new('RGBA',(w,h),(g,g,g,255)); b.alpha_composite(im); b=b.convert('RGB').resize((w*t,h*t),Image.NEAREST); ImageDraw.Draw(b).rectangle((int(hx)*t,int(hy)*t,int(hx)*t+t-1,int(hy)*t+t-1),outline=(255,0,0)); all_.paste(b,(x+k*(w*t+4),y))
+          all_.save('looks.png')
+          E
+          grep -aE '^(error|warning)|^ *-->|^test |panicked|^test result' all.txt | tail -60 > result.txt; echo "${{ job.status }}" >> result.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'looks-1', path: looks.png, retention-days: 5 }
+      - if: always()
+        run: |
+          git config user.name ci; git config user.email ci@users.noreply.github.com
+          git reset -q --hard; git checkout -q --orphan r; git rm -rfq --cached . ; git add -f result.txt; git commit -qm result; git push -qf origin HEAD:refs/heads/tmp/linux-pointer-looks-1-result
