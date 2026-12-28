@@ -1,7 +1,9 @@
 //! Lays a piece of a reference picture over another picture: all of its pixels at once,
 //! from a small copy to the largest, so that also what is plain, or full of lines that
 //! run one way, is held by all there is around it. It is done by tiles: those that do not
-//! fit (something passes in front, something shines) count for little.
+//! fit (something passes in front, something shines) count for little. What is broad and
+//! soft in a picture is taken out before: light that slides over a surface would take the
+//! piece along.
 //!
 //! Points are in pixels of the pictures' layer; a pixel's middle is at a half.
 
@@ -23,6 +25,12 @@ const FINE: f64 = 160.0;
 const COARSE: f64 = 24.0;
 /// Tiles across, at most.
 const TILES: usize = 8;
+/// What is broader than about so many pixels of a copy is taken out of it.
+const BROAD: usize = 5;
+/// Contrast that is no more than noise.
+const NOISE: f32 = 0.03;
+/// What goes so many of the pixels it is looked at with elsewhere by itself slides.
+const SLIDES: f64 = 0.7;
 
 /// Where `p` is by `warp`.
 pub fn point(warp: &DMat3, p: DVec2) -> DVec2 {
@@ -41,6 +49,36 @@ fn around(warp: &DMat3, p: DVec2) -> DMat2 {
 /// How much larger `warp` makes what is around `p`.
 pub fn growth(warp: &DMat3, p: DVec2) -> f64 {
     around(warp, p).determinant().abs().sqrt()
+}
+
+/// Averaged over the `BROAD` pixels to every side, twice; past the edge it goes on as at the
+/// edge.
+fn soft(mut light: Vec<f32>, [w, h]: [usize; 2]) -> Vec<f32> {
+    let part = 1.0 / (2 * BROAD + 1) as f32;
+    let mut half = vec![0.0; w * h];
+    for _ in 0..2 {
+        for (from, to) in light.chunks_exact(w).zip(half.chunks_exact_mut(w)) {
+            let at = |x: usize| from[x.min(w - 1)];
+            let mut sum = BROAD as f32 * from[0] + (0..=BROAD).map(at).sum::<f32>();
+            for (x, to) in to.iter_mut().enumerate() {
+                *to = sum * part;
+                sum += at(x + BROAD + 1) - from[x.saturating_sub(BROAD)];
+            }
+        }
+        let row = |y: usize| &half[y.min(h - 1) * w..][..w];
+        let mut sums: Vec<f32> = row(0).iter().map(|v| BROAD as f32 * v).collect();
+        for y in 0..=BROAD {
+            sums.iter_mut().zip(row(y)).for_each(|(sum, v)| *sum += v);
+        }
+        for (y, to) in light.chunks_exact_mut(w).enumerate() {
+            let ends = row(y + BROAD + 1).iter().zip(row(y.saturating_sub(BROAD)));
+            for ((to, sum), (comes, goes)) in to.iter_mut().zip(&mut sums).zip(ends) {
+                *to = *sum * part;
+                *sum += comes - goes;
+            }
+        }
+    }
+    light
 }
 
 /// Brightness, row by row.
@@ -86,6 +124,18 @@ impl Copy {
         let size = [w, h];
         Some(Self { size, light })
     }
+
+    /// How much brighter each pixel is than what is around it, by how much that varies.
+    fn details(mut self) -> Self {
+        let squares = self.light.iter().map(|v| v * v).collect();
+        let mean = soft(self.light.clone(), self.size);
+        let around = mean.into_iter().zip(soft(squares, self.size));
+        for (v, (mean, square)) in self.light.iter_mut().zip(around) {
+            let varies = (square - mean * mean).max(0.0).sqrt();
+            *v = ((*v - mean) / (varies + NOISE)).clamp(-3.0, 3.0);
+        }
+        self
+    }
 }
 
 /// A part of a picture, and smaller and smaller copies of it.
@@ -98,10 +148,11 @@ pub struct Picture {
 
 impl Picture {
     /// `light` row by row, its first pixel at `corner`, each `pixel` wide.
-    pub fn new(corner: DVec2, pixel: f64, size: [usize; 2], light: Vec<f32>) -> Option<Self> {
+    pub fn new(corner: DVec2, pixel: f64, size: [usize; 2], mut light: Vec<f32>) -> Option<Self> {
         if size[0] < 2 || size[1] < 2 || light.len() < size[0] * size[1] {
             return None;
         }
+        light.truncate(size[0] * size[1]);
         let mut copies = vec![Copy { size, light }];
         while let Some(next) = copies.last().and_then(Copy::halved) {
             copies.push(next);
@@ -109,7 +160,7 @@ impl Picture {
         Some(Self {
             corner,
             pixel,
-            copies,
+            copies: copies.into_iter().map(Copy::details).collect(),
         })
     }
 
@@ -135,6 +186,21 @@ const MOST: usize = 8;
 
 /// Parts of a piece, a bit for each of 8 by 8.
 pub type Cells = u64;
+
+/// Those with three or more of `cells` among the eight around them.
+fn beside(cells: Cells) -> Cells {
+    const FIRST: Cells = 0x0101_0101_0101_0101;
+    let sides = |c: Cells| [(c & !FIRST) >> 1, (c & !(FIRST << 7)) << 1];
+    let (above, below) = (cells << 8, cells >> 8);
+    let around = [sides(cells), sides(above), sides(below), [above, below]];
+    let (mut one, mut two, mut three) = (0, 0, 0);
+    for c in around.into_iter().flatten() {
+        three |= two & c;
+        two |= one & c;
+        one |= c;
+    }
+    three
+}
 
 /// What is known of a tile before anything is laid over it.
 struct Tile {
@@ -175,8 +241,8 @@ pub struct Fit {
     pub alike: f64,
     /// The share of the tiles that do.
     pub share: f64,
-    /// Where they do not; `None` where that is most of it.
-    pub unfit: Option<Cells>,
+    /// Where they do so well.
+    pub firm: Cells,
 }
 
 impl Level {
@@ -340,7 +406,7 @@ impl Level {
             let (copy, to) = picture.copy(self.wide * growth);
             let seen = self.lay(copy, to * warp);
             let parts = self.weigh(&seen)?;
-            found = Some((parts.alike, parts.share, parts.unfit));
+            found = Some((parts.alike, parts.share, parts.firm));
             // The step: the normal equations of the slopes, brightness and contrast
             // taken out.
             let (mut j, mut jt, mut ji) = ([0.0; MOST], [0.0; MOST], [0.0; MOST]);
@@ -378,12 +444,12 @@ impl Level {
                 break;
             }
         }
-        let (alike, share, unfit) = found?;
+        let (alike, share, firm) = found?;
         Some(Fit {
             warp,
             alike,
             share,
-            unfit,
+            firm,
         })
     }
 
@@ -459,11 +525,10 @@ impl Level {
             })
             .collect();
         let (mut all, mut good) = (0, 0);
-        let (mut unfit, mut fits) = (0, 0);
+        let mut firm = 0;
         for ((v, w), tile) in varied.iter().zip(&weights).zip(&self.tiles) {
-            match *w > 0.4 {
-                true => fits += 1,
-                false => unfit |= tile.cells,
+            if *w > 0.6 {
+                firm |= tile.cells;
             }
             // (Of those outside the picture nothing is known.)
             if v.is_some_and(|v| v[0] > 0.15 * usual) {
@@ -494,9 +559,33 @@ impl Level {
             t,
             i,
             count,
-            unfit: (10 * fits >= 3 * weights.len()).then_some(unfit),
+            firm,
             weights,
         })
+    }
+
+    /// How far `tile` by itself would go from where the whole piece puts it, in pixels of
+    /// this copy.
+    fn slides(&self, tile: &Tile, laid: &Laid) -> f64 {
+        let n = (tile.to - tile.from) as f64;
+        let (t, i) = (tile.t / n, f64::from(laid.i) / n);
+        let gain = (tile.tt - t * tile.t).max(1e-9) / (f64::from(laid.ii) - i * i * n).max(1e-9);
+        let of = |a: usize| {
+            let (j, ji) = (tile.j[a], f64::from(laid.ji[a]));
+            gain.sqrt() * (ji - i * j) - (tile.jt[a] - t * j)
+        };
+        let slope = |a: usize, b: usize| tile.jj[a][b] - tile.j[a] * tile.j[b] / n;
+        let e = DVec2::new(of(0), of(1));
+        let [xx, xy, yy] = [slope(0, 0), slope(1, 0), slope(1, 1)];
+        let all = (xx + yy).max(1e-9);
+        let weaker = 0.5 * (all - ((xx - yy).powi(2) + 4.0 * xy * xy).sqrt());
+        let both = xx * yy - xy * xy;
+        // Along a line it cannot tell.
+        let far = match weaker < 0.05 * all {
+            true => e / all,
+            false => DVec2::new(yy * e.x - xy * e.y, xx * e.y - xy * e.x) / both,
+        };
+        far.length() * self.unit / self.wide
     }
 
     /// How much alike the piece and what lies under it are, all of it.
@@ -541,7 +630,7 @@ struct Weighed {
     gain: f64,
     alike: f64,
     share: f64,
-    unfit: Option<Cells>,
+    firm: Cells,
 }
 
 /// `h` x = `e` for the first `n`, `h` symmetric with its lower half filled in (Cholesky).
@@ -607,6 +696,37 @@ impl Row {
     }
 }
 
+/// The parts of what is inside `outline` in `before` that `warp` does not take to where they
+/// are in `after`: what is there is something else, or slides by itself, which is something
+/// in front when it is a whole region. `None` where hardly anything is left.
+pub fn strayed(
+    before: &Picture,
+    outline: &[DVec2],
+    after: &Picture,
+    warp: &DMat3,
+) -> Option<Cells> {
+    let (lo, hi) = bounds(outline);
+    let wide = 2.0 * ((hi - lo).max_element() / FINE).max(1.0);
+    let level = Level::new(before, (outline, 0), wide, Freedom::Move)?;
+    let (copy, to) = after.copy(wide * growth(warp, level.middle));
+    let laid = level.lay(copy, to * *warp);
+    let found = level.weigh(&laid).filter(|found| found.alike > 0.8)?;
+    let (mut fits, mut other, mut slides) = (0, 0, 0);
+    for ((tile, laid), weight) in level.tiles.iter().zip(&laid).zip(&found.weights) {
+        match *weight > 0.4 {
+            true => fits += 1,
+            false => other |= tile.cells,
+        }
+        if level.slides(tile, laid) > SLIDES {
+            slides |= tile.cells;
+        }
+    }
+    let odd = other | slides;
+    let front = other | (odd & beside(odd));
+    // The part at the edge of what comes in from the side goes with it.
+    (10 * fits >= 3 * level.tiles.len()).then_some(front | beside(front))
+}
+
 /// A piece of a picture, to be found in others.
 pub struct Piece {
     /// From small to large.
@@ -667,11 +787,19 @@ impl Piece {
         best.1
     }
 
-    /// Lays it over `picture`, from `guess` on.
-    pub fn align(&self, picture: &Picture, guess: DMat3) -> Option<Fit> {
+    /// The parts there are of it.
+    pub fn cells(&self) -> Cells {
+        let largest = self.levels.last();
+        largest.map_or(0, |l| l.tiles.iter().fold(0, |all, tile| all | tile.cells))
+    }
+
+    /// Lays it over `picture`, from `guess` on; where that is close already, its small
+    /// copies are not needed.
+    pub fn align(&self, picture: &Picture, guess: DMat3, close: bool) -> Option<Fit> {
         let mut fit = None;
         let mut warp = guess;
-        for (i, level) in self.levels.iter().enumerate() {
+        let skipped = usize::from(close) * self.levels.len().saturating_sub(2);
+        for (i, level) in self.levels.iter().enumerate().skip(skipped) {
             let rounds = if i + 1 < self.levels.len() { 8 } else { 5 };
             let found = level.fit(picture, warp, rounds)?;
             warp = found.warp;

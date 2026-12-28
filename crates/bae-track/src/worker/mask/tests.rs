@@ -178,6 +178,39 @@ fn what_changes_slowly_is_not_lost() {
     }
 }
 
+/// Broad light that runs the other way over a surface with little on it, and is far stronger
+/// than that, does not take the mask along.
+#[test]
+fn light_that_slides_over_it_does_not_take_it_along() {
+    let path = rectangle([60.0, 45.0]);
+    let shown = |n: i32| {
+        let n = f64::from(n);
+        let real = DMat3::from_translation(DVec2::new(1.5 * n, -0.4 * n));
+        let pixels = (0..320 * 280).map(|i| {
+            let p = DVec2::new((i % 320) as f64 + 0.5, (i / 320) as f64 + 0.5)
+                - DVec2::new(150.0, 130.0);
+            let own = p - DVec2::new(1.5 * n, -0.4 * n);
+            let wave = std::f64::consts::TAU / 90.0 * DVec2::new(p.x + 2.0 * n, p.y - 0.6 * n);
+            let shine = 0.2 * (wave.x + 1.0).sin() * (wave.y / 1.4).cos();
+            (0.225 + 0.5 * light(own * 1.2 + DVec2::new(60.0, -60.0)) + shine) as f32
+        });
+        let size = [320, 280];
+        let picture = Picture::new(DVec2::new(-150.0, -130.0), 1.0, size, pixels.collect());
+        (real, picture.unwrap())
+    };
+    let mut mask = Followed::new(&path, Freedom::Scale, shown(0).1).unwrap();
+    for n in 1..=40 {
+        let (real, picture) = shown(n);
+        let place = mask.follow(Some(picture));
+        let off = off(&place.moved, &real, &path);
+        assert!(
+            off < 1.0 && place.sure > 0.0,
+            "frame {n}: {off}, sure {}",
+            place.sure
+        );
+    }
+}
+
 /// It is followed as long as a good part of it is in the picture.
 #[test]
 fn a_mask_leaves_the_picture() {
