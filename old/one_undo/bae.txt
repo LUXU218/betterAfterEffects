@@ -1,0 +1,14 @@
+2026-12-28T03:24:15.453438Z  INFO bae::startup: BAE 0.2.6 (x86_64-windows, release)
+2026-12-28T03:24:15.455317Z  INFO bae_aex: AE plug-ins: 0 effects
+2026-12-28T03:24:15.460128Z  INFO bae::cep: CEP extension folders ["D:\\a\\betterAfterEffects\\keep\\old\\one_undo\\home\\data\\CEP/extensions"], PlayerDebugMode off
+2026-12-28T03:24:15.460369Z  INFO bae_ui::theme: UI fonts: Segoe UI, Microsoft YaHei UI, Yu Gothic UI, Malgun Gothic, Segoe UI Symbol, Segoe UI, Microsoft YaHei UI (5.3 ms)
+2026-12-28T03:24:15.461576Z  INFO bae_agent::http: MCP endpoint on http://127.0.0.1:55094/mcp
+2026-12-28T03:24:15.461623Z  INFO bae::agent_host: MCP endpoint on http://127.0.0.1:55094/mcp
+2026-12-28T03:24:15.583290Z  INFO bae_gpu::context: GPU device created adapter=Microsoft Basic Render Driver backend=Dx12 device_type=Cpu driver=10.0.26100.33648
+2026-12-28T03:24:15.587236Z  INFO bae::shell: window surface: Bgra8Unorm, Mailbox
+2026-12-28T03:24:15.588466Z  WARN bae_ui_motion::session: Audio output unavailable error=Audio output device unavailable
+2026-12-28T03:24:15.589794Z  WARN bae_vector::render: vector shapes and text are rasterized on the CPU (adapter "Microsoft Basic Render Driver" is Cpu)
+2026-12-28T03:24:15.592910Z  INFO bae: the names of 262 fonts read in 2µs
+2026-12-28T03:24:36.392106Z  INFO bae_gpu::warm_up: warm-up done in 21s (audio output 1ms, fonts 3ms, font names 416µs, vector renderer 7µs, built-in script panels 34ms, compositor (text and shapes) 2s, vertical text 521µs, compositor 15s, expressions 6ms, Photoshop decoder 116µs, Windows movie decoders 23ms, render queue templates 106µs, Lumetri Scopes 1s, media browser thumbnails 264µs, footage focus watcher 110µs, import format registry 300ns, script prelude 6µs, animation preset directory 563µs, AE plug-in frames 885ms, conformed audio and media index 81µs, disk preview cache 225µs, compositor (blend modes) 2µs, motion tracker 542ms, vision sequence renderer 3µs, content-aware fill target 40µs, agent frames 639ms)
+2026-12-28T03:24:38.430730Z  INFO bae_agent::server: agent paste-keys connected (any-layer permission)
+2026-12-28T03:24:58.706340Z  INFO bae::shell: motion.toggle_key: Select a layer first.

@@ -1,0 +1,50 @@
+### now target\release\bae.exe
+== one_undo: 1
+not as it should be: one_undo
+RESULT ok  Alt+Shift+P: none of the three has it to begin with (0 0 0)
+RESULT BAD Alt+Shift+P: all three have it (0 0 0)
+RESULT ok  a click on one stopwatch: none of the three has it to begin with (0 0 0)
+RESULT BAD a click on one stopwatch: all three have it (0 1 0)
+RESULT ok  Layer, Track Matte, Alpha Matte: none of the three has it to begin with (0 0 0)
+RESULT BAD Layer, Track Matte, Alpha Matte: all three have it (0 0 0)
+RESULT failed: 3
+prepared after 36 s
+window -8 -8 1928 1040 in front: True
+scene: {"changed":["/comps","/comps/KEYS","/comps/KEYS/layers","/comps/KEYS/layers/Under","/assets","/assets/solids","/assets/solids/Under","/comps/KEYS/layers/Three","/assets/solids/Three","/comps/KEYS/laye
+the window follows after [2.4, 2.25, 2.37] s
+setup: {"changed":[],"ok":true,"output":{"error":"TypeError at line 2: null is not an object","name":"script","result":null},"sublayers":[]}
+RESULT ok  Alt+Shift+P: none of the three has it to begin with (0 0 0)
+RESULT BAD Alt+Shift+P: all three have it (0 0 0)
+setup: {"changed":[],"ok":true,"output":{"error":"TypeError at line 2: null is not an object","name":"script","result":null},"sublayers":[]}
+RESULT ok  a click on one stopwatch: none of the three has it to begin with (0 0 0)
+RESULT BAD a click on one stopwatch: all three have it (0 1 0)
+setup: {"changed":[],"ok":true,"output":{"error":"TypeError at line 2: null is not an object","name":"script","result":null},"sublayers":[]}
+RESULT ok  Layer, Track Matte, Alpha Matte: none of the three has it to begin with (0 0 0)
+RESULT BAD Layer, Track Matte, Alpha Matte: all three have it (0 0 0)
+RESULT failed: 3
+took 143 s
+### old D:\a\betterAfterEffects\old\bae.exe
+== one_undo: 1
+not as it should be: one_undo
+RESULT ok  Alt+Shift+P: none of the three has it to begin with (0 0 0)
+RESULT BAD Alt+Shift+P: all three have it (0 0 0)
+RESULT ok  a click on one stopwatch: none of the three has it to begin with (0 0 0)
+RESULT BAD a click on one stopwatch: all three have it (0 1 0)
+RESULT ok  Layer, Track Matte, Alpha Matte: none of the three has it to begin with (0 0 0)
+RESULT BAD Layer, Track Matte, Alpha Matte: all three have it (0 0 0)
+RESULT failed: 3
+prepared after 21 s
+window -8 -8 1928 1040 in front: True
+scene: {"changed":["/comps","/comps/KEYS","/comps/KEYS/layers","/comps/KEYS/layers/Under","/assets","/assets/solids","/assets/solids/Under","/comps/KEYS/layers/Three","/assets/solids/Three","/comps/KEYS/laye
+the window follows after [2.48, 2.44, 2.47] s
+setup: {"changed":[],"ok":true,"output":{"error":"TypeError at line 2: null is not an object","name":"script","result":null},"sublayers":[]}
+RESULT ok  Alt+Shift+P: none of the three has it to begin with (0 0 0)
+RESULT BAD Alt+Shift+P: all three have it (0 0 0)
+setup: {"changed":[],"ok":true,"output":{"error":"TypeError at line 2: null is not an object","name":"script","result":null},"sublayers":[]}
+RESULT ok  a click on one stopwatch: none of the three has it to begin with (0 0 0)
+RESULT BAD a click on one stopwatch: all three have it (0 1 0)
+setup: {"changed":[],"ok":true,"output":{"error":"TypeError at line 2: null is not an object","name":"script","result":null},"sublayers":[]}
+RESULT ok  Layer, Track Matte, Alpha Matte: none of the three has it to begin with (0 0 0)
+RESULT BAD Layer, Track Matte, Alpha Matte: all three have it (0 0 0)
+RESULT failed: 3
+took 127 s

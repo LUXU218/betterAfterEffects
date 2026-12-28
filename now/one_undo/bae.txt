@@ -1,0 +1,15 @@
+2026-12-28T03:21:52.568205Z  INFO bae_shell::startup: BAE 0.2.5 (x86_64-windows, release)
+2026-12-28T03:21:52.569027Z  WARN bae_plugin::native: Plugin bae-aex-runner.exe could not be loaded and is disabled: cannot start the plug-in runner: it is not there
+2026-12-28T03:21:52.678119Z  WARN bae_ui_motion::session: Audio output unavailable error=Audio output device unavailable
+2026-12-28T03:21:52.681057Z  INFO bae_shell::cep: CEP extension folders ["D:\\a\\betterAfterEffects\\keep\\now\\one_undo\\home\\data\\CEP/extensions"], PlayerDebugMode off
+2026-12-28T03:21:52.682334Z  INFO bae_agent::http: MCP endpoint on http://127.0.0.1:54793/mcp
+2026-12-28T03:21:52.682382Z  INFO bae_shell::agent_host: MCP endpoint on http://127.0.0.1:54793/mcp
+2026-12-28T03:21:53.620239Z  INFO bae_gpu::context: GPU device created adapter=Microsoft Basic Render Driver backend=Dx12 device_type=Cpu driver=10.0.26100.33648
+2026-12-28T03:21:53.642213Z  INFO bae_shell::shell: window surface: Bgra8Unorm, Mailbox
+2026-12-28T03:21:53.775854Z  INFO bae_ui::theme: UI fonts: Segoe UI, Microsoft YaHei UI, Yu Gothic UI, Malgun Gothic, Segoe UI Symbol, Segoe UI, Microsoft YaHei UI (1099.5 ms)
+2026-12-28T03:21:58.475541Z  WARN bae_vector::render: vector shapes and text are rasterized on the CPU (adapter "Microsoft Basic Render Driver" is Cpu)
+2026-12-28T03:21:59.082573Z  INFO bae_shell: the names of 262 fonts read in 4µs
+2026-12-28T03:22:29.752989Z  INFO bae_gpu::warm_up: warm-up done in 36s (audio output 70µs, fonts 5s, font names 67µs, vector renderer 1µs, built-in script panels 30ms, compositor (text and shapes) 2s, vertical text 5ms, compositor 17s, expressions 5ms, Photoshop decoder 119µs, Windows movie decoders 580ms, render queue templates 58µs, Lumetri Scopes 1s, media browser thumbnails 78µs, footage focus watcher 37µs, import format registry 42µs, script prelude 6µs, animation preset directory 54µs, AE plug-in frames 1s, conformed audio and media index 87µs, disk preview cache 171µs, compositor (blend modes) 2µs, motion tracker 8s, vision sequence renderer 7µs, content-aware fill target 85µs, agent frames 901ms)
+2026-12-28T03:22:32.084431Z  INFO bae_agent::server: agent paste-keys connected (any-layer permission)
+2026-12-28T03:22:51.440638Z  INFO bae_shell::shell: motion.toggle_key: Select a layer first.
+2026-12-28T03:22:53.943956Z  INFO bae_shell::shell: the window was drawn 221 times in 60 s without input: bae/src/ui/workspace.rs:1383 131×, bae/src/shell/mod.rs:1399 50×, once more 48×, bae/src/shell/mod.rs:5670 45×, egui-0.36.2/src/containers/tooltip.rs:374 20×
