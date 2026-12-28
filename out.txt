@@ -1,0 +1,700 @@
+        "Animate Text",
+    ),
+    "motion.anim.animate_text {\"property\":\"stroke_hue\"}": Some(
+        "Animate Text",
+    ),
+    "motion.anim.animate_text {\"property\":\"stroke_opacity\"}": Some(
+        "Animate Text",
+    ),
+    "motion.anim.animate_text {\"property\":\"stroke_rgb\"}": None,
+    "motion.anim.animate_text {\"property\":\"stroke_saturation\"}": Some(
+        "Animate Text",
+    ),
+    "motion.anim.animate_text {\"property\":\"stroke_width\"}": Some(
+        "Animate Text",
+    ),
+    "motion.anim.animate_text {\"property\":\"tracking\"}": Some(
+        "Animate Text",
+    ),
+    "motion.anim.convert_audio_to_keyframes null": None,
+    "motion.anim.convert_expression_to_keyframes null": None,
+    "motion.anim.create_keyframes_from_data null": None,
+    "motion.anim.enable_per_character_3d null": None,
+    "motion.anim.exponential_scale null": None,
+    "motion.anim.keyframe_interpolation null": None,
+    "motion.anim.keyframe_velocity null": None,
+    "motion.anim.null_controllers_for_path_points null": None,
+    "motion.anim.null_controllers_for_positional_points null": None,
+    "motion.anim.null_tracing_along_path null": None,
+    "motion.anim.nulls_following_path_points null": None,
+    "motion.anim.remove_all_text_animators null": None,
+    "motion.anim.separate_dimensions null": Some(
+        "Separate Dimensions",
+    ),
+    "motion.anim.sequence_layers null": None,
+    "motion.anim.set_keyframe null": None,
+    "motion.delete null": Some(
+        "Delete Layers",
+    ),
+    "motion.duplicate null": Some(
+        "Duplicate",
+    ),
+    "motion.ease {\"mode\":\"ease_in\"}": Some(
+        "Easy Ease In",
+    ),
+    "motion.ease {\"mode\":\"ease_out\"}": Some(
+        "Easy Ease Out",
+    ),
+    "motion.ease {\"mode\":\"easy_ease\"}": Some(
+        "Easy Ease",
+    ),
+    "motion.edit.clear_without_warning null": None,
+    "motion.edit.edit_in_adobe_audition null": None,
+    "motion.edit.edit_label_colors null": None,
+    "motion.edit.extract_work_area null": Some(
+        "Lift Work Area",
+    ),
+    "motion.edit.label {\"label\":0}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":10}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":11}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":12}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":13}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":14}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":15}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":16}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":1}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":2}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":3}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":4}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":5}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":6}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":7}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":8}": Some(
+        "Label",
+    ),
+    "motion.edit.label {\"label\":9}": Some(
+        "Label",
+    ),
+    "motion.edit.lift_work_area null": Some(
+        "Lift Work Area",
+    ),
+    "motion.edit.paste_at_current_time null": Some(
+        "Paste",
+    ),
+    "motion.edit.paste_mocha_mask null": None,
+    "motion.edit.paste_reversed_keyframes null": None,
+    "motion.edit.paste_text_and_match_formatting null": None,
+    "motion.edit.paste_text_formatting_only null": None,
+    "motion.effect.last_effect null": None,
+    "motion.effect.remove_all null": Some(
+        "Remove All Effects",
+    ),
+    "motion.layer.add_marker null": Some(
+        "Add Marker",
+    ),
+    "motion.layer.align_video_to_data null": None,
+    "motion.layer.auto_orient null": Some(
+        "Auto-Orient",
+    ),
+    "motion.layer.auto_trace null": None,
+    "motion.layer.blending_mode {\"mode\":\"add\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"alpha_add\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"classic_color_burn\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"classic_color_dodge\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"classic_difference\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"color\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"color_burn\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"color_dodge\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"dancing_dissolve\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"darken\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"darker_color\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"difference\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"dissolve\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"divide\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"exclusion\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"hard_light\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"hard_mix\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"hue\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"lighten\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"lighter_color\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"linear_burn\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"linear_dodge\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"linear_light\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"luminescent_premul\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"luminosity\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"multiply\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"normal\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"overlay\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"pin_light\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"saturation\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"screen\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"silhouette_alpha\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"silhouette_luma\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"soft_light\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"stencil_alpha\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"stencil_luma\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"subtract\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode {\"mode\":\"vivid_light\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode_step {\"step\":-1}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.blending_mode_step {\"step\":1}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.camera_settings null": None,
+    "motion.layer.casts_shadows null": None,
+    "motion.layer.center_anchor_point_in_layer_content null": Some(
+        "Change Values",
+    ),
+    "motion.layer.center_in_view null": Some(
+        "Change Values",
+    ),
+    "motion.layer.control_light_with_camera null": None,
+    "motion.layer.convert_to_bezier_path null": None,
+    "motion.layer.convert_to_editable_text null": None,
+    "motion.layer.create_3d_layer_instance null": None,
+    "motion.layer.create_cameras_from_3d_model null": None,
+    "motion.layer.create_environment_light_background_layer null": None,
+    "motion.layer.create_lights_from_3d_model null": None,
+    "motion.layer.create_masks_from_text null": Some(
+        "Create Outlines",
+    ),
+    "motion.layer.create_orbit_null null": None,
+    "motion.layer.create_shapes_from_text null": Some(
+        "Create Outlines",
+    ),
+    "motion.layer.create_shapes_from_vector_layer null": None,
+    "motion.layer.delete_all_markers null": None,
+    "motion.layer.disable_expressions null": None,
+    "motion.layer.enable_expressions null": None,
+    "motion.layer.enable_time_remapping null": None,
+    "motion.layer.fit_to_comp null": Some(
+        "Change Values",
+    ),
+    "motion.layer.fit_to_comp_height null": Some(
+        "Change Values",
+    ),
+    "motion.layer.fit_to_comp_width null": Some(
+        "Change Values",
+    ),
+    "motion.layer.flip_horizontal null": Some(
+        "Change Values",
+    ),
+    "motion.layer.flip_vertical null": Some(
+        "Change Values",
+    ),
+    "motion.layer.frame_blending {\"mode\":\"frame_mix\"}": None,
+    "motion.layer.frame_blending {\"mode\":\"off\"}": None,
+    "motion.layer.frame_blending {\"mode\":\"pixel_motion\"}": None,
+    "motion.layer.free_transform_points null": None,
+    "motion.layer.freeze_frame null": None,
+    "motion.layer.freeze_on_last_frame null": None,
+    "motion.layer.group_shapes null": None,
+    "motion.layer.hide_locked_masks null": Some(
+        "Change Values",
+    ),
+    "motion.layer.hide_other_video null": Some(
+        "Video",
+    ),
+    "motion.layer.layer_settings null": None,
+    "motion.layer.link_focus_distance_to_layer null": None,
+    "motion.layer.link_focus_distance_to_point_of_interest null": None,
+    "motion.layer.lock_markers null": Some(
+        "Lock Markers",
+    ),
+    "motion.layer.lock_other_masks null": None,
+    "motion.layer.mask_expansion null": None,
+    "motion.layer.mask_feather null": None,
+    "motion.layer.mask_feather_falloff {\"falloff\":\"linear\"}": None,
+    "motion.layer.mask_feather_falloff {\"falloff\":\"smooth\"}": None,
+    "motion.layer.mask_inverted null": None,
+    "motion.layer.mask_locked null": None,
+    "motion.layer.mask_mode {\"mode\":\"add\"}": None,
+    "motion.layer.mask_mode {\"mode\":\"darken\"}": None,
+    "motion.layer.mask_mode {\"mode\":\"difference\"}": None,
+    "motion.layer.mask_mode {\"mode\":\"intersect\"}": None,
+    "motion.layer.mask_mode {\"mode\":\"lighten\"}": None,
+    "motion.layer.mask_mode {\"mode\":\"none\"}": None,
+    "motion.layer.mask_mode {\"mode\":\"subtract\"}": None,
+    "motion.layer.mask_motion_blur {\"mode\":\"off\"}": None,
+    "motion.layer.mask_motion_blur {\"mode\":\"on\"}": None,
+    "motion.layer.mask_motion_blur {\"mode\":\"same_as_layer\"}": None,
+    "motion.layer.mask_opacity null": None,
+    "motion.layer.mask_shape null": None,
+    "motion.layer.move_in_point_to_comp_start null": Some(
+        "Move Layer in Time",
+    ),
+    "motion.layer.move_out_point_to_comp_end null": Some(
+        "Move Layer in Time",
+    ),
+    "motion.layer.new_3d_shape {\"shape\":\"cone\"}": Some(
+        "New 3D Shape",
+    ),
+    "motion.layer.new_3d_shape {\"shape\":\"cube\"}": Some(
+        "New 3D Shape",
+    ),
+    "motion.layer.new_3d_shape {\"shape\":\"cylinder\"}": Some(
+        "New 3D Shape",
+    ),
+    "motion.layer.new_3d_shape {\"shape\":\"plane\"}": Some(
+        "New 3D Shape",
+    ),
+    "motion.layer.new_3d_shape {\"shape\":\"sphere\"}": Some(
+        "New 3D Shape",
+    ),
+    "motion.layer.new_3d_shape {\"shape\":\"torus\"}": Some(
+        "New 3D Shape",
+    ),
+    "motion.layer.new_adobe_photoshop_file null": None,
+    "motion.layer.new_content_aware_fill_layer null": None,
+    "motion.layer.new_mask null": Some(
+        "New Mask",
+    ),
+    "motion.layer.new_maxon_cinema_4d_file null": None,
+    "motion.layer.nudge_opacity {\"delta\":-10}": None,
+    "motion.layer.nudge_opacity {\"delta\":-1}": None,
+    "motion.layer.nudge_opacity {\"delta\":10}": None,
+    "motion.layer.nudge_opacity {\"delta\":1}": None,
+    "motion.layer.nudge_position {\"dx\":-1,\"dy\":0}": Some(
+        "Change Values",
+    ),
+    "motion.layer.nudge_position {\"dx\":-10,\"dy\":0}": Some(
+        "Change Values",
+    ),
+    "motion.layer.nudge_position {\"dx\":0,\"dy\":-10}": Some(
+        "Change Values",
+    ),
+    "motion.layer.nudge_position {\"dx\":0,\"dy\":-1}": Some(
+        "Change Values",
+    ),
+    "motion.layer.nudge_position {\"dx\":0,\"dy\":10}": Some(
+        "Change Values",
+    ),
+    "motion.layer.nudge_position {\"dx\":0,\"dy\":1}": Some(
+        "Change Values",
+    ),
+    "motion.layer.nudge_position {\"dx\":1,\"dy\":0}": Some(
+        "Change Values",
+    ),
+    "motion.layer.nudge_position {\"dx\":10,\"dy\":0}": Some(
+        "Change Values",
+    ),
+    "motion.layer.nudge_rotation {\"delta\":-10}": None,
+    "motion.layer.nudge_rotation {\"delta\":-1}": None,
+    "motion.layer.nudge_rotation {\"delta\":10}": None,
+    "motion.layer.nudge_rotation {\"delta\":1}": None,
+    "motion.layer.nudge_scale {\"delta\":-10}": None,
+    "motion.layer.nudge_scale {\"delta\":-1}": None,
+    "motion.layer.nudge_scale {\"delta\":10}": None,
+    "motion.layer.nudge_scale {\"delta\":1}": None,
+    "motion.layer.nudge_time {\"frames\":-10}": None,
+    "motion.layer.nudge_time {\"frames\":-1}": None,
+    "motion.layer.nudge_time {\"frames\":10}": None,
+    "motion.layer.nudge_time {\"frames\":1}": None,
+    "motion.layer.path_closed null": None,
+    "motion.layer.pre_compose null": Some(
+        "Pre-compose",
+    ),
+    "motion.layer.quality {\"nested\":true,\"quality\":\"best\"}": None,
+    "motion.layer.quality {\"nested\":true,\"quality\":\"draft\"}": Some(
+        "Quality",
+    ),
+    "motion.layer.quality {\"nested\":true,\"quality\":\"wireframe\"}": Some(
+        "Quality",
+    ),
+    "motion.layer.quality {\"quality\":\"best\"}": None,
+    "motion.layer.quality {\"quality\":\"draft\"}": Some(
+        "Quality",
+    ),
+    "motion.layer.quality {\"quality\":\"wireframe\"}": Some(
+        "Quality",
+    ),
+    "motion.layer.remove_all_masks null": None,
+    "motion.layer.remove_mask null": None,
+    "motion.layer.reset_mask null": None,
+    "motion.layer.reset_transform null": Some(
+        "Change Values",
+    ),
+    "motion.layer.rotobezier null": None,
+    "motion.layer.sampling {\"sampling\":\"bicubic\"}": Some(
+        "Change Layers",
+    ),
+    "motion.layer.sampling {\"sampling\":\"bilinear\"}": None,
+    "motion.layer.scene_edit_detection null": None,
+    "motion.layer.set_first_vertex null": None,
+    "motion.layer.set_focus_distance_to_layer null": None,
+    "motion.layer.show_all_video null": None,
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"bevelEmboss\"}": None,
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"blendingOptions\"}": None,
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"chromeFX\"}": None,
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"dropShadow\"}": None,
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"frameFX\"}": None,
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"gradientFill\"}": Some(
+        "Layer Styles",
+    ),
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"innerGlow\"}": None,
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"innerShadow\"}": None,
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"outerGlow\"}": None,
+    "motion.layer.styles {\"operation\":\"add\",\"style\":\"solidFill\"}": None,
+    "motion.layer.styles {\"operation\":\"convert\"}": None,
+    "motion.layer.styles {\"operation\":\"remove_all\"}": None,
+    "motion.layer.styles {\"operation\":\"show_all\"}": None,
+    "motion.layer.switch {\"switch\":\"adjustment_layer\"}": Some(
+        "Adjustment Layer",
+    ),
+    "motion.layer.switch {\"switch\":\"audio_enabled\"}": None,
+    "motion.layer.switch {\"switch\":\"collapse_transformation\"}": Some(
+        "Collapse",
+    ),
+    "motion.layer.switch {\"switch\":\"effects_enabled\"}": Some(
+        "Effect",
+    ),
+    "motion.layer.switch {\"switch\":\"enabled\"}": Some(
+        "Video",
+    ),
+    "motion.layer.switch {\"switch\":\"environment_layer\"}": None,
+    "motion.layer.switch {\"switch\":\"guide\"}": Some(
+        "Guide Layer",
+    ),
+    "motion.layer.switch {\"switch\":\"locked\"}": Some(
+        "Lock",
+    ),
+    "motion.layer.switch {\"switch\":\"motion_blur\"}": Some(
+        "Motion Blur",
+    ),
+    "motion.layer.switch {\"switch\":\"preserve_transparency\"}": Some(
+        "Preserve Transparency",
+    ),
+    "motion.layer.switch {\"switch\":\"shy\"}": Some(
+        "Shy",
+    ),
+    "motion.layer.switch {\"switch\":\"solo\"}": Some(
+        "Solo",
+    ),
+    "motion.layer.switch {\"switch\":\"three_d\"}": Some(
+        "3D Layer",
+    ),
+    "motion.layer.time_reverse_layer null": None,
+    "motion.layer.time_stretch null": Some(
+        "Time Stretch",
+    ),
+    "motion.layer.track_matte {\"matte\":\"alpha\",\"source\":\"above\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"alpha\",\"source\":\"below\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"alpha\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"alpha_inverted\",\"source\":\"above\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"alpha_inverted\",\"source\":\"below\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"alpha_inverted\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"luma\",\"source\":\"above\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"luma\",\"source\":\"below\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"luma\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"luma_inverted\",\"source\":\"above\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"luma_inverted\",\"source\":\"below\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"luma_inverted\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.track_matte {\"matte\":\"none\"}": Some(
+        "Set Track Matte",
+    ),
+    "motion.layer.transform_dialog {\"attr\":\"anchor_point\"}": Some(
+        "Change Values",
+    ),
+    "motion.layer.transform_dialog {\"attr\":\"opacity\"}": Some(
+        "Change Values",
+    ),
+    "motion.layer.transform_dialog {\"attr\":\"orientation\"}": None,
+    "motion.layer.transform_dialog {\"attr\":\"position\"}": Some(
+        "Change Values",
+    ),
+    "motion.layer.transform_dialog {\"attr\":\"rotation\"}": Some(
+        "Change Values",
+    ),
+    "motion.layer.transform_dialog {\"attr\":\"scale\"}": Some(
+        "Change Values",
+    ),
+    "motion.layer.ungroup_shapes null": None,
+    "motion.layer.unlock_all_layers null": None,
+    "motion.layer.unlock_all_masks null": None,
+    "motion.layer.update_markers_from_source null": None,
+    "motion.move_in null": Some(
+        "Move Layer in Time",
+    ),
+    "motion.move_in {\"relative\":true}": Some(
+        "Move Layer in Time",
+    ),
+    "motion.move_out null": Some(
+        "Move Layer in Time",
+    ),
+    "motion.move_out {\"relative\":true}": Some(
+        "Move Layer in Time",
+    ),
+    "motion.order {\"to\":\"back\"}": Some(
+        "Reorder Layers",
+    ),
+    "motion.order {\"to\":\"backward\"}": Some(
+        "Reorder Layers",
+    ),
+    "motion.order {\"to\":\"forward\"}": Some(
+        "Reorder Layers",
+    ),
+    "motion.order {\"to\":\"front\"}": None,
+    "motion.reverse_keys null": Some(
+        "Time-Reverse Keyframes",
+    ),
+    "motion.split null": None,
+    "motion.timeline.add_marker_with_dialog null": None,
+    "motion.timeline.close_timeline_panels_to_left null": None,
+    "motion.timeline.close_timeline_panels_to_right null": None,
+    "motion.timeline.go_to_comp_marker {\"number\":0}": None,
+    "motion.timeline.go_to_comp_marker {\"number\":1}": None,
+    "motion.timeline.go_to_comp_marker {\"number\":2}": None,
+    "motion.timeline.go_to_comp_marker {\"number\":3}": None,
+    "motion.timeline.go_to_comp_marker {\"number\":4}": None,
+    "motion.timeline.go_to_comp_marker {\"number\":5}": None,
+    "motion.timeline.go_to_comp_marker {\"number\":6}": None,
+    "motion.timeline.go_to_comp_marker {\"number\":7}": None,
+    "motion.timeline.go_to_comp_marker {\"number\":8}": None,
+    "motion.timeline.go_to_comp_marker {\"number\":9}": None,
+    "motion.timeline.graph_editor null": None,
+    "motion.timeline.nudge_keyframes {\"frames\":-10}": None,
+    "motion.timeline.nudge_keyframes {\"frames\":-1}": None,
+    "motion.timeline.nudge_keyframes {\"frames\":10}": None,
+    "motion.timeline.nudge_keyframes {\"frames\":1}": None,
+    "motion.timeline.scroll_to_current_time null": None,
+    "motion.timeline.set_comp_marker {\"number\":0}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.set_comp_marker {\"number\":1}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.set_comp_marker {\"number\":2}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.set_comp_marker {\"number\":3}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.set_comp_marker {\"number\":4}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.set_comp_marker {\"number\":5}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.set_comp_marker {\"number\":6}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.set_comp_marker {\"number\":7}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.set_comp_marker {\"number\":8}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.set_comp_marker {\"number\":9}": Some(
+        "Add Marker",
+    ),
+    "motion.timeline.stretch_in_point_to_current_time null": Some(
+        "Time Stretch",
+    ),
+    "motion.timeline.stretch_out_point_to_current_time null": Some(
+        "Time Stretch",
+    ),
+    "motion.timeline.toggle_parent_column null": None,
+    "motion.timeline.toggle_switches_modes null": None,
+    "motion.timeline.twirl {\"explode\":false,\"preserve_solo\":false}": None,
+    "motion.timeline.twirl {\"explode\":false,\"preserve_solo\":true}": None,
+    "motion.timeline.twirl {\"explode\":true,\"preserve_solo\":false}": None,
+    "motion.timeline.twirl {\"explode\":true,\"preserve_solo\":true}": None,
+    "motion.toggle_hold null": Some(
+        "Keyframe Interpolation",
+    ),
+    "motion.toggle_key {\"attr\":\"audio:levels\",\"only\":true}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"audio:levels\"}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"mask_feather\",\"only\":true}": None,
+    "motion.toggle_key {\"attr\":\"mask_feather\"}": None,
+    "motion.toggle_key {\"attr\":\"mask_path\",\"only\":true}": None,
+    "motion.toggle_key {\"attr\":\"mask_path\"}": None,
+    "motion.toggle_key {\"attr\":\"transform:anchor_point\",\"only\":true}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"transform:anchor_point\"}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"transform:opacity\",\"only\":true}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"transform:opacity\"}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"transform:position\",\"only\":true}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"transform:position\"}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"transform:rotation\",\"only\":true}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"transform:rotation\"}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"transform:scale\",\"only\":true}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.toggle_key {\"attr\":\"transform:scale\"}": Some(
+        "Toggle Keyframes",
+    ),
+    "motion.trim_in null": Some(
+        "Trim Layer",
+    ),
+    "motion.trim_in {\"relative\":true}": None,
+    "motion.trim_out null": Some(
+        "Trim Layer",
+    ),
+    "motion.trim_out {\"relative\":true}": Some(
+        "Trim Layer",
+    ),
+}
+
+thread 'acceptance::one_undo::what_is_done_once_to_several_layers_is_undone_once' (4000) panicked at crates\bae-shell\..\..\apps\bae\src\acceptance\one_undo.rs:298:5:
+motion.edit.label {"label":1} of ["Dark Gray Solid 2", "Dark Gray Solid 1", "Text", "Null 1", "Dark Gray Solid 3"]: changed nothing, but left “Label” to undo
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    acceptance::one_undo::what_is_done_once_to_several_layers_is_undone_once
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 587 filtered out; finished in 281.10s
+
+error: test failed, to rerun pass `-p bae-shell --lib`
