@@ -1,0 +1,12 @@
+test cursor::tests::every_icon_has_a_whole_outline_at_every_scale ... FAILED
+test cursor::tests::the_last_pointer_of_a_pass_is_shown_and_a_picture_is_made_once ... ok
+test cursor::tests::every_shape_is_white_in_black ... ok
+test cursor::tests::a_large_brush_is_not_the_systems ... ok
+test cursor::tests::the_windows_zoom_is_the_brushs_alone ... ok
+test cursor::tests::the_pixel_that_clicks_is_the_tip_of_the_pen ... ok
+test cursor::tests::dump ... ok
+thread 'cursor::tests::every_icon_has_a_whole_outline_at_every_scale' (8450) panicked at crates/bae-ui/src/cursor.rs:431:25:
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 200 filtered out; finished in 0.04s
+error: test failed, to rerun pass `-p bae-ui --lib`
+error: 1 target failed:
+failure
