@@ -1,0 +1,48 @@
+exe /d/a/betterAfterEffects/betterAfterEffects/target/debug/build/bae-ui-motion/10c979b31aa21b6f/out/bae_ui_motion-10c979b31aa21b6f.exe, built at 876 s
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 47.58s
+test tests::project_rows::the_rows_that_are_seen_have_their_pictures ... FAILED
+thread 'tests::project_rows::the_rows_that_are_seen_have_their_pictures' (1224) panicked at crates\bae-ui-motion\src\tests\project_rows.rs:72:5:
+test result: FAILED. 137 passed; 2 failed; 1 ignored; 0 measured; 910 filtered out; finished in 48.44s
+test tests::playback_worker::a_project_setting_changes_the_frames_in_memory ... FAILED
+test tests::project_rows::the_rows_that_are_seen_have_their_pictures ... FAILED
+thread 'tests::playback_worker::a_project_setting_changes_the_frames_in_memory' (1740) panicked at crates\bae-ui-motion\src\tests\playback_worker.rs:512:9:
+thread 'tests::project_rows::the_rows_that_are_seen_have_their_pictures' (880) panicked at crates\bae-ui-motion\src\tests\project_rows.rs:72:5:
+test footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again ... FAILED
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 48.37s
+thread 'footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again' (6824) panicked at crates\bae-ui-motion\src\footage_status.rs:884:17:
+test footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again ... FAILED
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 42.92s
+thread 'footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again' (7372) panicked at crates\bae-ui-motion\src\footage_status.rs:884:17:
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 36.95s
+test tests::playback_worker::a_project_setting_changes_the_frames_in_memory ... FAILED
+thread 'tests::playback_worker::a_project_setting_changes_the_frames_in_memory' (2976) panicked at crates\bae-ui-motion\src\tests\playback_worker.rs:512:9:
+test footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again ... FAILED
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 39.28s
+thread 'footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again' (7384) panicked at crates\bae-ui-motion\src\footage_status.rs:884:17:
+test footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again ... FAILED
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 40.38s
+thread 'footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again' (5316) panicked at crates\bae-ui-motion\src\footage_status.rs:884:17:
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 35.03s
+test tests::playback_worker::a_project_setting_changes_the_frames_in_memory ... FAILED
+thread 'tests::playback_worker::a_project_setting_changes_the_frames_in_memory' (6252) panicked at crates\bae-ui-motion\src\tests\playback_worker.rs:512:9:
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 51.63s
+test tests::project_rows::the_rows_that_are_seen_have_their_pictures ... FAILED
+thread 'tests::project_rows::the_rows_that_are_seen_have_their_pictures' (6728) panicked at crates\bae-ui-motion\src\tests\project_rows.rs:72:5:
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 42.79s
+test tests::project_rows::the_rows_that_are_seen_have_their_pictures ... FAILED
+thread 'tests::project_rows::the_rows_that_are_seen_have_their_pictures' (8072) panicked at crates\bae-ui-motion\src\tests\project_rows.rs:72:5:
+test footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again ... FAILED
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 43.91s
+thread 'footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again' (8844) panicked at crates\bae-ui-motion\src\footage_status.rs:884:17:
+test result: FAILED. 137 passed; 2 failed; 1 ignored; 0 measured; 910 filtered out; finished in 34.81s
+test tests::playback_worker::a_project_setting_changes_the_frames_in_memory ... FAILED
+test tests::project_rows::the_rows_that_are_seen_have_their_pictures ... FAILED
+thread 'tests::playback_worker::a_project_setting_changes_the_frames_in_memory' (9760) panicked at crates\bae-ui-motion\src\tests\playback_worker.rs:512:9:
+thread 'tests::project_rows::the_rows_that_are_seen_have_their_pictures' (4628) panicked at crates\bae-ui-motion\src\tests\project_rows.rs:72:5:
+PROCESS 1: 38 runs, 4 with a failure
+PROCESS 3: 37 runs, 5 with a failure
+PROCESS 2: 39 runs, 3 with a failure
+wrong after the decoder: 0, on the card: 0, in the panel: 0
+looked at least at 32700 on
+looked at least at 32700 decoded
+12

@@ -1,0 +1,172 @@
+
+running 140 tests
+test ae_panels::character::font_menu::tests::chinese_names_show_in_the_chinese_ui_unless_english_is_on ... ok
+test ae_panels::text_menu::tests::menus_follow_ae_and_toggle_the_selection ... ok
+test catalog::tests::menu_items_show_the_chord_ae_shows ... ok
+test ae_shells::tests::every_window_menu_panel_has_a_panel ... ok
+test catalog::tests::menu_items_use_ae_chinese_labels ... ok
+test catalog::tests::mac_menu_bar_matches_ae_mac ... ok
+test catalog::tests::menus_mark_what_changes_the_project ... ok
+test catalog::tests::menu_tree_matches_ae ... ok
+test catalog::tests::menu_shortcuts_run_the_menu_action ... ok
+test context_menu::tests::every_title_has_chinese ... ok
+test context_menu::tests::own_items_are_greyed_like_ae ... ok
+test context_menu::tests::project_item_menu_greys_by_kind ... ok
+test dialogs::ae_import::open_project_resolves_an_installed_effect_before_the_scan_finishes ... ok
+test context_menu::tests::menus_match_ae ... ok
+test dialogs::collect_files::tests::collects_the_project_and_writes_the_report ... ok
+test dialogs::render_output::tests::post_render_menu_picks_each_action ... ok
+test effects::directory_tests::chinese_effect_menu_sorts_by_pinyin ... ok
+test context_menu::tests::system_menu_lines_are_the_drawn_ones ... ok
+test effects::directory_tests::directory_matches_ae_menu ... ok
+test effects::renumber::tests::an_old_project_is_brought_up_to_date_once_the_plug_in_is_known ... ok
+test effects::directory_tests::plugin_effects_join_the_effect_menu_under_their_category ... ok
+test dialogs::project_settings::tests::menus_of_aces_12_are_after_effects ... ok
+test effects::controls::tests::effect_menu_system_lines_are_the_drawn_ones ... ok
+test effects::tests::a_layer_menu_leaves_out_cameras_and_keeps_the_numbers ... ok
+test effects::tests::every_layer_parameter_has_its_source_menu ... ok
+test effects::tests::menu_follows_the_effect_registry ... ok
+test expr_menu::assist::tests::nested_calls_strings_and_unicode_cursors ... ok
+test expr_menu::assist::tests::a_name_is_written_with_what_it_needs ... ok
+test expr_menu::assist::tests::the_keys_of_the_list_are_taken_in_their_order ... ok
+test expr_menu::field::tests::tab_stops_align_with_spaces_at_the_configured_width ... ok
+test flowchart::tests::canvas_menu_localization_and_cleanup_availability ... ok
+test expr_menu::assist::tests::the_first_of_the_list_is_what_ae_chooses ... ok
+test expr_menu::field::tests::wrapping_changes_visual_rows_without_changing_the_source ... ok
+test footage_status::saving::tests::a_file_that_was_just_saved_is_tried_again_and_an_old_one_is_not ... ok
+test footage_status::tests::files_are_tried_in_their_turn_and_not_fetched_for_it ... ok
+test footage_status::tests::footage_next_to_any_project_file_is_found ... ok
+test effects::tests::panel_menus_match_chinese_and_selection ... ok
+test footage_status::tests::footage_beside_a_package_is_found_when_it_comes ... ok
+test flowchart::tests::solid_icon_menu_matches_the_windows_inventory ... ok
+test footage_status::tests::missing_and_unreadable_footage_is_found ... ok
+test footage_status::tests::scans_refresh_offline_files_and_sequence_members_without_blocking_the_viewer ... ok
+test footage_status::tests::footage_the_renderers_could_not_read_is_marked ... ok
+test import::auto_reload::tests::a_layer_painted_on_while_bae_was_closed_is_still_that_one ... ok
+test import::auto_reload::tests::a_photoshop_file_that_cannot_be_read_is_said_once ... ok
+test import::auto_reload::tests::a_photoshop_file_is_read_again_once_when_it_changed ... ok
+test import::auto_reload::tests::a_photoshop_file_that_is_being_saved_is_waited_for ... ok
+test import::auto_reload::tests::layers_of_one_name_are_told_apart ... ok
+test import::auto_reload::tests::changed_footage_of_an_opened_project_is_read_again ... ok
+test import::auto_reload::tests::of_two_of_a_name_the_deleted_one_is_gone ... ok
+test import::auto_reload::tests::photoshop_layers_that_are_gone_are_said_once ... ok
+test render_queue::item_menu::tests::render_item_and_log_labels_and_availability ... ok
+test render_queue::tests::clearing_for_another_project_stops_and_empties ... ok
+test scopes::tests::parade_menu_modes_select_distinct_images_and_localized_titles ... ok
+test session::tests::a_replaced_project_keeps_the_audio_device_and_play_opens_a_missing_one ... ok
+test session::tests::another_project_keeps_what_is_not_the_last_ones ... ok
+test session::tests::another_project_shows_its_own_output_and_pastes_what_there_is ... ok
+test source_view_menu::tests::source_menu_defaults_and_chinese ... ok
+test tests::composition_settings_follows_the_project_panel_selection ... ok
+test tests::demo_project_builds_and_renders ... ok
+test tests::double_clicking_the_empty_project_panel_opens_import_file ... ok
+test tests::dropped_aep_imports_into_the_project_panel_and_opens_elsewhere ... ok
+test tests::dropped_bae_project_opens_wherever_it_lands ... ok
+test tests::effects_in_use::only_effects_the_project_uses_count ... ok
+test tests::enter_on_a_focused_button_does_not_rename_in_the_project_panel ... ok
+test tests::every_menu_title_has_chinese ... ok
+test footage_status::tests::footage_read_while_it_was_saved_comes_back ... ok
+test import::auto_reload::tests::the_layers_are_the_same_ones_after_photoshop_saved ... ok
+test tests::followed_frames::a_late_picture_does_not_replace_a_newer_one ... ok
+test tests::followed_frames::a_movie_shows_the_frame_of_its_time_without_waiting ... ok
+test tests::import_file_and_files_dropped_on_the_project_panel ... ok
+test tests::layer_mask_menu ... ok
+test tests::layer_switch_menu_commands_and_undo ... ok
+test tests::layer_time_menu ... ok
+test tests::layer_transform_menu_commands ... ok
+test tests::menu_bar_follows_the_ae_catalog ... ok
+test tests::followed_frames::another_project_does_not_show_the_picture_of_the_last_one ... ok
+test tests::menu_dialogs::a_photoshop_picture_becomes_its_layers ... ok
+test tests::menu_dialogs::templates_are_chosen_in_their_dialogs ... ok
+test tests::menu_items_grey_and_check_like_ae ... ok
+test tests::menus_and_global_handler ... ok
+test tests::panels_that_change_the_project_are_marked ... ok
+test tests::menu_dialogs::a_custom_output_is_kept_as_my_custom_rgb ... ok
+test tests::playback_after_opening_a_project_uses_the_audio_clock ... ok
+test tests::pre_render_menu_queues_import_and_replace_usage ... ok
+test tests::project_columns::a_column_is_dragged_in_a_slow_frame ... ok
+test tests::project_columns::names_deep_in_folders_stay_in_their_column ... ok
+test tests::project_delete_asks_for_items_in_use ... ok
+test tests::project_panel_renames_the_item_another_panel_asks_for ... ok
+test tests::project_render_settings_button_opens_project_settings ... ok
+test tests::followed_frames::the_track_points_over_the_picture_are_of_its_frame ... ok
+test tests::project_rows::a_thousand_rows_go_by ... ignored, a measurement
+test tests::playback_worker::a_project_setting_changes_the_frames_in_memory ... ok
+test tests::project_rows::files_that_change_meanwhile_have_their_pictures ... ok
+test tests::render_items_select_delete_and_queued_menu ... ok
+test tests::replace_source_project_flowchart_and_last_comp ... ok
+test tests::reveal_in_project_and_remember_interpretation ... ok
+test tests::timeline_and_project_rename_commit_on_enter_and_click_away ... ok
+test tests::project_rows::a_file_in_the_cloud_only_keeps_its_icon ... ok
+test tests::project_rows::the_rows_that_are_seen_have_their_pictures ... ok
+test footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again ... FAILED
+test tests::viewer_frames::another_comp_or_project_does_not_show_the_picture_of_the_last_one ... ok
+test tests::viewer_frames::the_histogram_of_an_effect_is_taken_beside_the_window ... ok
+test tests::viewer_frames::an_earlier_picture_of_the_viewers_own_does_not_come_back ... ok
+test tests::window_menu_titles_name_the_active_comp ... ok
+test thumbnails::items::tests::only_the_item_selected_last_gets_its_picture ... ok
+test thumbnails::items::tests::what_is_no_picture_is_not_a_broken_one ... ok
+test thumbnails::rows::tests::the_picture_not_seen_for_the_longest_time_makes_room ... ok
+test thumbnails::tests::a_file_in_the_cloud_only_is_not_fetched_for_its_picture ... ok
+test thumbnails::tests::browser_and_import_read_the_same_media_and_its_sidecar ... ok
+test timeline::close_menu_tests::close_other_timeline_choices_keep_the_active_comp ... ok
+test timeline::layer_list_tests::parent_choices_follow_edits_and_project_replacement ... ok
+test tests::viewer_frames::a_snapshot_is_beside_the_picture ... ok
+test timeline::tests::expressions::expression_language_menu_groups_follow_ae ... ok
+test timeline::tests::graph::reveal_comp_in_project_and_flowchart ... ok
+test timeline::tests::columns::column_menu_shows_the_actual_out_frame_and_header_drag_changes_layout ... ok
+test timeline::tests::layers::a_project_item_dropped_on_a_media_property_is_shown_there ... ok
+test timeline::tests::layers::graph_area_menu_matches_ae ... ok
+test timeline::tests::layers::blending_mode_menu_sets_and_steps_the_selected_layers ... ok
+test timeline::tests::layers::layer_menu_entries_come_from_the_command_catalog ... ok
+test timeline::tests::layers::label_swatch_opens_the_label_menu_with_select_label_group ... ok
+test timeline::tests::layers::property_name_menu_matches_ae ... ok
+test timeline::tests::layers::mask_and_shape_rows_have_ae_right_click_menus ... ok
+test timeline::tests::layers::timeline_blank_rename_asks_the_project_panel ... ok
+test timeline::tests::layers::the_contents_row_add_menu_adds_to_the_selected_group ... ok
+test timeline::tests::switches::layer_frame_blending_menu_sets_the_selected_footage ... ok
+test timeline::tests::layers::value_and_parent_column_right_click_menus ... ok
+test timeline::tests::system_menus::column_header_menu_system_lines_are_the_drawn_ones ... ok
+test timeline::tests::system_menus::parent_list_system_lines_are_the_drawn_ones ... ok
+test timeline::tests::system_menus::keyframe_menu_system_lines_are_the_drawn_ones ... ok
+test tracker::menu::tests::menu_matches_the_empty_and_active_tracker ... ok
+test tracker::menu::tests::track_this_property_asks_for_the_motion_source ... ok
+test timeline::tests::work_area::the_work_area_bar_has_its_menu ... ok
+test viewer::tests::context_menu::right_clicking_a_light_opens_its_layer_menu ... ok
+test viewer::tests::context_menu::right_click_opens_the_layer_or_the_composition_menu ... ok
+test viewer::tests::masks::mask_and_shape_path_menu_edits_the_selected_mask ... ok
+test viewer::tests::parity::right_clicking_a_motion_path_keyframe_opens_the_keyframe_menu ... ok
+test viewer::tests::type_tool::the_text_menu_converts_point_and_paragraph_text ... ok
+test viewer::tests::type_tool::the_text_menu_sets_the_writing_direction ... ok
+test tests::viewer_frames::the_viewer_draws_nothing_while_the_queue_renders_its_comp ... ok
+test tests::viewer_frames::the_picture_stays_until_the_next_one_is_decoded_and_is_then_the_same ... ok
+
+failures:
+
+---- footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again stdout ----
+
+thread 'footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again' (6824) panicked at crates\bae-ui-motion\src\footage_status.rs:884:17:
+{}
+stack backtrace:
+   0: std::panicking::panic_handler
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std\src\panicking.rs:676
+   1: core::panicking::panic_fmt
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\panicking.rs:80
+   2: bae_ui_motion::footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again::closure$0
+             at .\src\footage_status.rs:884
+   3: bae_ui_motion::footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again
+             at .\src\footage_status.rs:907
+   4: bae_ui_motion::footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again::closure$0
+             at .\src\footage_status.rs:842
+   5: core::ops::function::FnOnce::call_once<bae_ui_motion::footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again::closure_env$0,tuple$<> >
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\ops\function.rs:250
+   6: core::ops::function::FnOnce::call_once
+             at /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\ops\function.rs:250
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+
+
+failures:
+    footage_status::tests::footage_that_needs_the_decoder_is_found_and_tried_again
+
+test result: FAILED. 138 passed; 1 failed; 1 ignored; 0 measured; 910 filtered out; finished in 48.37s
+

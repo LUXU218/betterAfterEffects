@@ -1,0 +1,684 @@
+3752 looked at 100 decoded
+3752 looked at 100 on the card
+6912 looked at 100 decoded
+6912 looked at 100 on the card
+1556 looked at 100 decoded
+1556 looked at 100 on the card
+3752 looked at 200 decoded
+3752 looked at 200 on the card
+6912 looked at 200 decoded
+6912 looked at 200 on the card
+1556 looked at 200 decoded
+1556 looked at 200 on the card
+6912 looked at 300 decoded
+6912 looked at 300 on the card
+1556 looked at 300 decoded
+1556 looked at 300 on the card
+3752 looked at 300 decoded
+3752 looked at 300 on the card
+1984 looked at 100 decoded
+1984 looked at 100 on the card
+4956 looked at 100 decoded
+4956 looked at 100 on the card
+1984 looked at 200 decoded
+1984 looked at 200 on the card
+7792 looked at 100 decoded
+7792 looked at 100 on the card
+1984 looked at 300 decoded
+1984 looked at 300 on the card
+4956 looked at 200 decoded
+4956 looked at 200 on the card
+7792 looked at 200 decoded
+7792 looked at 200 on the card
+5460 looked at 100 decoded
+5460 looked at 100 on the card
+4956 looked at 300 decoded
+4956 looked at 300 on the card
+5460 looked at 200 decoded
+5460 looked at 200 on the card
+5460 looked at 300 decoded
+5460 looked at 300 on the card
+7792 looked at 300 decoded
+7792 looked at 300 on the card
+1532 looked at 100 decoded
+1532 looked at 100 on the card
+5872 looked at 100 decoded
+5872 looked at 100 on the card
+1532 looked at 200 decoded
+1532 looked at 200 on the card
+5872 looked at 200 decoded
+5872 looked at 200 on the card
+1532 looked at 300 decoded
+1532 looked at 300 on the card
+5872 looked at 300 decoded
+5872 looked at 300 on the card
+704 looked at 100 decoded
+704 looked at 100 on the card
+704 looked at 200 decoded
+704 looked at 200 on the card
+4280 looked at 100 decoded
+4280 looked at 100 on the card
+704 looked at 300 decoded
+704 looked at 300 on the card
+8988 looked at 100 decoded
+8988 looked at 100 on the card
+4280 looked at 200 decoded
+4280 looked at 200 on the card
+4280 looked at 300 decoded
+4280 looked at 300 on the card
+8988 looked at 200 decoded
+8988 looked at 200 on the card
+8988 looked at 300 decoded
+9496 looked at 100 decoded
+9496 looked at 100 on the card
+8988 looked at 300 on the card
+9496 looked at 200 decoded
+9496 looked at 200 on the card
+9496 looked at 300 decoded
+9496 looked at 300 on the card
+5720 looked at 100 decoded
+5720 looked at 100 on the card
+5720 looked at 200 decoded
+5720 looked at 200 on the card
+5044 looked at 100 decoded
+5044 looked at 100 on the card
+5720 looked at 300 decoded
+5720 looked at 300 on the card
+5044 looked at 200 decoded
+5044 looked at 200 on the card
+5044 looked at 300 decoded
+5044 looked at 300 on the card
+6392 looked at 100 decoded
+6392 looked at 100 on the card
+2432 looked at 100 decoded
+2432 looked at 100 on the card
+6392 looked at 200 decoded
+6392 looked at 200 on the card
+2432 looked at 200 decoded
+2432 looked at 200 on the card
+6392 looked at 300 decoded
+6392 looked at 300 on the card
+2432 looked at 300 decoded
+2432 looked at 300 on the card
+7016 looked at 100 decoded
+7016 looked at 100 on the card
+7016 looked at 200 decoded
+7016 looked at 200 on the card
+1764 looked at 100 decoded
+1764 looked at 100 on the card
+7016 looked at 300 decoded
+7016 looked at 300 on the card
+1764 looked at 200 decoded
+1764 looked at 200 on the card
+1764 looked at 300 decoded
+1764 looked at 300 on the card
+6768 looked at 100 decoded
+6768 looked at 100 on the card
+6768 looked at 200 decoded
+6768 looked at 200 on the card
+6768 looked at 300 decoded
+6768 looked at 300 on the card
+9048 looked at 100 decoded
+9048 looked at 100 on the card
+7260 looked at 100 decoded
+7260 looked at 100 on the card
+9048 looked at 200 decoded
+9048 looked at 200 on the card
+9048 looked at 300 decoded
+9048 looked at 300 on the card
+7260 looked at 200 decoded
+7260 looked at 200 on the card
+7260 looked at 300 decoded
+7260 looked at 300 on the card
+7612 looked at 100 decoded
+7612 looked at 100 on the card
+2164 looked at 100 decoded
+2164 looked at 100 on the card
+7612 looked at 200 decoded
+7612 looked at 200 on the card
+7612 looked at 300 decoded
+7612 looked at 300 on the card
+2164 looked at 200 decoded
+2164 looked at 200 on the card
+2164 looked at 300 decoded
+2164 looked at 300 on the card
+7384 looked at 100 decoded
+7384 looked at 100 on the card
+2504 looked at 100 decoded
+2504 looked at 100 on the card
+7384 looked at 200 decoded
+7384 looked at 200 on the card
+7384 looked at 300 decoded
+7384 looked at 300 on the card
+1612 looked at 100 decoded
+1612 looked at 100 on the card
+2504 looked at 200 decoded
+2504 looked at 200 on the card
+1612 looked at 200 decoded
+1612 looked at 200 on the card
+2504 looked at 300 decoded
+2504 looked at 300 on the card
+9304 looked at 100 decoded
+9304 looked at 100 on the card
+1612 looked at 300 decoded
+1612 looked at 300 on the card
+9304 looked at 200 decoded
+9304 looked at 200 on the card
+9304 looked at 300 decoded
+9304 looked at 300 on the card
+2472 looked at 100 decoded
+2472 looked at 100 on the card
+4036 looked at 100 decoded
+4036 looked at 100 on the card
+2472 looked at 200 decoded
+2472 looked at 200 on the card
+2472 looked at 300 decoded
+2472 looked at 300 on the card
+4036 looked at 200 decoded
+4036 looked at 200 on the card
+4036 looked at 300 decoded
+4036 looked at 300 on the card
+4284 looked at 100 decoded
+4284 looked at 100 on the card
+4284 looked at 200 decoded
+4284 looked at 200 on the card
+4284 looked at 300 decoded
+4284 looked at 300 on the card
+6416 looked at 100 decoded
+6416 looked at 100 on the card
+8488 looked at 100 decoded
+8488 looked at 100 on the card
+8488 looked at 200 decoded
+8488 looked at 200 on the card
+8488 looked at 300 decoded
+8488 looked at 300 on the card
+6416 looked at 200 decoded
+6416 looked at 200 on the card
+6416 looked at 300 decoded
+6416 looked at 300 on the card
+8336 looked at 100 decoded
+8336 looked at 100 on the card
+9660 looked at 100 decoded
+9660 looked at 100 on the card
+9660 looked at 200 decoded
+9660 looked at 200 on the card
+8336 looked at 200 decoded
+8336 looked at 200 on the card
+9660 looked at 300 decoded
+9660 looked at 300 on the card
+8336 looked at 300 decoded
+8336 looked at 300 on the card
+5988 looked at 100 decoded
+5988 looked at 100 on the card
+6564 looked at 100 decoded
+6564 looked at 100 on the card
+5988 looked at 200 decoded
+5988 looked at 200 on the card
+8068 looked at 100 decoded
+8068 looked at 100 on the card
+5988 looked at 300 decoded
+5988 looked at 300 on the card
+6564 looked at 200 decoded
+6564 looked at 200 on the card
+8068 looked at 200 decoded
+8068 looked at 200 on the card
+8068 looked at 300 decoded
+8068 looked at 300 on the card
+388 looked at 100 decoded
+388 looked at 100 on the card
+6564 looked at 300 decoded
+6564 looked at 300 on the card
+388 looked at 200 decoded
+388 looked at 200 on the card
+388 looked at 300 decoded
+388 looked at 300 on the card
+1908 looked at 100 decoded
+1908 looked at 100 on the card
+1908 looked at 200 decoded
+1908 looked at 200 on the card
+1908 looked at 300 decoded
+6120 looked at 100 decoded
+1908 looked at 300 on the card
+6120 looked at 100 on the card
+6120 looked at 200 decoded
+6120 looked at 200 on the card
+6120 looked at 300 decoded
+6120 looked at 300 on the card
+3800 looked at 100 decoded
+3800 looked at 100 on the card
+3968 looked at 100 decoded
+3968 looked at 100 on the card
+3968 looked at 200 decoded
+3968 looked at 200 on the card
+3968 looked at 300 decoded
+3968 looked at 300 on the card
+3800 looked at 200 decoded
+3800 looked at 200 on the card
+3800 looked at 300 decoded
+3800 looked at 300 on the card
+9764 looked at 100 decoded
+9764 looked at 100 on the card
+9764 looked at 200 decoded
+9764 looked at 200 on the card
+9764 looked at 300 decoded
+9764 looked at 300 on the card
+5104 looked at 100 decoded
+5104 looked at 100 on the card
+5104 looked at 200 decoded
+5104 looked at 200 on the card
+5104 looked at 300 decoded
+5104 looked at 300 on the card
+3968 looked at 100 decoded
+3968 looked at 100 on the card
+3968 looked at 200 decoded
+3968 looked at 200 on the card
+3968 looked at 300 decoded
+3968 looked at 300 on the card
+5584 looked at 100 decoded
+5584 looked at 100 on the card
+5584 looked at 200 decoded
+5584 looked at 200 on the card
+5584 looked at 300 decoded
+5584 looked at 300 on the card
+4256 looked at 100 decoded
+4256 looked at 100 on the card
+4256 looked at 200 decoded
+4256 looked at 200 on the card
+4256 looked at 300 decoded
+4256 looked at 300 on the card
+8988 looked at 100 decoded
+8988 looked at 100 on the card
+8988 looked at 200 decoded
+8988 looked at 200 on the card
+9056 looked at 100 decoded
+9056 looked at 100 on the card
+8988 looked at 300 decoded
+8988 looked at 300 on the card
+9056 looked at 200 decoded
+9056 looked at 200 on the card
+592 looked at 100 decoded
+592 looked at 100 on the card
+9056 looked at 300 decoded
+9056 looked at 300 on the card
+592 looked at 200 decoded
+592 looked at 200 on the card
+832 looked at 100 decoded
+832 looked at 100 on the card
+592 looked at 300 decoded
+592 looked at 300 on the card
+6196 looked at 100 decoded
+6196 looked at 100 on the card
+832 looked at 200 decoded
+832 looked at 200 on the card
+6196 looked at 200 decoded
+6196 looked at 200 on the card
+6196 looked at 300 decoded
+6196 looked at 300 on the card
+832 looked at 300 decoded
+832 looked at 300 on the card
+6064 looked at 100 decoded
+6064 looked at 100 on the card
+6064 looked at 200 decoded
+6064 looked at 200 on the card
+6064 looked at 300 decoded
+6064 looked at 300 on the card
+5428 looked at 100 decoded
+5428 looked at 100 on the card
+5428 looked at 200 decoded
+5428 looked at 200 on the card
+5428 looked at 300 decoded
+5428 looked at 300 on the card
+3952 looked at 100 decoded
+3952 looked at 100 on the card
+3952 looked at 200 decoded
+3952 looked at 200 on the card
+3952 looked at 300 decoded
+3952 looked at 300 on the card
+8560 looked at 100 decoded
+8560 looked at 100 on the card
+8560 looked at 200 decoded
+8560 looked at 200 on the card
+8560 looked at 300 decoded
+8560 looked at 300 on the card
+7680 looked at 100 decoded
+7680 looked at 100 on the card
+7680 looked at 200 decoded
+7680 looked at 200 on the card
+7680 looked at 300 decoded
+7680 looked at 300 on the card
+7144 looked at 100 decoded
+7144 looked at 100 on the card
+9848 looked at 100 decoded
+9848 looked at 100 on the card
+7144 looked at 200 decoded
+7144 looked at 200 on the card
+7144 looked at 300 decoded
+7144 looked at 300 on the card
+9848 looked at 200 decoded
+9848 looked at 200 on the card
+2172 looked at 100 decoded
+2172 looked at 100 on the card
+9848 looked at 300 decoded
+9848 looked at 300 on the card
+2172 looked at 200 decoded
+2172 looked at 200 on the card
+2172 looked at 300 decoded
+2172 looked at 300 on the card
+10108 looked at 100 decoded
+10108 looked at 100 on the card
+8168 looked at 100 decoded
+8168 looked at 100 on the card
+10108 looked at 200 decoded
+10108 looked at 200 on the card
+10108 looked at 300 decoded
+10108 looked at 300 on the card
+8168 looked at 200 decoded
+8168 looked at 200 on the card
+10080 looked at 100 decoded
+10080 looked at 100 on the card
+8168 looked at 300 decoded
+10080 looked at 200 decoded
+10080 looked at 200 on the card
+10080 looked at 300 decoded
+10080 looked at 300 on the card
+8168 looked at 300 on the card
+8580 looked at 100 decoded
+8580 looked at 100 on the card
+5464 looked at 100 decoded
+5464 looked at 100 on the card
+8580 looked at 200 decoded
+8580 looked at 200 on the card
+5464 looked at 200 decoded
+5464 looked at 200 on the card
+5464 looked at 300 decoded
+5464 looked at 300 on the card
+8580 looked at 300 decoded
+8580 looked at 300 on the card
+10120 looked at 100 decoded
+10120 looked at 100 on the card
+10120 looked at 200 decoded
+10120 looked at 200 on the card
+10120 looked at 300 decoded
+10120 looked at 300 on the card
+7504 looked at 100 decoded
+7504 looked at 100 on the card
+1076 looked at 100 decoded
+1076 looked at 100 on the card
+7504 looked at 200 decoded
+7504 looked at 200 on the card
+1076 looked at 200 decoded
+1076 looked at 200 on the card
+7504 looked at 300 decoded
+7504 looked at 300 on the card
+1076 looked at 300 decoded
+1076 looked at 300 on the card
+3744 looked at 100 decoded
+3744 looked at 100 on the card
+2172 looked at 100 decoded
+2172 looked at 100 on the card
+3744 looked at 200 decoded
+3744 looked at 200 on the card
+5716 looked at 100 decoded
+5716 looked at 100 on the card
+2172 looked at 200 decoded
+2172 looked at 200 on the card
+2172 looked at 300 decoded
+2172 looked at 300 on the card
+3744 looked at 300 decoded
+3744 looked at 300 on the card
+5716 looked at 200 decoded
+5716 looked at 200 on the card
+5716 looked at 300 decoded
+5716 looked at 300 on the card
+8984 looked at 100 decoded
+8984 looked at 100 on the card
+1348 looked at 100 decoded
+1348 looked at 100 on the card
+8984 looked at 200 decoded
+8984 looked at 200 on the card
+1348 looked at 200 decoded
+1348 looked at 200 on the card
+8984 looked at 300 decoded
+8984 looked at 300 on the card
+1348 looked at 300 decoded
+1348 looked at 300 on the card
+3608 looked at 100 decoded
+3608 looked at 100 on the card
+9584 looked at 100 decoded
+9584 looked at 100 on the card
+3608 looked at 200 decoded
+3608 looked at 200 on the card
+3608 looked at 300 decoded
+3608 looked at 300 on the card
+9112 looked at 100 decoded
+9112 looked at 100 on the card
+9584 looked at 200 decoded
+9584 looked at 200 on the card
+9112 looked at 200 decoded
+9112 looked at 200 on the card
+9584 looked at 300 decoded
+9584 looked at 300 on the card
+9112 looked at 300 decoded
+9112 looked at 300 on the card
+4992 looked at 100 decoded
+4992 looked at 100 on the card
+4992 looked at 200 decoded
+4992 looked at 200 on the card
+4992 looked at 300 decoded
+4992 looked at 300 on the card
+7660 looked at 100 decoded
+7660 looked at 100 on the card
+5604 looked at 100 decoded
+5604 looked at 100 on the card
+7660 looked at 200 decoded
+7660 looked at 200 on the card
+5604 looked at 200 decoded
+5604 looked at 200 on the card
+5604 looked at 300 decoded
+5604 looked at 300 on the card
+7660 looked at 300 decoded
+7660 looked at 300 on the card
+7272 looked at 100 decoded
+7272 looked at 100 on the card
+2748 looked at 100 decoded
+2748 looked at 100 on the card
+7272 looked at 200 decoded
+7272 looked at 200 on the card
+7272 looked at 300 decoded
+2748 looked at 200 decoded
+2748 looked at 200 on the card
+7272 looked at 300 on the card
+2748 looked at 300 decoded
+2748 looked at 300 on the card
+9048 looked at 100 decoded
+9048 looked at 100 on the card
+9048 looked at 200 decoded
+9048 looked at 200 on the card
+9048 looked at 300 decoded
+9048 looked at 300 on the card
+7136 looked at 100 decoded
+7136 looked at 100 on the card
+9688 looked at 100 decoded
+9688 looked at 100 on the card
+7136 looked at 200 decoded
+7136 looked at 200 on the card
+9688 looked at 200 decoded
+9688 looked at 200 on the card
+7136 looked at 300 decoded
+7136 looked at 300 on the card
+9688 looked at 300 decoded
+9688 looked at 300 on the card
+5928 looked at 100 decoded
+5928 looked at 100 on the card
+5928 looked at 200 decoded
+5928 looked at 200 on the card
+5928 looked at 300 decoded
+5928 looked at 300 on the card
+6424 looked at 100 decoded
+6424 looked at 100 on the card
+1396 looked at 100 decoded
+1396 looked at 100 on the card
+6424 looked at 200 decoded
+6424 looked at 200 on the card
+1396 looked at 200 decoded
+1396 looked at 200 on the card
+1396 looked at 300 decoded
+1396 looked at 300 on the card
+7772 looked at 100 decoded
+7772 looked at 100 on the card
+7772 looked at 200 decoded
+7772 looked at 200 on the card
+6424 looked at 300 decoded
+6424 looked at 300 on the card
+7772 looked at 300 decoded
+7772 looked at 300 on the card
+9588 looked at 100 decoded
+9588 looked at 100 on the card
+9588 looked at 200 decoded
+9588 looked at 200 on the card
+9588 looked at 300 decoded
+9588 looked at 300 on the card
+6900 looked at 100 decoded
+6900 looked at 100 on the card
+6900 looked at 200 decoded
+6900 looked at 200 on the card
+6900 looked at 300 decoded
+6900 looked at 300 on the card
+812 looked at 100 decoded
+812 looked at 100 on the card
+968 looked at 100 decoded
+968 looked at 100 on the card
+968 looked at 200 decoded
+968 looked at 200 on the card
+968 looked at 300 decoded
+968 looked at 300 on the card
+812 looked at 200 decoded
+812 looked at 200 on the card
+812 looked at 300 decoded
+812 looked at 300 on the card
+8772 looked at 100 decoded
+8772 looked at 100 on the card
+8772 looked at 200 decoded
+8772 looked at 200 on the card
+8772 looked at 300 decoded
+8772 looked at 300 on the card
+2008 looked at 100 decoded
+2008 looked at 100 on the card
+2008 looked at 200 decoded
+2008 looked at 200 on the card
+2876 looked at 100 decoded
+2876 looked at 100 on the card
+2008 looked at 300 decoded
+2008 looked at 300 on the card
+2876 looked at 200 decoded
+2876 looked at 200 on the card
+2876 looked at 300 decoded
+2876 looked at 300 on the card
+6952 looked at 100 decoded
+6952 looked at 100 on the card
+6952 looked at 200 decoded
+6952 looked at 200 on the card
+9288 looked at 100 decoded
+9288 looked at 100 on the card
+6952 looked at 300 decoded
+6952 looked at 300 on the card
+5448 looked at 100 decoded
+5448 looked at 100 on the card
+9288 looked at 200 decoded
+9288 looked at 200 on the card
+5448 looked at 200 decoded
+5448 looked at 200 on the card
+5448 looked at 300 decoded
+5448 looked at 300 on the card
+9288 looked at 300 decoded
+9288 looked at 300 on the card
+4812 looked at 100 decoded
+4812 looked at 100 on the card
+4812 looked at 200 decoded
+4812 looked at 200 on the card
+4812 looked at 300 decoded
+4812 looked at 300 on the card
+7748 looked at 100 decoded
+7748 looked at 100 on the card
+8400 looked at 100 decoded
+8400 looked at 100 on the card
+7748 looked at 200 decoded
+7748 looked at 200 on the card
+7748 looked at 300 decoded
+7748 looked at 300 on the card
+8400 looked at 200 decoded
+8400 looked at 200 on the card
+9520 looked at 100 decoded
+9520 looked at 100 on the card
+8400 looked at 300 decoded
+8400 looked at 300 on the card
+9520 looked at 200 decoded
+9520 looked at 200 on the card
+9520 looked at 300 decoded
+9520 looked at 300 on the card
+5552 looked at 100 decoded
+5552 looked at 100 on the card
+3608 looked at 100 decoded
+3608 looked at 100 on the card
+5552 looked at 200 decoded
+5552 looked at 200 on the card
+1756 looked at 100 decoded
+1756 looked at 100 on the card
+5552 looked at 300 decoded
+5552 looked at 300 on the card
+3608 looked at 200 decoded
+3608 looked at 200 on the card
+1756 looked at 200 decoded
+1756 looked at 200 on the card
+3608 looked at 300 decoded
+3608 looked at 300 on the card
+1756 looked at 300 decoded
+1756 looked at 300 on the card
+9648 looked at 100 decoded
+9648 looked at 100 on the card
+9648 looked at 200 decoded
+9648 looked at 200 on the card
+1868 looked at 100 decoded
+1868 looked at 100 on the card
+9712 looked at 100 decoded
+9712 looked at 100 on the card
+1868 looked at 200 decoded
+1868 looked at 200 on the card
+1868 looked at 300 decoded
+9648 looked at 300 decoded
+1868 looked at 300 on the card
+9648 looked at 300 on the card
+9712 looked at 200 decoded
+9712 looked at 200 on the card
+9712 looked at 300 decoded
+9712 looked at 300 on the card
+7924 looked at 100 decoded
+7924 looked at 100 on the card
+7924 looked at 200 decoded
+7924 looked at 200 on the card
+7924 looked at 300 decoded
+7924 looked at 300 on the card
+4408 looked at 100 decoded
+4408 looked at 100 on the card
+4408 looked at 200 decoded
+4408 looked at 200 on the card
+4408 looked at 300 decoded
+4408 looked at 300 on the card
+1428 looked at 100 decoded
+1428 looked at 100 on the card
+1428 looked at 200 decoded
+1428 looked at 200 on the card
+1428 looked at 300 decoded
+1428 looked at 300 on the card
+940 looked at 100 decoded
+940 looked at 100 on the card
+940 looked at 200 decoded
+940 looked at 200 on the card
+9296 looked at 100 decoded
+9296 looked at 100 on the card
+940 looked at 300 decoded
+940 looked at 300 on the card
+9296 looked at 200 decoded
+9296 looked at 200 on the card
+9296 looked at 300 decoded
+9296 looked at 300 on the card
