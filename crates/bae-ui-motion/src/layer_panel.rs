@@ -820,6 +820,11 @@ impl LayerPanel {
         Some((shown.view.texture().clone(), self.tracks.drawn))
     }
 
+    #[cfg(test)]
+    pub(crate) fn state_for_test(&self, texture: &bae_gpu::wgpu::Texture) -> String {
+        self.gpu.as_ref().unwrap().state_for_test(texture)
+    }
+
     pub fn new(state: Option<&serde_json::Value>) -> Self {
         LayerPanel {
             display: state

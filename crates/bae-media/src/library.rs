@@ -3018,6 +3018,9 @@ fn decode_locked(
         }
         .during(|| decoder.decode_gpu(request, gpu)),
     })?;
+    if !still {
+        crate::greys::on_the_card(&decoder.info().path, request.index, gpu, &frame.texture);
+    }
     session.decoded.store(request.index, Ordering::Relaxed);
     let steps = crate::timing::Steps::take();
     let ms = |time: Duration| time.as_secs_f64() * 1e3;

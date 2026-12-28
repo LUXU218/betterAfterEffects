@@ -167,6 +167,14 @@ fn the_track_points_over_the_picture_are_of_its_frame() {
                 let shown = panel.shown_for_test(&s.registry).map(|(texture, point)| {
                     let picture = greys.frame_of(greys.grey(&texture));
                     let point = point.map(|p| [p.x, p.y]);
+                    if point != Some(center(picture)) {
+                        let state = panel.state_for_test(&texture);
+                        std::thread::sleep(Duration::from_millis(300));
+                        let later = greys.frame_of(greys.grey(&texture));
+                        bae_media::greys::say(&format!(
+                            "PANEL over {picture} (later {later}) with {point:?} on the way to {frame}, recorded {recorded}: {state}"
+                        ));
+                    }
                     assert_eq!(
                         point,
                         Some(center(picture)),

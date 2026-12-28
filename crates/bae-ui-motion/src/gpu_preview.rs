@@ -1777,6 +1777,22 @@ impl GpuPreview {
         wait
     }
 
+    #[cfg(test)]
+    pub(crate) fn state_for_test(&self, texture: &wgpu::Texture) -> String {
+        format!(
+            "time {:?}, own {} ({}), live {} of {}, last {:?}, awaited {:?}",
+            self.shown_time,
+            self.target
+                .as_ref()
+                .is_some_and(|t| t.view().texture() == texture),
+            self.target_shown,
+            self.live_texture.as_ref() == Some(texture),
+            self.live_generation,
+            self.last.map(|l| l.1),
+            self.awaited.map(|(l, there)| (l.1, there)),
+        )
+    }
+
     /// Live frames shown so far.
     #[cfg(test)]
     pub(crate) fn live_frames(&self) -> u64 {

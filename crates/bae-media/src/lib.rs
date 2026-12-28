@@ -44,7 +44,6 @@
 //! re-encode for movies). Reduced-resolution preview asks for downscaled
 //! frames ([`FrameRequest::downscale`]); proxies are reserved.
 
-#[cfg(target_vendor = "apple")]
 pub mod apple;
 pub mod audio;
 mod audio_fx;
@@ -58,6 +57,9 @@ pub mod export;
 mod frame;
 mod gif;
 mod gpu;
+#[doc(hidden)]
+pub mod greys;
+#[cfg(target_vendor = "apple")]
 mod item_sound;
 mod library;
 #[cfg(windows)]

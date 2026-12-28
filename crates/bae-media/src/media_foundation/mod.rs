@@ -681,6 +681,7 @@ impl Source {
         self.configure()?;
         let next = self.next.take();
         let seek = self.seek_target(next, index);
+        let mut trail = Vec::new();
         // SAFETY: synchronous reads; MF seeks to the preceding keyframe. Discard
         // or retain earlier samples by presentation time, keeping this reader for the next call.
         unsafe {
@@ -717,6 +718,7 @@ impl Source {
                 }
                 if let Some(sample) = sample {
                     let mut n = frame_index(pts - self.start, self.rate);
+                    trail.push(n);
                     if self.waits {
                         n = n.max(0);
                     }
@@ -738,6 +740,11 @@ impl Source {
                         }
                     }
                     if n >= index {
+                        crate::greys::decoded(&self.info.path, index, seek, &trail, || {
+                            let data = self.pixels(&sample).ok()?;
+                            (self.layout.width == 160 && self.layout.bits == 8)
+                                .then(|| data[(48 * self.layout.width + 80) as usize])
+                        });
                         self.next = Some(index + 1);
                         self.current = Some((index, sample.clone()));
                         return Ok(sample);
