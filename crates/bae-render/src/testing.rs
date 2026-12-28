@@ -53,6 +53,27 @@ pub(crate) fn writable_inputs_allowed() -> bool {
 }
 
 thread_local! {
+    static SHOWN_AS_READ: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
+/// Runs `f` with every layer drawn for itself on this thread, also one that an effect of
+/// another layer reads whole: to compare with showing it from the picture that is read.
+pub fn with_layers_drawn_twice<R>(f: impl FnOnce() -> R) -> R {
+    struct Restore(bool);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            SHOWN_AS_READ.with(|b| b.set(self.0));
+        }
+    }
+    let _restore = Restore(SHOWN_AS_READ.with(|b| b.replace(false)));
+    f()
+}
+
+pub(crate) fn shown_as_read() -> bool {
+    SHOWN_AS_READ.with(std::cell::Cell::get)
+}
+
+thread_local! {
     static KEPT_WHOLE: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 

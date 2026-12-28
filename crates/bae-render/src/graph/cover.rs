@@ -302,7 +302,7 @@ impl Builder<'_, '_> {
     /// Where `layer` lies, if it is a plain picture that is not turned and its
     /// effects leave each pixel in its place; `None` when that is only known once
     /// it is planned.
-    fn placed(&mut self, layer: &RenderLayer, scale: f64) -> Option<Placed> {
+    pub(super) fn placed(&mut self, layer: &RenderLayer, scale: f64) -> Option<Placed> {
         let m = layer.transform.matrix2;
         if layer.quality != bae_anim::LayerQuality::Best
             || layer.bicubic
@@ -414,7 +414,7 @@ impl Builder<'_, '_> {
 }
 
 /// A plain picture in the texels of the composite ([`Builder::placed`]).
-struct Placed {
+pub(super) struct Placed {
     /// In the layer's pixels.
     size: [u32; 2],
     /// Its corners, from the centre of the first texel.
@@ -436,7 +436,7 @@ impl Placed {
 
     /// The texels `layer` draws into at most, without what its effects draw around
     /// it; `None` when that is only known once it is planned.
-    fn extent(&self, layer: &RenderLayer) -> Option<IRect> {
+    pub(super) fn extent(&self, layer: &RenderLayer) -> Option<IRect> {
         let collapsed = matches!(layer.content, LayerContent::Comp(_)) && collapses(layer);
         if layer.blend_mode.is_stencil() || collapsed {
             return None;
@@ -462,7 +462,7 @@ fn whole(size: [u32; 2], scale: f64) -> bool {
 }
 
 /// Whether the layer is drawn in the frame at all.
-fn shows(layer: &RenderLayer) -> bool {
+pub(super) fn shows(layer: &RenderLayer) -> bool {
     layer.visible && layer.active
 }
 

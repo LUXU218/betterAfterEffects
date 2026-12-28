@@ -475,6 +475,19 @@ fn largest_image() -> Option<u64> {
     None
 }
 
+/// How much of the GPU's memory a picture may take that stays from where an effect reads it
+/// until its layer is drawn: an eighth of what BAE may use of the card's own. Not of what is
+/// free now: a frame that is drawn again would then be drawn another way.
+fn room_for_whole() -> u64 {
+    #[cfg(feature = "media")]
+    {
+        use bae_media::memory::{gpu_memory, max_percent};
+        gpu_memory().map_or(u64::MAX, |m| m.total / 800 * u64::from(max_percent()))
+    }
+    #[cfg(not(feature = "media"))]
+    u64::MAX
+}
+
 /// How much of the GPU's memory textures of the last few frames may take while
 /// frames are rendered one after another ([`TexturePool::set_working_budget`]):
 /// an eighth of BAE's limit, nothing while it is over it.
@@ -631,6 +644,14 @@ impl SourceResolver for Resolver<'_> {
 
     fn is_still(&mut self, layer: &PrimPath, content: u64, shown: crate::IRect) -> bool {
         (self.stills.as_mut()).is_some_and(|stills| stills.is_still(layer, content, shown))
+    }
+
+    fn room_for_whole(&self) -> u64 {
+        match bae_gpu::out_of_memory_errors() {
+            0 => room_for_whole(),
+            // Once the card had too little, every picture goes as soon as it can.
+            _ => 0,
+        }
     }
 }
 
