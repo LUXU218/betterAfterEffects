@@ -1,0 +1,34 @@
+name: tmp oi greys
+on: { push: { branches: ['tmp/oi-*'] } }
+concurrency: { group: 'oi-greys', cancel-in-progress: true }
+permissions: { contents: write, actions: read }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_DEV_DEBUG: line-tables-only, CARGO_PROFILE_TEST_DEBUG: line-tables-only, RUST_BACKTRACE: 1, BAE_GPU_VALIDATION: '0' }
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    strategy: { fail-fast: false, matrix: { job: [{"i": 1, "c": "cargo test --locked -p bae-ui-motion --lib --no-run > \"$OUT/build.txt\" 2>&1 || { tail -60 \"$OUT/build.txt\"; exit 1; }\nE=$(grep -o 'target[^)]*bae_ui_motion[^)]*exe' \"$OUT/build.txt\" | tail -1 | tr '\\\\' '/'); E=\"$PWD/$E\"; echo \"exe $E, built at $SECONDS s\"\nexport BAE_GREYS=$(cygpath -w \"$OUT/greys.txt\"); : > \"$OUT/greys.txt\"; end=$((SECONDS + 1500)); cd crates/bae-ui-motion\none() { n=0; bad=0; while [ $SECONDS -lt $end ]; do n=$((n+1)); timeout 240 \"$E\" project_ footage_status auto_reload menu thumbnails followed_frames viewer_frames > \"$OUT/run-$1.txt\" 2>&1 || { bad=$((bad+1)); cp \"$OUT/run-$1.txt\" \"$OUT/bad-$1-$n.txt\"; grep -a \"^test .*FAILED\\|over frame\\|panicked\" \"$OUT/run-$1.txt\" | sort -u | head -6; }; done; echo \"PROCESS $1: $n runs, $bad with a failure\"; }\nfor i in 1 2 3; do one $i & done; wait\ngrep -a \"DECODER\\|CARD\\|PANEL\" \"$OUT/greys.txt\" | head -60; echo \"wrong after the decoder: $(grep -ac DECODER \"$OUT/greys.txt\"), on the card: $(grep -ac CARD \"$OUT/greys.txt\"), in the panel: $(grep -ac PANEL \"$OUT/greys.txt\")\"\nawk '/looked at/ {k=$1\" \"$5\" \"$6; if ($4 > m[k]) m[k]=$4} END {for (k in m) {split(k,a,\" \"); s[a[2]]+=m[k]} for (x in s) print \"looked at least at\", s[x], x}' \"$OUT/greys.txt\"\nls \"$OUT\"/bad-* 2>/dev/null | wc -l; true"}] } }
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - if: ${{ true }}
+        run: rustup toolchain install || rustup show
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq libasound2-dev libudev-dev pkg-config libwayland-dev libxkbcommon-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers >/dev/null
+      - uses: Swatinem/rust-cache@v2.9.3
+        if: ${{ true }}
+        with: { shared-key: "tmp-oi-windows-latest", save-if: true }
+      - name: Run
+        env: { C: "${{ matrix.job.c }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p "$RUNNER_TEMP/o"; echo "$C" > "$RUNNER_TEMP/o/command"; export OUT="$RUNNER_TEMP/o" ART="$RUNNER_TEMP/art"
+          set +e; bash -c "$C" > "$RUNNER_TEMP/o/full.txt" 2>&1; s=$?; set -e
+          tail -c 400000 "$RUNNER_TEMP/o/full.txt" > "$RUNNER_TEMP/o/out.txt"; rm "$RUNNER_TEMP/o/full.txt"
+          echo "$([ $s = 0 ] && echo ok || echo FAILED $s)" > "$RUNNER_TEMP/o/status"; tail -60 "$RUNNER_TEMP/o/out.txt"; exit $s
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "greys-${{ matrix.job.i }}", path: "${{ runner.temp }}/art", if-no-files-found: ignore, retention-days: 7 }
+      - if: always()
+        run: |
+          cd "$RUNNER_TEMP"; mkdir -p o; [ -f o/status ] || echo "NOT RUN" > o/status; cd o; git init -q -b out; git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -qm out; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/tmp/out-oi-greys--${{ matrix.job.i }}"
