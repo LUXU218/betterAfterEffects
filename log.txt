@@ -1,0 +1,971 @@
++ cargo test --locked --no-fail-fast -p bae-market -p bae-ui-market
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded rand_xoshiro v0.7.0
+  Downloaded adler2 v2.0.1
+  Downloaded rand_chacha v0.3.1
+  Downloaded hash32 v0.2.1
+  Downloaded dyn-clone v1.0.20
+  Downloaded ahash v0.8.12
+  Downloaded accesskit_consumer v0.35.0
+  Downloaded accesskit v0.24.1
+  Downloaded rand_core v0.6.4
+  Downloaded rand_core v0.9.5
+  Downloaded arref v0.1.0
+  Downloaded crypto-common v0.2.2
+  Downloaded equivalent v1.0.3
+  Downloaded fnv v1.0.7
+  Downloaded cfg-if v1.0.5
+  Downloaded darling_macro v0.20.11
+  Downloaded colorchoice v1.0.5
+  Downloaded embedded-io v0.4.0
+  Downloaded tracing-core v0.1.36
+  Downloaded serde_core v1.0.229
+  Downloaded byteorder-lite v0.1.0
+  Downloaded directories v6.0.0
+  Downloaded fastrand v2.5.0
+  Downloaded anstyle-parse v1.0.0
+  Downloaded anstyle-query v1.1.5
+  Downloaded append-only-bytes v0.1.12
+  Downloaded dlib v0.5.3
+  Downloaded document-features v0.2.12
+  Downloaded displaydoc v0.2.7
+  Downloaded constant_time_eq v0.4.2
+  Downloaded crossbeam-deque v0.8.8
+  Downloaded autocfg v1.5.1
+  Downloaded cobs v0.3.0
+  Downloaded effectcraft-psd v0.9.2
+  Downloaded guillotiere v0.7.0
+  Downloaded rustversion v1.0.23
+  Downloaded ufbx v0.11.8
+  Downloaded bit_field v0.10.4
+  Downloaded alsa-sys v0.4.0
+  Downloaded bitflags v2.13.2
+  Downloaded diff v0.1.13
+  Downloaded codespan-reporting v0.13.1
+  Downloaded fontique v0.13.0
+  Downloaded utf_types v1.0.0
+  Downloaded safe_arch v0.7.4
+  Downloaded bit-set v0.10.0
+  Downloaded bytemuck v1.25.2
+  Downloaded byteorder v1.5.0
+  Downloaded getrandom v0.2.17
+  Downloaded glifo v0.2.0
+  Downloaded archery v1.2.3
+  Downloaded constant_time_eq v0.6.1
+  Downloaded getrandom v0.4.3
+  Downloaded euclid v0.22.14
+  Downloaded alsa v0.11.0
+  Downloaded raw-window-handle v0.6.2
+  Downloaded rust-motion-color v1.1.0
+  Downloaded anyhow v1.0.104
+  Downloaded dirs-sys v0.5.0
+  Downloaded ensure-cov v0.1.0
+  Downloaded getrandom v0.3.4
+  Downloaded quick_cache v0.6.24
+  Downloaded clap_lex v1.1.2
+  Downloaded derive_arbitrary v1.5.0
+  Downloaded embedded-io v0.6.1
+  Downloaded aho-corasick v1.1.5
+  Downloaded cpufeatures v0.3.1
+  Downloaded rustix v1.1.6
+  Downloaded find-msvc-tools v0.1.15
+  Downloaded crossbeam-epoch v0.9.21
+  Downloaded arbitrary v1.5.0
+  Downloaded fdeflate v0.3.7
+  Downloaded bytes v1.12.2
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded font-types v0.12.7
+  Downloaded cfg_aliases v0.2.2
+  Downloaded multiversion-macros v0.8.1
+  Downloaded enum-as-inner v0.5.1
+  Downloaded gpu-allocator v0.28.0
+  Downloaded potential_utf v0.1.6
+  Downloaded yansi v1.0.1
+  Downloaded allocator-api2 v0.2.21
+  Downloaded crc32fast v1.5.5
+  Downloaded digest v0.11.3
+  Downloaded flate2 v1.1.11
+  Downloaded quick-error v2.0.1
+  Downloaded block-buffer v0.12.1
+  Downloaded clap_builder v4.6.7
+  Downloaded enum-as-inner v0.6.1
+  Downloaded dasp_sample v0.11.0
+  Downloaded ecolor v0.36.2
+  Downloaded extended v0.1.0
+  Downloaded serde_columnar v0.3.14
+  Downloaded png v0.18.1
+  Downloaded symphonia-codec-aac v0.6.1
+  Downloaded arc-swap v1.9.5
+  Downloaded blake3 v1.8.7
+  Downloaded bytemuck_derive v1.12.1
+  Downloaded cpal v0.18.2
+  Downloaded fearless_simd v0.4.1
+  Downloaded hashbrown v0.16.1
+  Downloaded darling v0.20.11
+  Downloaded image-webp v0.2.4
+  Downloaded pollster v0.4.0
+  Downloaded skrifa v0.44.0
+  Downloaded heapless v0.8.0
+  Downloaded itertools v0.11.0
+  Downloaded twox-hash v2.1.5
+  Downloaded libm v0.2.16
+  Downloaded static_assertions v1.1.0
+  Downloaded serde v1.0.229
+  Downloaded anstyle v1.0.14
+  Downloaded errno v0.3.15
+  Downloaded toml_parser v1.1.5+spec-1.1.0
+  Downloaded rayon v1.12.0
+  Downloaded self_cell v1.3.0
+  Downloaded ref-cast-impl v1.0.27
+  Downloaded rquickjs-core v0.14.0
+  Downloaded rquickjs-sys v0.14.0
+  Downloaded ruzstd v0.9.1
+  Downloaded tracing-subscriber v0.3.23
+  Downloaded hash32 v0.3.1
+  Downloaded num v0.4.3
+  Downloaded rustc-hash v2.1.3
+  Downloaded skrifa v0.49.0
+  Downloaded nonmax v0.5.5
+  Downloaded is_terminal_polyfill v1.70.2
+  Downloaded itoa v1.0.19
+  Downloaded rquickjs v0.14.0
+  Downloaded tracing v0.1.44
+  Downloaded read-fonts v0.46.0
+  Downloaded ref-cast v1.0.27
+  Downloaded shlex v2.0.1
+  Downloaded symphonia-bundle-mp3 v0.6.1
+  Downloaded toml v1.2.1+spec-1.1.0
+  Downloaded regex-lite v0.1.9
+  Downloaded schemars v1.2.3
+  Downloaded symphonia v0.6.1
+  Downloaded toml_writer v1.2.0+spec-1.1.0
+  Downloaded sha2 v0.11.1
+  Downloaded vello_cpu v0.1.0
+  Downloaded darling_core v0.20.11
+  Downloaded ed25519-compact v2.8.0
+  Downloaded serde_columnar_derive v0.3.7
+  Downloaded tinyvec v1.13.3
+  Downloaded rustc_version v0.4.1
+  Downloaded tinystr v0.8.5
+  Downloaded rustc-hash v1.1.0
+  Downloaded thiserror v1.0.69
+  Downloaded renderdoc-sys v1.1.0
+  Downloaded symphonia-codec-pcm v0.6.1
+  Downloaded semver v1.0.28
+  Downloaded typenum v1.20.1
+  Downloaded serde_json v1.0.154
+  Downloaded unicode-width v0.2.3
+  Downloaded smallvec v1.16.6
+  Downloaded synstructure v0.14.0
+  Downloaded utf8parse v0.2.2
+  Downloaded syn v2.0.119
+  Downloaded bit-vec v0.9.1
+  Downloaded loro-thunderdome v0.6.2
+  Downloaded serde_derive_internals v0.30.0
+  Downloaded unicode-ident v1.0.27
+  Downloaded tracing-log v0.2.0
+  Downloaded syn v1.0.109
+  Downloaded thiserror-impl v1.0.69
+  Downloaded toml_datetime v1.1.3+spec-1.1.0
+  Downloaded typed-path v0.13.0
+  Downloaded relative-path v2.0.3
+  Downloaded utf8_iter v1.1.0
+  Downloaded serde_derive v1.0.229
+  Downloaded unicode-segmentation v1.13.3
+  Downloaded regex-automata v0.4.19
+  Downloaded scopeguard v1.2.0
+  Downloaded symphonia-bundle-flac v0.6.1
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded wgpu-core-deps-windows-linux-android v30.0.2
+  Downloaded parlance v0.1.1
+  Downloaded rayon-core v1.13.0
+  Downloaded spin v0.9.9
+  Downloaded symphonia-metadata v0.6.1
+  Downloaded symphonia-format-riff v0.6.1
+  Downloaded read-fonts v0.41.0
+  Downloaded rust-motion-psd v1.1.0
+  Downloaded tempfile v3.27.0
+  Downloaded unicode-normalization v0.1.26
+  Downloaded thiserror v2.0.21
+  Downloaded either v1.19.0
+  Downloaded sharded-slab v0.1.7
+  Downloaded thiserror-impl v2.0.21
+  Downloaded serde_spanned v1.1.3
+  Downloaded schemars_derive v1.2.3
+  Downloaded strsim v0.11.1
+  Downloaded num-iter v0.1.46
+  Downloaded symphonia-format-isomp4 v0.6.1
+  Downloaded thread_local v1.1.10
+  Downloaded writeable v0.6.4
+  Downloaded num-complex v0.4.6
+  Downloaded simd-adler32 v0.3.10
+  Downloaded parley_engine v0.13.0
+  Downloaded tiff v0.11.3
+  Downloaded tracing-attributes v0.1.31
+  Downloaded symphonia-core v0.6.1
+  Downloaded zerovec v0.11.9
+  Downloaded memmap2 v0.9.12
+  Downloaded uuid v1.29.3
+  Downloaded rust-motion-cms v1.1.0
+  Downloaded icu_normalizer_data v2.3.0
+  Downloaded unicode-general-category v1.1.0
+  Downloaded pin-project-lite v0.2.18
+  Downloaded symphonia-common v0.6.1
+  Downloaded target-features v0.1.6
+  Downloaded zerocopy-derive v0.8.63
+  Downloaded syn v3.0.10
+  Downloaded memchr v2.8.3
+  Downloaded regex-syntax v0.8.12
+  Downloaded rtrb v0.4.1
+  Downloaded zerotrie v0.2.5
+  Downloaded pretty_assertions v1.4.1
+  Downloaded parley_emoji v0.13.0
+  Downloaded zeroize_derive v1.5.0
+  Downloaded heck v0.4.1
+  Downloaded zmij v1.0.23
+  Downloaded icu_locale_core v2.4.0
+  Downloaded num-traits v0.2.19
+  Downloaded kurbo v0.13.1
+  Downloaded zerofrom v0.1.8
+  Downloaded heck v0.5.0
+  Downloaded profiling v1.0.18
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded emath v0.36.2
+  Downloaded enum_dispatch v0.3.13
+  Downloaded parley_data v0.13.0
+  Downloaded lock_api v0.4.14
+  Downloaded linebender_resource_handle v0.1.1
+  Downloaded pkg-config v0.3.34
+  Downloaded parley v0.13.0
+  Downloaded peniko v0.6.1
+  Downloaded xxhash-rust v0.8.21
+  Downloaded yoke-derive v0.8.4
+  Downloaded icu_properties_data v2.3.0
+  Downloaded zlib-rs v0.6.8
+  Downloaded lz4_flex v0.11.7
+  Downloaded loro v1.18.0
+  Downloaded rand v0.8.8
+  Downloaded zerovec-derive v0.11.7
+  Downloaded litrs v1.0.1
+  Downloaded postcard v1.1.3
+  Downloaded foldhash v0.2.0
+  Downloaded generic-btree v0.10.8
+  Downloaded kittest v0.4.0
+  Downloaded loro-kv-store v1.18.0
+  Downloaded option-ext v0.2.0
+  Downloaded nu-ansi-term v0.50.3
+  Downloaded arrayvec v0.7.8
+  Downloaded color v0.3.3
+  Downloaded presser v0.3.1
+  Downloaded naga-types v30.0.2
+  Downloaded icu_locale_fallback_data v2.3.0
+  Downloaded ident_case v1.0.1
+  Downloaded ordered-float v5.5.1
+  Downloaded anstream v1.0.0
+  Downloaded md5 v0.7.0
+  Downloaded leb128 v0.2.7
+  Downloaded matchers v0.2.0
+  Downloaded nohash-hasher v0.2.0
+  Downloaded version_check v0.9.5
+  Downloaded wgpu-naga-bridge v30.0.2
+  Downloaded yeslogic-fontconfig-sys v6.0.1
+  Downloaded loro_fractional_index v1.18.0
+  Downloaded log v0.4.35
+  Downloaded zune-core v0.5.3
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded loro-rle v1.6.0
+  Downloaded zeroize v1.9.2
+  Downloaded icu_locale_fallback v2.3.0
+  Downloaded num-rational v0.4.2
+  Downloaded polycool v0.4.0
+  Downloaded yoke v0.8.4
+  Downloaded quote v1.0.47
+  Downloaded lazy_static v1.5.1
+  Downloaded lebe v0.5.3
+  Downloaded libloading v0.8.9
+  Downloaded num-integer v0.1.47
+  Downloaded clap v4.6.8
+  Downloaded wide v0.7.33
+  Downloaded loro-delta v1.18.0
+  Downloaded multiversion v0.8.1
+  Downloaded hybrid-array v0.4.15
+  Downloaded litemap v0.8.3
+  Downloaded once_cell v1.21.4
+  Downloaded half v2.7.1
+  Downloaded weezl v0.1.12
+  Downloaded zune-inflate v0.2.54
+  Downloaded egui_kittest v0.36.2
+  Downloaded icu_provider v2.4.0
+  Downloaded miniz_oxide v0.9.1
+  Downloaded parking_lot v0.12.5
+  Downloaded proc-macro2 v1.0.107
+  Downloaded imbl-sized-chunks v0.2.0
+  Downloaded heapless v0.7.17
+  Downloaded parking_lot_core v0.9.12
+  Downloaded miniz_oxide v0.8.9
+  Downloaded icu_collections v2.3.0
+  Downloaded zune-jpeg v0.5.15
+  Downloaded num-bigint v0.4.8
+  Downloaded icu_properties v2.3.0
+  Downloaded indexmap v2.14.2
+  Downloaded imbl v7.0.2
+  Downloaded egui v0.36.2
+  Downloaded cc v1.11.2
+  Downloaded harfrust v0.15.0
+  Downloaded itertools v0.12.1
+  Downloaded heapless v0.9.4
+  Downloaded wgpu-types v30.0.2
+  Downloaded itertools v0.15.0
+  Downloaded hashbrown v0.17.1
+  Downloaded moxcms v0.8.1
+  Downloaded winnow v1.0.5
+  Downloaded wgpu v30.0.2
+  Downloaded zip v9.8.0
+  Downloaded exr v1.74.3
+  Downloaded image v0.25.10
+  Downloaded zerocopy v0.8.63
+  Downloaded icu_normalizer v2.3.0
+  Downloaded linesweeper v0.5.0
+  Downloaded libc v0.2.191
+  Downloaded glam v0.34.3
+  Downloaded pxfm v0.1.30
+  Downloaded naga v30.0.2
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded icu_segmenter_data v2.3.0
+  Downloaded icu_segmenter v2.3.0
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling serde_core v1.0.229
+   Compiling serde v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling autocfg v1.5.1
+   Compiling libm v0.2.16
+   Compiling syn v3.0.10
+   Compiling num-traits v0.2.19
+   Compiling syn v2.0.119
+   Compiling libc v0.2.191
+   Compiling foldhash v0.2.0
+   Compiling stable_deref_trait v1.2.1
+   Compiling equivalent v1.0.3
+   Compiling allocator-api2 v0.2.21
+   Compiling once_cell v1.21.4
+   Compiling thiserror v2.0.21
+   Compiling zerocopy v0.8.63
+   Compiling hashbrown v0.17.1
+   Compiling bitflags v2.13.2
+   Compiling scopeguard v1.2.0
+   Compiling lock_api v0.4.14
+   Compiling parking_lot_core v0.9.12
+   Compiling num-complex v0.4.6
+   Compiling either v1.19.0
+   Compiling log v0.4.35
+   Compiling synstructure v0.14.0
+   Compiling zlib-rs v0.6.8
+   Compiling simd-adler32 v0.3.10
+   Compiling zmij v1.0.23
+   Compiling flate2 v1.1.11
+   Compiling hashbrown v0.16.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling shlex v2.0.1
+   Compiling strsim v0.11.1
+   Compiling memchr v2.8.3
+   Compiling byteorder v1.5.0
+   Compiling serde_json v1.0.154
+   Compiling cc v1.11.2
+   Compiling indexmap v2.14.2
+   Compiling adler2 v2.0.1
+   Compiling serde_derive v1.0.229
+   Compiling bytemuck_derive v1.12.1
+   Compiling thiserror-impl v2.0.21
+   Compiling bytemuck v1.25.2
+   Compiling zerofrom-derive v0.1.8
+   Compiling zerocopy-derive v0.8.63
+   Compiling smallvec v1.16.6
+   Compiling arrayvec v0.7.8
+   Compiling parking_lot v0.12.5
+   Compiling itoa v1.0.19
+   Compiling zerofrom v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling crc32fast v1.5.5
+   Compiling version_check v0.9.5
+   Compiling getrandom v0.3.4
+   Compiling semver v1.0.28
+   Compiling rustversion v1.0.23
+   Compiling rustc_version v0.4.1
+   Compiling ahash v0.8.12
+   Compiling num-integer v0.1.47
+   Compiling ident_case v1.0.1
+   Compiling fnv v1.0.7
+   Compiling heapless v0.7.17
+   Compiling darling_core v0.20.11
+   Compiling miniz_oxide v0.9.1
+   Compiling yoke v0.8.4
+   Compiling tracing-core v0.1.36
+   Compiling rustc-hash v2.1.3
+   Compiling thiserror v1.0.69
+   Compiling num-bigint v0.4.8
+   Compiling thiserror-impl v1.0.69
+   Compiling hash32 v0.2.1
+   Compiling itertools v0.11.0
+   Compiling spin v0.9.9
+   Compiling num-rational v0.4.2
+   Compiling num-iter v0.1.46
+   Compiling cobs v0.3.0
+   Compiling tracing-attributes v0.1.31
+   Compiling hash32 v0.3.1
+   Compiling getrandom v0.2.17
+   Compiling syn v1.0.109
+   Compiling heapless v0.9.4
+   Compiling pin-project-lite v0.2.18
+   Compiling rand_core v0.6.4
+   Compiling postcard v1.1.3
+   Compiling num v0.4.3
+   Compiling ppv-lite86 v0.2.21
+   Compiling derive_arbitrary v1.5.0
+   Compiling darling_macro v0.20.11
+   Compiling thread_local v1.1.10
+   Compiling heck v0.5.0
+   Compiling append-only-bytes v0.1.12
+   Compiling heapless v0.8.0
+   Compiling loro-rle v1.6.0
+   Compiling enum-as-inner v0.6.1
+   Compiling arbitrary v1.5.0
+   Compiling darling v0.20.11
+   Compiling serde_columnar_derive v0.3.7
+   Compiling rand_chacha v0.3.1
+   Compiling tracing v0.1.44
+   Compiling safe_arch v0.7.4
+   Compiling arref v0.1.0
+   Compiling rand_core v0.9.5
+   Compiling nonmax v0.5.5
+   Compiling loro-thunderdome v0.6.2
+   Compiling leb128 v0.2.7
+   Compiling heck v0.4.1
+   Compiling getrandom v0.4.3
+   Compiling twox-hash v2.1.5
+   Compiling lz4_flex v0.11.7
+   Compiling generic-btree v0.10.8
+   Compiling rand_xoshiro v0.7.0
+   Compiling wide v0.7.33
+   Compiling rand v0.8.8
+   Compiling quick_cache v0.6.24
+   Compiling constant_time_eq v0.6.1
+   Compiling imbl-sized-chunks v0.2.0
+   Compiling yansi v1.0.1
+   Compiling ensure-cov v0.1.0
+   Compiling bytes v1.12.2
+   Compiling diff v0.1.13
+   Compiling cpufeatures v0.3.1
+   Compiling archery v1.2.3
+   Compiling ref-cast v1.0.27
+   Compiling xxhash-rust v0.8.21
+   Compiling imbl v7.0.2
+   Compiling pretty_assertions v1.4.1
+   Compiling loro_fractional_index v1.18.0
+   Compiling zeroize_derive v1.5.0
+   Compiling enum_dispatch v0.3.13
+   Compiling enum-as-inner v0.5.1
+   Compiling serde_columnar v0.3.14
+   Compiling loro-delta v1.18.0
+   Compiling loro-common v1.18.0 (vendor/loro-common)
+   Compiling blake3 v1.8.7
+   Compiling loro-kv-store v1.18.0
+   Compiling ref-cast-impl v1.0.27
+   Compiling itertools v0.12.1
+   Compiling serde_derive_internals v0.30.0
+   Compiling md5 v0.7.0
+   Compiling zeroize v1.9.2
+   Compiling bae-model v0.2.5 (crates/bae-model)
+   Compiling cfg_aliases v0.2.2
+   Compiling constant_time_eq v0.4.2
+   Compiling tinyvec v1.13.3
+   Compiling typed-path v0.13.0
+   Compiling lazy_static v1.5.1
+   Compiling dyn-clone v1.0.20
+   Compiling unicode-normalization v0.1.26
+   Compiling zip v9.8.0
+   Compiling zerovec-derive v0.11.7
+   Compiling loro-internal v1.18.0 (vendor/loro-internal)
+   Compiling schemars_derive v1.2.3
+   Compiling libloading v0.8.9
+   Compiling crossbeam-utils v0.8.23
+   Compiling pkg-config v0.3.34
+   Compiling zerovec v0.11.9
+   Compiling polycool v0.4.0
+   Compiling rquickjs-sys v0.14.0
+   Compiling displaydoc v0.2.7
+   Compiling crossbeam-epoch v0.9.21
+   Compiling kurbo v0.13.1
+   Compiling schemars v1.2.3
+   Compiling loro v1.18.0
+   Compiling font-types v0.12.7
+   Compiling writeable v0.6.4
+   Compiling crossbeam-deque v0.8.8
+   Compiling read-fonts v0.46.0
+   Compiling rayon-core v1.13.0
+   Compiling linebender_resource_handle v0.1.1
+   Compiling tinystr v0.8.5
+   Compiling litemap v0.8.3
+   Compiling icu_locale_core v2.4.0
+   Compiling rquickjs-core v0.14.0
+   Compiling potential_utf v0.1.6
+   Compiling zerotrie v0.2.5
+   Compiling half v2.7.1
+   Compiling miniz_oxide v0.8.9
+   Compiling bae-anim v0.2.5 (crates/bae-anim)
+   Compiling rustc-hash v1.1.0
+   Compiling utf_types v1.0.0
+   Compiling profiling v1.0.18
+   Compiling utf8_iter v1.1.0
+   Compiling naga-types v30.0.2
+   Compiling icu_provider v2.4.0
+   Compiling rquickjs v0.14.0
+   Compiling rayon v1.12.0
+   Compiling skrifa v0.49.0
+   Compiling naga v30.0.2
+   Compiling arc-swap v1.9.5
+   Compiling glam v0.34.3
+   Compiling bit-vec v0.9.1
+   Compiling unicode-width v0.2.3
+   Compiling codespan-reporting v0.13.1
+   Compiling bit-set v0.10.0
+   Compiling bae-app v0.2.5 (crates/bae-app)
+   Compiling icu_collections v2.3.0
+   Compiling harfrust v0.15.0
+   Compiling yeslogic-fontconfig-sys v6.0.1
+   Compiling icu_properties_data v2.3.0
+   Compiling icu_locale_fallback_data v2.3.0
+   Compiling raw-window-handle v0.6.2
+   Compiling utf8parse v0.2.2
+   Compiling static_assertions v1.1.0
+   Compiling wgpu-types v30.0.2
+   Compiling anstyle-parse v1.0.0
+   Compiling rust-motion-cms v1.1.0
+   Compiling dlib v0.5.3
+   Compiling wgpu-hal v30.0.2 (vendor/wgpu-hal)
+   Compiling memmap2 v0.9.12
+   Compiling icu_normalizer_data v2.3.0
+   Compiling presser v0.3.1
+   Compiling is_terminal_polyfill v1.70.2
+   Compiling anstyle v1.0.14
+   Compiling anstyle-query v1.1.5
+   Compiling colorchoice v1.0.5
+   Compiling zune-core v0.5.3
+   Compiling icu_segmenter_data v2.3.0
+   Compiling zune-jpeg v0.5.15
+   Compiling anstream v1.0.0
+   Compiling gpu-allocator v0.28.0
+   Compiling wgpu-naga-bridge v30.0.2
+   Compiling rust-motion-color v1.1.0
+   Compiling bae-color v0.2.5 (crates/bae-color)
+   Compiling ordered-float v5.5.1
+   Compiling anyhow v1.0.104
+   Compiling option-ext v0.2.0
+   Compiling renderdoc-sys v1.1.0
+   Compiling parlance v0.1.1
+   Compiling clap_lex v1.1.2
+   Compiling clap_builder v4.6.7
+   Compiling fontique v0.13.0
+   Compiling dirs-sys v0.5.0
+   Compiling rust-motion-psd v1.1.0
+   Compiling icu_locale_fallback v2.3.0
+   Compiling icu_properties v2.3.0
+   Compiling effectcraft-psd v0.9.2
+   Compiling sharded-slab v0.1.7
+   Compiling wgpu-core v30.0.2 (vendor/wgpu-core)
+   Compiling tracing-log v0.2.0
+   Compiling nu-ansi-term v0.50.3
+   Compiling typenum v1.20.1
+   Compiling litrs v1.0.1
+   Compiling tracing-subscriber v0.3.23
+   Compiling hybrid-array v0.4.15
+   Compiling bae-interop-psd v0.2.5 (crates/bae-interop-psd)
+   Compiling document-features v0.2.12
+   Compiling icu_segmenter v2.3.0
+   Compiling icu_normalizer v2.3.0
+   Compiling parley_data v0.13.0
+   Compiling directories v6.0.0
+   Compiling wgpu-core-deps-windows-linux-android v30.0.2
+   Compiling clap v4.6.8
+   Compiling linesweeper v0.5.0
+   Compiling wgpu v30.0.2
+   Compiling bae-interop-ae v0.2.5 (crates/bae-interop-ae)
+   Compiling rustix v1.1.6
+   Compiling quick-error v2.0.1
+   Compiling parley_emoji v0.13.0
+   Compiling parley_engine v0.13.0
+   Compiling bae-vector v0.2.5 (crates/bae-vector)
+   Compiling bae-platform v0.2.5 (crates/bae-platform)
+   Compiling fdeflate v0.3.7
+   Compiling winnow v1.0.5
+   Compiling pxfm v0.1.30
+   Compiling linux-raw-sys v0.12.1
+   Compiling byteorder-lite v0.1.0
+   Compiling image-webp v0.2.4
+   Compiling moxcms v0.8.1
+   Compiling toml_parser v1.1.5+spec-1.1.0
+   Compiling png v0.18.1
+   Compiling parley v0.13.0
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling ufbx v0.11.8
+   Compiling toml_datetime v1.1.3+spec-1.1.0
+   Compiling serde_spanned v1.1.3
+   Compiling toml_writer v1.2.0+spec-1.1.0
+   Compiling pollster v0.4.0
+   Compiling ruzstd v0.9.1
+   Compiling bae-interop-ai v0.2.5 (crates/bae-interop-ai)
+   Compiling bae-gpu v0.2.5 (crates/bae-gpu)
+   Compiling toml v1.2.1+spec-1.1.0
+   Compiling digest v0.11.3
+   Compiling bae-text v0.2.5 (crates/bae-text)
+   Compiling image v0.25.10
+warning: method `shown_in` is never used
+   --> crates/bae-text/src/layout.rs:540:19
+    |
+404 | impl TextLayout {
+    | --------------- method in this implementation
+...
+540 |     pub(crate) fn shown_in(
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bae-text` (lib) generated 1 warning
+   Compiling bae-vision v0.2.5 (crates/bae-vision)
+   Compiling symphonia-core v0.6.1
+   Compiling bae-render v0.2.5 (crates/bae-render)
+   Compiling bae-script v0.2.5 (crates/bae-script)
+   Compiling bae-i18n v0.2.5 (crates/bae-i18n)
+   Compiling bae-motion v0.2.5 (crates/bae-motion)
+   Compiling sha2 v0.11.1
+   Compiling bae-package v0.2.5 (crates/bae-package)
+   Compiling bae-extendscript v0.2.5 (crates/bae-extendscript)
+   Compiling bae-delta v0.2.5 (crates/bae-delta)
+   Compiling bae-ipc v0.2.5 (crates/bae-ipc)
+   Compiling ed25519-compact v2.8.0
+   Compiling regex-lite v0.1.9
+warning: constant `STRAIGHT` is never used
+  --> crates/bae-render/src/color_pass.rs:83:7
+   |
+83 | const STRAIGHT: u32 = 1 << 30;
+   |       ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `INWARDS` is never used
+  --> crates/bae-render/src/color_pass.rs:84:7
+   |
+84 | const INWARDS: u32 = 1 << 31;
+   |       ^^^^^^^
+
+warning: method `for_one_frame` is never used
+   --> crates/bae-render/src/source.rs:213:19
+    |
+158 | impl GpuImage {
+    | ------------- method in this implementation
+...
+213 |     pub(crate) fn for_one_frame(mut self) -> Self {
+    |                   ^^^^^^^^^^^^^
+
+warning: field `revision` is never read
+  --> crates/bae-render/src/source_sound.rs:59:16
+   |
+57 | pub struct CompSound {
+   |            --------- field in this struct
+58 |     /// The state of the document it was read in, by whoever read it.
+59 |     pub(crate) revision: u64,
+   |                ^^^^^^^^
+
+   Compiling fastrand v2.5.0
+   Compiling bae-plugin-sdk v0.2.5 (crates/bae-plugin-sdk)
+   Compiling bae-plugin v0.2.5 (crates/bae-plugin)
+   Compiling tempfile v3.27.0
+   Compiling symphonia-metadata v0.6.1
+   Compiling bae-update v0.2.5 (crates/bae-update)
+   Compiling color v0.3.3
+   Compiling euclid v0.22.14
+   Compiling guillotiere v0.7.0
+warning: `bae-render` (lib) generated 4 warnings
+   Compiling peniko v0.6.1
+   Compiling uuid v1.29.3
+   Compiling target-features v0.1.6
+   Compiling fearless_simd v0.4.1
+   Compiling unicode-general-category v1.1.0
+   Compiling accesskit v0.24.1
+   Compiling bae-market v0.2.5 (crates/bae-market)
+   Compiling symphonia-common v0.6.1
+   Compiling alsa-sys v0.4.0
+   Compiling emath v0.36.2
+   Compiling ecolor v0.36.2
+   Compiling self_cell v1.3.0
+   Compiling nohash-hasher v0.2.0
+   Compiling unicode-segmentation v1.13.3
+   Compiling multiversion-macros v0.8.1
+   Compiling itertools v0.15.0
+   Compiling extended v0.1.0
+   Compiling cpal v0.18.2
+   Compiling vello_common v0.1.0 (vendor/vello_common)
+   Compiling symphonia-format-riff v0.6.1
+   Compiling alsa v0.11.0
+   Compiling vello_cpu v0.1.0
+   Compiling symphonia-bundle-flac v0.6.1
+   Compiling epaint v0.36.2 (vendor/epaint)
+   Compiling symphonia-format-isomp4 v0.6.1
+   Compiling egui v0.36.2
+   Compiling multiversion v0.8.1
+   Compiling symphonia-codec-aac v0.6.1
+   Compiling symphonia-bundle-mp3 v0.6.1
+   Compiling symphonia-codec-pcm v0.6.1
+   Compiling zune-inflate v0.2.54
+   Compiling bit_field v0.10.4
+   Compiling dasp_sample v0.11.0
+   Compiling lebe v0.5.3
+   Compiling weezl v0.1.12
+   Compiling tiff v0.11.3
+   Compiling exr v1.74.3
+   Compiling symphonia v0.6.1
+   Compiling accesskit_consumer v0.35.0
+   Compiling bae-actions v0.2.5 (crates/bae-actions)
+   Compiling bae-prefs v0.2.5 (crates/bae-prefs)
+   Compiling rtrb v0.4.1
+   Compiling bae-ui v0.2.5 (crates/bae-ui)
+   Compiling bae-media v0.2.5 (crates/bae-media)
+   Compiling kittest v0.4.0
+   Compiling egui_kittest v0.36.2
+   Compiling bae-ui-market v0.2.5 (crates/bae-ui-market)
+    Finished `test` profile [unoptimized] target(s) in 4m 07s
+     Running unittests src/lib.rs (target/debug/build/bae-market/cca5175c2fb3380b/out/bae_market-cca5175c2fb3380b)
+
+running 10 tests
+test ask::tests::only_code_is_asked_for ... ok
+test ask::tests::an_approval_is_for_these_files_and_permissions ... ok
+test catalog::tests::it_is_searched_in_both_languages ... ok
+test files::tests::a_package_has_nothing_that_runs_by_itself ... ok
+test files::tests::names_are_ones_every_system_has ... ok
+test github::tests::a_repository_is_the_same_in_any_case ... ok
+test github::tests::a_tag_names_a_version_or_does_not ... ok
+test catalog::tests::what_is_not_for_this_bae_is_not_offered ... ok
+test github::tests::people_write_repositories_in_many_ways ... ok
+test catalog::tests::a_catalog_is_read_only_as_it_was_signed ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/github.rs (target/debug/build/bae-market/50e8d6bbff43babc/out/github-50e8d6bbff43babc)
+
+running 7 tests
+test github_still_answers_that_way ... ignored, asks github.com
+test the_market_and_whoever_was_first_keep_their_ids ... ok
+test a_repository_that_is_somebody_elses_now_is_not_followed_unasked ... ok
+test a_release_without_a_package_is_installed_from_its_source ... ok
+test what_is_not_there_is_said_so ... ok
+test a_script_is_approved_from_one_repository ... ok
+test the_newest_release_is_installed_and_updated_from_the_same_repository ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/installing.rs (target/debug/build/bae-market/107a023d47cfaa78/out/installing-107a023d47cfaa78)
+
+running 9 tests
+test a_new_version_that_does_not_load_leaves_the_old_one ... ok
+test a_package_is_the_same_as_folder_and_as_file ... ok
+test an_effect_that_may_never_end_is_not_installed ... ok
+test a_script_is_installed_only_as_it_was_approved ... ok
+test what_a_user_put_there_by_hand_is_theirs ... ok
+test nothing_is_installed_that_the_fingerprint_does_not_have ... ok
+test a_running_bae_has_what_is_installed_updated_disabled_and_removed ... ok
+test the_command_line_does_the_same ... ok
+test what_does_not_belong_into_a_plug_in_is_not_installed ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/market.rs (target/debug/build/bae-market/3c74231d289a04ff/out/market-3c74231d289a04ff)
+
+running 6 tests
+test harmful_ones_are_stopped_where_they_are ... ok
+test a_script_from_the_market_waits_for_the_users_approval ... ok
+test a_package_its_author_has_is_found_beside_the_catalog_when_they_are_away ... ok
+test a_plug_in_is_listed_found_installed_and_updated ... ok
+test what_is_not_what_was_listed_is_not_installed ... ok
+test what_draws_the_same_comes_by_itself_until_the_user_goes_back ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+
+     Running tests/ours.rs (target/debug/build/bae-market/869fbcfa8b7e1051/out/ours-869fbcfa8b7e1051)
+
+running 1 test
+test our_own_plug_ins_are_complete ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running unittests src/lib.rs (target/debug/build/bae-ui-market/8d90eed57bea083c/out/bae_ui_market-8d90eed57bea083c)
+
+running 5 tests
+test service::tests::a_small_picture_is_the_mean_of_the_large_one ... ok
+test tests::a_plug_in_is_searched_for_and_looked_at ... ok
+test tests::a_repository_that_is_not_in_the_market_is_installed_from ... ok
+test tests::one_click_installs_and_what_carries_code_is_asked_about ... ok
+test tests::new_versions_come_by_themselves_when_nothing_goes_on ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.04s
+
+   Doc-tests bae_market
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bae_ui_market
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ echo 'loops 0'
+loops 0
++ git fetch -q --depth 1 origin market/autoupdate
++ git checkout -q -f FETCH_HEAD
++ git log -1 --format=%s
+market: what comes out of a repository is updated when the user says so
++ grep -n 'REPOSITORIES_BY_THEMSELVES: bool' crates/bae-market/src/market.rs
+88:const REPOSITORIES_BY_THEMSELVES: bool = false;
++ cargo test --locked --no-fail-fast -p bae-market -p bae-ui-market
+warning: method `shown_in` is never used
+   --> crates/bae-text/src/layout.rs:540:19
+    |
+404 | impl TextLayout {
+    | --------------- method in this implementation
+...
+540 |     pub(crate) fn shown_in(
+    |                   ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `bae-text` (lib) generated 1 warning
+warning: constant `STRAIGHT` is never used
+  --> crates/bae-render/src/color_pass.rs:83:7
+   |
+83 | const STRAIGHT: u32 = 1 << 30;
+   |       ^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `INWARDS` is never used
+  --> crates/bae-render/src/color_pass.rs:84:7
+   |
+84 | const INWARDS: u32 = 1 << 31;
+   |       ^^^^^^^
+
+warning: method `for_one_frame` is never used
+   --> crates/bae-render/src/source.rs:213:19
+    |
+158 | impl GpuImage {
+    | ------------- method in this implementation
+...
+213 |     pub(crate) fn for_one_frame(mut self) -> Self {
+    |                   ^^^^^^^^^^^^^
+
+warning: field `revision` is never read
+  --> crates/bae-render/src/source_sound.rs:59:16
+   |
+57 | pub struct CompSound {
+   |            --------- field in this struct
+58 |     /// The state of the document it was read in, by whoever read it.
+59 |     pub(crate) revision: u64,
+   |                ^^^^^^^^
+
+warning: `bae-render` (lib) generated 4 warnings
+   Compiling bae-plugin v0.2.5 (crates/bae-plugin)
+   Compiling bae-market v0.2.5 (crates/bae-market)
+   Compiling bae-ui-market v0.2.5 (crates/bae-ui-market)
+    Finished `test` profile [unoptimized] target(s) in 5.75s
+     Running unittests src/lib.rs (target/debug/build/bae-market/cca5175c2fb3380b/out/bae_market-cca5175c2fb3380b)
+
+running 10 tests
+test ask::tests::only_code_is_asked_for ... ok
+test catalog::tests::it_is_searched_in_both_languages ... ok
+test ask::tests::an_approval_is_for_these_files_and_permissions ... ok
+test files::tests::a_package_has_nothing_that_runs_by_itself ... ok
+test files::tests::names_are_ones_every_system_has ... ok
+test github::tests::a_repository_is_the_same_in_any_case ... ok
+test github::tests::a_tag_names_a_version_or_does_not ... ok
+test github::tests::people_write_repositories_in_many_ways ... ok
+test catalog::tests::what_is_not_for_this_bae_is_not_offered ... ok
+test catalog::tests::a_catalog_is_read_only_as_it_was_signed ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/github.rs (target/debug/build/bae-market/50e8d6bbff43babc/out/github-50e8d6bbff43babc)
+
+running 7 tests
+test github_still_answers_that_way ... ignored, asks github.com
+test the_market_and_whoever_was_first_keep_their_ids ... ok
+test a_repository_that_is_somebody_elses_now_is_not_followed_unasked ... ok
+test a_release_without_a_package_is_installed_from_its_source ... ok
+test what_is_not_there_is_said_so ... ok
+test a_script_is_approved_from_one_repository ... ok
+test the_newest_release_is_installed_and_updated_from_the_same_repository ... ok
+
+test result: ok. 6 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+     Running tests/installing.rs (target/debug/build/bae-market/107a023d47cfaa78/out/installing-107a023d47cfaa78)
+
+running 8 tests
+test a_new_version_that_does_not_load_leaves_the_old_one ... ok
+test a_package_is_the_same_as_folder_and_as_file ... ok
+test nothing_is_installed_that_the_fingerprint_does_not_have ... ok
+test what_a_user_put_there_by_hand_is_theirs ... ok
+test a_script_is_installed_only_as_it_was_approved ... ok
+test what_does_not_belong_into_a_plug_in_is_not_installed ... ok
+test a_running_bae_has_what_is_installed_updated_disabled_and_removed ... ok
+test the_command_line_does_the_same ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/market.rs (target/debug/build/bae-market/3c74231d289a04ff/out/market-3c74231d289a04ff)
+
+running 6 tests
+test harmful_ones_are_stopped_where_they_are ... ok
+test a_script_from_the_market_waits_for_the_users_approval ... ok
+test a_package_its_author_has_is_found_beside_the_catalog_when_they_are_away ... ok
+test a_plug_in_is_listed_found_installed_and_updated ... ok
+test what_is_not_what_was_listed_is_not_installed ... ok
+test what_draws_the_same_comes_by_itself_until_the_user_goes_back ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/ours.rs (target/debug/build/bae-market/869fbcfa8b7e1051/out/ours-869fbcfa8b7e1051)
+
+running 1 test
+test our_own_plug_ins_are_complete ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running unittests src/lib.rs (target/debug/build/bae-ui-market/8d90eed57bea083c/out/bae_ui_market-8d90eed57bea083c)
+
+running 5 tests
+test service::tests::a_small_picture_is_the_mean_of_the_large_one ... ok
+test tests::a_plug_in_is_searched_for_and_looked_at ... ok
+test tests::a_repository_that_is_not_in_the_market_is_installed_from ... ok
+test tests::one_click_installs_and_what_carries_code_is_asked_about ... ok
+test tests::new_versions_come_by_themselves_when_nothing_goes_on ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+
+   Doc-tests bae_market
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bae_ui_market
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ echo 'eight 0'
+eight 0
+exit 0
