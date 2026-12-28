@@ -1,0 +1,31 @@
+name: tmp market windows
+on: { push: { branches: ['tmp/market-win'] } }
+permissions: { contents: write }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_DEV_DEBUG: '0', CARGO_PROFILE_TEST_DEBUG: '0' }
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tmp/market-last }
+      - run: rustup toolchain install || rustup show
+      - uses: Swatinem/rust-cache@v2.9.3
+        with: { shared-key: market-win, save-if: true, cache-on-failure: true }
+      - run: |
+          set +e; mkdir -p /tmp/o; git log -1 --format='%h %s' > /tmp/o/which.txt
+          run() { n=$1; shift; "$@" > /tmp/o/$n.txt 2>&1; echo "exit $?" >> /tmp/o/$n.txt; }
+          run clippy cargo clippy --locked --no-deps --keep-going -p bae-shell -p bae-ui-motion -p bae-ui-market -p bae-market -p bae-plugin -p bae-update -p bae-prefs -p xtask --all-targets -- -D warnings
+          # For the 5090: tests that run there, from the same folder as here.
+          mkdir -p /d/AITEMP/bae-market/p; git archive HEAD | (mkdir -p /d/AITEMP/bae-market/src && tar x -C /d/AITEMP/bae-market/src); cd /d/AITEMP/bae-market/src
+          export CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16
+          run release cargo test --locked --release --no-run -p bae-plugin --lib --test declarative_gpu
+          grep -oE "target[^)]*[.]exe" /tmp/o/release.txt | tr '\\' '/' | while read -r f; do g=$(basename "$f"); cp "$f" "/d/AITEMP/bae-market/p/${g%-*}.exe"; done
+          p=/d/AITEMP/bae-market/p; mkdir -p $p/src/plugins $p/src/crates; cp -r plugins/market $p/src/plugins/; cp -r crates/bae-plugin $p/src/crates/; ls -l $p > /tmp/o/files.txt
+          cd /tmp/o; for f in clippy release; do grep -vE "Compiling|Checking|Downloaded" $f.txt | tail -400 > t; mv t $f.txt; done
+          sed -i 's#[A-Za-z]:[^ "]*betterAfterEffects##g' *.txt
+          git init -q . && git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add . && git commit -q -m out && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/tmp/market-win-out
+      - uses: actions/upload-artifact@v4
+        with: { name: for-5090, path: 'D:/AITEMP/bae-market/p', if-no-files-found: ignore }
