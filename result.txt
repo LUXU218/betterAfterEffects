@@ -1,0 +1,369 @@
+screen 1920 1080 scale 100 pointer 32
+prepared after 24 s
+window -8 -8 1928 1040 in front: True
+RESULT ok  Ctrl+O (opens a project) on the welcome page
+comps: ['/Eyes_1', '/Eyes_2']
+window -8 -8 1928 1040 in front: True
+scene: {"changed":["/Eyes_2","/Eyes_1","/comps","/comps/POINTERS","/comps/POINTERS/layers","/comps/POINTERS/layers/Large","/assets","/assets/solids","/assets/solids/Large","/comps/POINTERS/layers/Blue","/ass
+the window follows after [0.15, 0.14, 0.14] s
+the comp: [862.0, 356.0, 1.0]
+POINTER 100 % | Selection Tool | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %: Selection Tool: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 % | Hand Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Hand Tool: own, 19 x 19, clicks at 9, 9; 47 pixels seen on white, 132 on black
+POINTER 100 % | Zoom Tool | own, 20 x 20, clicks at 8, 8
+RESULT ok  100 %: Zoom Tool: own, 20 x 20, clicks at 8, 8; 67 pixels seen on white, 84 on black
+POINTER 100 % | Zoom Tool, Alt | own, 20 x 20, clicks at 8, 8
+RESULT ok  100 %: Zoom Tool, Alt: own, 20 x 20, clicks at 8, 8; 61 pixels seen on white, 79 on black
+RESULT ok  100 %: Alt changes the plus into a minus
+POINTER 100 % | Rotation Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Rotation Tool: own, 19 x 19, clicks at 9, 9; 38 pixels seen on white, 49 on black
+POINTER 100 % | Pan Behind (Anchor Point) Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Pan Behind (Anchor Point) Tool: own, 19 x 19, clicks at 9, 9; 72 pixels seen on white, 80 on black
+POINTER 100 % | Rectangle Tool, makes a shape | own, 27 x 27, clicks at 11, 11
+RESULT ok  100 %: Rectangle Tool, makes a shape: own, 27 x 27, clicks at 11, 11; 138 pixels seen on white, 59 on black
+POINTER 100 % | Rounded Rectangle Tool, makes a shape | own, 27 x 27, clicks at 11, 11
+RESULT ok  100 %: Rounded Rectangle Tool, makes a shape: own, 27 x 27, clicks at 11, 11; 138 pixels seen on white, 59 on black
+POINTER 100 % | Ellipse Tool, makes a shape | own, 27 x 27, clicks at 11, 11
+RESULT ok  100 %: Ellipse Tool, makes a shape: own, 27 x 27, clicks at 11, 11; 138 pixels seen on white, 59 on black
+POINTER 100 % | Polygon Tool, makes a shape | own, 27 x 27, clicks at 11, 11
+RESULT ok  100 %: Polygon Tool, makes a shape: own, 27 x 27, clicks at 11, 11; 138 pixels seen on white, 59 on black
+POINTER 100 % | Star Tool, makes a shape | own, 27 x 27, clicks at 11, 11
+RESULT ok  100 %: Star Tool, makes a shape: own, 27 x 27, clicks at 11, 11; 138 pixels seen on white, 59 on black
+POINTER 100 % | Star Tool, makes a mask | own, 23 x 23, clicks at 11, 11
+RESULT ok  100 %: Star Tool, makes a mask: own, 23 x 23, clicks at 11, 11; 84 pixels seen on white, 32 on black
+RESULT ok  100 %: a small star where a shape is made, none where a mask is
+panels: COMError(-2147220991, 'An event was unable to invoke any of the subscribers', (N
+POINTER 100 % | Pen Tool | own, 19 x 20, clicks at 3, 16
+RESULT ok  100 %: Pen Tool: own, 19 x 20, clicks at 3, 16; 42 pixels seen on white, 91 on black
+POINTER 100 % | Add Vertex Tool | own, 19 x 20, clicks at 3, 13
+RESULT ok  100 %: Add Vertex Tool: own, 19 x 20, clicks at 3, 13; 27 pixels seen on white, 70 on black
+POINTER 100 % | Delete Vertex Tool | own, 19 x 20, clicks at 3, 13
+RESULT ok  100 %: Delete Vertex Tool: own, 19 x 20, clicks at 3, 13; 27 pixels seen on white, 65 on black
+POINTER 100 % | Convert Vertex Tool | own, 19 x 20, clicks at 3, 13
+RESULT ok  100 %: Convert Vertex Tool: own, 19 x 20, clicks at 3, 13; 36 pixels seen on white, 68 on black
+POINTER 100 % | Mask Feather Tool | own, 19 x 20, clicks at 3, 13
+RESULT ok  100 %: Mask Feather Tool: own, 19 x 20, clicks at 3, 13; 31 pixels seen on white, 76 on black
+RESULT ok  100 %: Pen Tool and Add Vertex Tool differ
+RESULT ok  100 %: Add Vertex Tool and Delete Vertex Tool differ
+RESULT ok  100 %: Delete Vertex Tool and Convert Vertex Tool differ
+RESULT ok  100 %: Convert Vertex Tool and Mask Feather Tool differ
+POINTER 100 % | Horizontal Type Tool | text, 32 x 32, clicks at 8, 9
+RESULT ok  100 %: Horizontal Type Tool: text, 32 x 32, clicks at 8, 9 (should be the system's text)
+POINTER 100 % | Vertical Type Tool | own, 21 x 11, clicks at 10, 5
+RESULT ok  100 %: Vertical Type Tool: own, 21 x 11, clicks at 10, 5; 64 pixels seen on white, 29 on black
+-- composition: 116 s
+POINTER 100 % | Orbit Around Cursor Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Orbit Around Cursor Tool: own, 19 x 19, clicks at 9, 9; 50 pixels seen on white, 96 on black
+POINTER 100 % | Orbit Around Scene Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Orbit Around Scene Tool: own, 19 x 19, clicks at 9, 9; 50 pixels seen on white, 96 on black
+POINTER 100 % | Orbit Around Camera POI Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Orbit Around Camera POI Tool: own, 19 x 19, clicks at 9, 9; 50 pixels seen on white, 96 on black
+POINTER 100 % | Pan Under Cursor Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Pan Under Cursor Tool: own, 19 x 19, clicks at 9, 9; 36 pixels seen on white, 60 on black
+POINTER 100 % | Pan Camera POI Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Pan Camera POI Tool: own, 19 x 19, clicks at 9, 9; 36 pixels seen on white, 60 on black
+POINTER 100 % | Dolly Towards Cursor Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Dolly Towards Cursor Tool: own, 19 x 19, clicks at 9, 9; 24 pixels seen on white, 84 on black
+POINTER 100 % | Dolly to Cursor Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Dolly to Cursor Tool: own, 19 x 19, clicks at 9, 9; 24 pixels seen on white, 84 on black
+POINTER 100 % | Dolly to Camera POI Tool | own, 19 x 19, clicks at 9, 9
+RESULT ok  100 %: Dolly to Camera POI Tool: own, 19 x 19, clicks at 9, 9; 24 pixels seen on white, 84 on black
+RESULT ok  100 %: Orbit and Pan differ
+RESULT ok  100 %: Pan and Dolly differ
+-- cameras: 55 s
+POINTER 100 % | Pen Tool, on the first point | own, 19 x 34, clicks at 3, 16
+RESULT ok  100 %: Pen Tool, on the first point: own, 19 x 34, clicks at 3, 16; 90 pixels seen on white, 115 on black
+RESULT ok  100 %: a small circle where a click closes the path
+-- closing: 18 s
+POINTER 100 % | Pen Tool, over the Project panel | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %: Pen Tool, over the Project panel: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 % | Hand Tool, over the Project panel | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %: Hand Tool, over the Project panel: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 % | Pen Tool, over the menu of the right button | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %: Pen Tool, over the menu of the right button: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 % | Pen Tool, the menu closed again | own, 19 x 20, clicks at 3, 16
+RESULT ok  100 %: Pen Tool, the menu closed again: own, 19 x 20, clicks at 3, 16; 42 pixels seen on white, 91 on black
+POINTER 100 % | Pen Tool, over a menu of the menu bar | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %: Pen Tool, over a menu of the menu bar: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 % | Selection Tool, taken again | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %: Selection Tool, taken again: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+-- back: 31 s
+the layer's panel: {"changed":[],"ok":true,"output":{"name":"script","result":"set"},"sublayers":[]}
+POINTER 100 % | Selection Tool, on a layer | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %: Selection Tool, on a layer: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 % | Brush Tool | own, 25 x 25, clicks at 12, 12
+RESULT ok  100 %: Brush Tool: own, 25 x 25, clicks at 12, 12; 136 pixels seen on white, 108 on black
+POINTER 100 % | Brush Tool, Alt | own, 23 x 23, clicks at 11, 11
+RESULT ok  100 %: Brush Tool, Alt: own, 23 x 23, clicks at 11, 11; 100 pixels seen on white, 52 on black
+POINTER 100 % | Clone Stamp Tool | own, 25 x 25, clicks at 12, 12
+RESULT ok  100 %: Clone Stamp Tool: own, 25 x 25, clicks at 12, 12; 136 pixels seen on white, 108 on black
+POINTER 100 % | Eraser Tool | own, 25 x 25, clicks at 12, 12
+RESULT ok  100 %: Eraser Tool: own, 25 x 25, clicks at 12, 12; 136 pixels seen on white, 108 on black
+POINTER 100 % | Brush Tool, 200 pixels | own, 207 x 207, clicks at 103, 103
+RESULT ok  100 %: Brush Tool, 200 pixels: own, 207 x 207, clicks at 103, 103; 1248 pixels seen on white, 864 on black
+RESULT ok  100 %: the ring of 200 pixels is one of 207
+POINTER 100 % | Brush Tool, 300 pixels | own, 23 x 23, clicks at 11, 11
+RESULT ok  100 %: Brush Tool, 300 pixels: own, 23 x 23, clicks at 11, 11; 84 pixels seen on white, 32 on black
+RESULT ok  100 %: in a ring of 300 pixels a small pointer of 23
+RESULT ok  100 %: the ring of 300 pixels is in the window
+POINTER 100 % | Object Matte Tool | own, 57 x 57, clicks at 28, 28
+RESULT ok  100 %: Object Matte Tool: own, 57 x 57, clicks at 28, 28
+POINTER 100 % | Quick Selection Tool | own, 57 x 57, clicks at 28, 28
+RESULT ok  100 %: Quick Selection Tool: own, 57 x 57, clicks at 28, 28
+POINTER 100 % | Selection Brush Tool | own, 57 x 57, clicks at 28, 28
+RESULT ok  100 %: Selection Brush Tool: own, 57 x 57, clicks at 28, 28
+POINTER 100 % | Refine Edge Tool | no, 32 x 32, clicks at 8, 8
+RESULT ok  100 %: Refine Edge Tool: no, 32 x 32, clicks at 8, 8
+POINTER 100 % | Object Matte Tool, 200 pixels | own, 207 x 207, clicks at 103, 103
+RESULT ok  100 %: Object Matte Tool, 200 pixels: own, 207 x 207, clicks at 103, 103; 1272 pixels seen on white, 877 on black
+POINTER 100 % | Object Matte Tool, 300 pixels | own, 9 x 9, clicks at 4, 4
+RESULT ok  100 %: Object Matte Tool, 300 pixels: own, 9 x 9, clicks at 4, 4; 24 pixels seen on white, 13 on black
+RESULT ok  100 %: the ring of 300 pixels is in the window
+-- on_layer: 99 s
+window -11 -11 1931 1019 in front: True
+scene: {"changed":["/comps/POINTERS/layers/Room","/assets/solids/Room","/comps/POINTERS/layers/Blue","/assets/solids/Blue","/comps/POINTERS/layers/Large","/assets/solids/Large","/assets/solids","/comps/POINT
+the window follows after [0.14, 0.12, 0.15] s
+the comp: [863.0, 384.0, 1.0]
+POINTER 150 % | Selection Tool | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  150 %: Selection Tool: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 150 % | Hand Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Hand Tool: own, 29 x 29, clicks at 14, 14; 152 pixels seen on white, 287 on black
+POINTER 150 % | Zoom Tool | own, 29 x 29, clicks at 12, 12
+RESULT ok  150 %: Zoom Tool: own, 29 x 29, clicks at 12, 12; 202 pixels seen on white, 171 on black
+POINTER 150 % | Zoom Tool, Alt | own, 29 x 29, clicks at 12, 12
+RESULT ok  150 %: Zoom Tool, Alt: own, 29 x 29, clicks at 12, 12; 191 pixels seen on white, 163 on black
+RESULT ok  150 %: Alt changes the plus into a minus
+POINTER 150 % | Rotation Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Rotation Tool: own, 29 x 29, clicks at 14, 14; 154 pixels seen on white, 108 on black
+POINTER 150 % | Pan Behind (Anchor Point) Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Pan Behind (Anchor Point) Tool: own, 29 x 29, clicks at 14, 14; 272 pixels seen on white, 204 on black
+POINTER 150 % | Rectangle Tool, makes a shape | own, 39 x 40, clicks at 16, 16
+RESULT ok  150 %: Rectangle Tool, makes a shape: own, 39 x 40, clicks at 16, 16; 334 pixels seen on white, 99 on black
+POINTER 150 % | Rounded Rectangle Tool, makes a shape | own, 39 x 40, clicks at 16, 16
+RESULT ok  150 %: Rounded Rectangle Tool, makes a shape: own, 39 x 40, clicks at 16, 16; 334 pixels seen on white, 99 on black
+POINTER 150 % | Ellipse Tool, makes a shape | own, 39 x 40, clicks at 16, 16
+RESULT ok  150 %: Ellipse Tool, makes a shape: own, 39 x 40, clicks at 16, 16; 334 pixels seen on white, 99 on black
+POINTER 150 % | Polygon Tool, makes a shape | own, 39 x 40, clicks at 16, 16
+RESULT ok  150 %: Polygon Tool, makes a shape: own, 39 x 40, clicks at 16, 16; 334 pixels seen on white, 99 on black
+POINTER 150 % | Star Tool, makes a shape | own, 39 x 40, clicks at 16, 16
+RESULT ok  150 %: Star Tool, makes a shape: own, 39 x 40, clicks at 16, 16; 334 pixels seen on white, 99 on black
+POINTER 150 % | Star Tool, makes a mask | own, 33 x 33, clicks at 16, 16
+RESULT ok  150 %: Star Tool, makes a mask: own, 33 x 33, clicks at 16, 16; 220 pixels seen on white, 48 on black
+RESULT ok  150 %: a small star where a shape is made, none where a mask is
+panels: COMError(-2147220991, 'An event was unable to invoke any of the subscribers', (N
+POINTER 150 % | Pen Tool | own, 29 x 29, clicks at 5, 24
+RESULT ok  150 %: Pen Tool: own, 29 x 29, clicks at 5, 24; 127 pixels seen on white, 202 on black
+POINTER 150 % | Add Vertex Tool | own, 29 x 29, clicks at 5, 19
+RESULT ok  150 %: Add Vertex Tool: own, 29 x 29, clicks at 5, 19; 129 pixels seen on white, 147 on black
+POINTER 150 % | Delete Vertex Tool | own, 29 x 29, clicks at 5, 19
+RESULT ok  150 %: Delete Vertex Tool: own, 29 x 29, clicks at 5, 19; 116 pixels seen on white, 135 on black
+POINTER 150 % | Convert Vertex Tool | own, 29 x 29, clicks at 5, 19
+RESULT ok  150 %: Convert Vertex Tool: own, 29 x 29, clicks at 5, 19; 129 pixels seen on white, 146 on black
+POINTER 150 % | Mask Feather Tool | own, 29 x 29, clicks at 5, 19
+RESULT ok  150 %: Mask Feather Tool: own, 29 x 29, clicks at 5, 19; 136 pixels seen on white, 159 on black
+RESULT ok  150 %: Pen Tool and Add Vertex Tool differ
+RESULT ok  150 %: Add Vertex Tool and Delete Vertex Tool differ
+RESULT ok  150 %: Delete Vertex Tool and Convert Vertex Tool differ
+RESULT ok  150 %: Convert Vertex Tool and Mask Feather Tool differ
+POINTER 150 % | Horizontal Type Tool | text, 32 x 32, clicks at 8, 9
+RESULT ok  150 %: Horizontal Type Tool: text, 32 x 32, clicks at 8, 9 (should be the system's text)
+POINTER 150 % | Vertical Type Tool | own, 31 x 15, clicks at 15, 7
+RESULT ok  150 %: Vertical Type Tool: own, 31 x 15, clicks at 15, 7; 172 pixels seen on white, 45 on black
+-- composition: 123 s
+POINTER 150 % | Orbit Around Cursor Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Orbit Around Cursor Tool: own, 29 x 29, clicks at 14, 14; 171 pixels seen on white, 198 on black
+POINTER 150 % | Orbit Around Scene Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Orbit Around Scene Tool: own, 29 x 29, clicks at 14, 14; 171 pixels seen on white, 198 on black
+POINTER 150 % | Orbit Around Camera POI Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Orbit Around Camera POI Tool: own, 29 x 29, clicks at 14, 14; 171 pixels seen on white, 198 on black
+POINTER 150 % | Pan Under Cursor Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Pan Under Cursor Tool: own, 29 x 29, clicks at 14, 14; 136 pixels seen on white, 144 on black
+POINTER 150 % | Pan Camera POI Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Pan Camera POI Tool: own, 29 x 29, clicks at 14, 14; 136 pixels seen on white, 144 on black
+POINTER 150 % | Dolly Towards Cursor Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Dolly Towards Cursor Tool: own, 29 x 29, clicks at 14, 14; 106 pixels seen on white, 180 on black
+POINTER 150 % | Dolly to Cursor Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Dolly to Cursor Tool: own, 29 x 29, clicks at 14, 14; 106 pixels seen on white, 180 on black
+POINTER 150 % | Dolly to Camera POI Tool | own, 29 x 29, clicks at 14, 14
+RESULT ok  150 %: Dolly to Camera POI Tool: own, 29 x 29, clicks at 14, 14; 106 pixels seen on white, 180 on black
+RESULT ok  150 %: Orbit and Pan differ
+RESULT ok  150 %: Pan and Dolly differ
+-- cameras: 65 s
+POINTER 150 % | Pen Tool, on the first point | own, 29 x 50, clicks at 5, 24
+RESULT ok  150 %: Pen Tool, on the first point: own, 29 x 50, clicks at 5, 24; 227 pixels seen on white, 256 on black
+RESULT ok  150 %: a small circle where a click closes the path
+-- closing: 18 s
+POINTER 150 % | Pen Tool, over the Project panel | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  150 %: Pen Tool, over the Project panel: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 150 % | Hand Tool, over the Project panel | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  150 %: Hand Tool, over the Project panel: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 150 % | Pen Tool, over the menu of the right button | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  150 %: Pen Tool, over the menu of the right button: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 150 % | Pen Tool, the menu closed again | own, 29 x 29, clicks at 5, 24
+RESULT ok  150 %: Pen Tool, the menu closed again: own, 29 x 29, clicks at 5, 24; 127 pixels seen on white, 202 on black
+POINTER 150 % | Pen Tool, over a menu of the menu bar | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  150 %: Pen Tool, over a menu of the menu bar: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 150 % | Selection Tool, taken again | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  150 %: Selection Tool, taken again: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+-- back: 31 s
+the layer's panel: {"changed":[],"ok":true,"output":{"name":"script","result":"set"},"sublayers":[]}
+POINTER 150 % | Selection Tool, on a layer | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  150 %: Selection Tool, on a layer: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 150 % | Brush Tool | own, 59 x 59, clicks at 29, 29
+RESULT ok  150 %: Brush Tool: own, 59 x 59, clicks at 29, 29; 412 pixels seen on white, 308 on black
+POINTER 150 % | Brush Tool, Alt | own, 33 x 33, clicks at 16, 16
+RESULT ok  150 %: Brush Tool, Alt: own, 33 x 33, clicks at 16, 16; 236 pixels seen on white, 100 on black
+POINTER 150 % | Clone Stamp Tool | own, 59 x 59, clicks at 29, 29
+RESULT ok  150 %: Clone Stamp Tool: own, 59 x 59, clicks at 29, 29; 412 pixels seen on white, 308 on black
+POINTER 150 % | Eraser Tool | own, 59 x 59, clicks at 29, 29
+RESULT ok  150 %: Eraser Tool: own, 59 x 59, clicks at 29, 29; 412 pixels seen on white, 308 on black
+POINTER 150 % | Brush Tool, 200 pixels | own, 209 x 209, clicks at 104, 104
+RESULT ok  150 %: Brush Tool, 200 pixels: own, 209 x 209, clicks at 104, 104; 1576 pixels seen on white, 1164 on black
+RESULT ok  150 %: the ring of 200 pixels is one of 209
+POINTER 150 % | Brush Tool, 300 pixels | own, 33 x 33, clicks at 16, 16
+RESULT ok  150 %: Brush Tool, 300 pixels: own, 33 x 33, clicks at 16, 16; 220 pixels seen on white, 48 on black
+RESULT ok  150 %: in a ring of 300 pixels a small pointer of 33
+RESULT ok  150 %: the ring of 300 pixels is in the window
+POINTER 150 % | Object Matte Tool | own, 59 x 59, clicks at 29, 29
+RESULT ok  150 %: Object Matte Tool: own, 59 x 59, clicks at 29, 29
+POINTER 150 % | Quick Selection Tool | own, 59 x 59, clicks at 29, 29
+RESULT ok  150 %: Quick Selection Tool: own, 59 x 59, clicks at 29, 29
+POINTER 150 % | Selection Brush Tool | own, 59 x 59, clicks at 29, 29
+RESULT ok  150 %: Selection Brush Tool: own, 59 x 59, clicks at 29, 29
+POINTER 150 % | Refine Edge Tool | no, 32 x 32, clicks at 8, 8
+RESULT ok  150 %: Refine Edge Tool: no, 32 x 32, clicks at 8, 8
+POINTER 150 % | Object Matte Tool, 200 pixels | own, 209 x 209, clicks at 104, 104
+RESULT ok  150 %: Object Matte Tool, 200 pixels: own, 209 x 209, clicks at 104, 104; 1616 pixels seen on white, 1181 on black
+POINTER 150 % | Object Matte Tool, 300 pixels | own, 13 x 13, clicks at 6, 6
+RESULT ok  150 %: Object Matte Tool, 300 pixels: own, 13 x 13, clicks at 6, 6; 40 pixels seen on white, 17 on black
+RESULT ok  150 %: the ring of 300 pixels is in the window
+-- on_layer: 96 s
+200 % is not possible on this display (175 %): a pointer of that size instead
+window -8 -8 1928 1040 in front: True
+scene: {"changed":["/comps/POINTERS/layers/Room","/assets/solids/Room","/comps/POINTERS/layers/Blue","/assets/solids/Blue","/comps/POINTERS/layers/Large","/assets/solids/Large","/assets/solids","/comps/POINT
+the window follows after [0.15, 0.16, 0.15] s
+the comp: [862.0, 356.0, 1.0]
+POINTER 100 %, pointer 200 % | Selection Tool | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %, pointer 200 %: Selection Tool: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 %, pointer 200 % | Hand Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Hand Tool: own, 37 x 37, clicks at 18, 18; 267 pixels seen on white, 515 on black
+POINTER 100 %, pointer 200 % | Zoom Tool | own, 38 x 38, clicks at 16, 16
+RESULT ok  100 %, pointer 200 %: Zoom Tool: own, 38 x 38, clicks at 16, 16; 352 pixels seen on white, 332 on black
+POINTER 100 %, pointer 200 % | Zoom Tool, Alt | own, 38 x 38, clicks at 16, 16
+RESULT ok  100 %, pointer 200 %: Zoom Tool, Alt: own, 38 x 38, clicks at 16, 16; 330 pixels seen on white, 306 on black
+RESULT ok  100 %, pointer 200 %: Alt changes the plus into a minus
+POINTER 100 %, pointer 200 % | Rotation Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Rotation Tool: own, 37 x 37, clicks at 18, 18; 303 pixels seen on white, 178 on black
+POINTER 100 %, pointer 200 % | Pan Behind (Anchor Point) Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Pan Behind (Anchor Point) Tool: own, 37 x 37, clicks at 18, 18; 424 pixels seen on white, 324 on black
+POINTER 100 %, pointer 200 % | Rectangle Tool, makes a shape | own, 52 x 52, clicks at 21, 21
+RESULT ok  100 %, pointer 200 %: Rectangle Tool, makes a shape: own, 52 x 52, clicks at 21, 21; 660 pixels seen on white, 285 on black
+POINTER 100 %, pointer 200 % | Rounded Rectangle Tool, makes a shape | own, 52 x 52, clicks at 21, 21
+RESULT ok  100 %, pointer 200 %: Rounded Rectangle Tool, makes a shape: own, 52 x 52, clicks at 21, 21; 660 pixels seen on white, 285 on black
+POINTER 100 %, pointer 200 % | Ellipse Tool, makes a shape | own, 52 x 52, clicks at 21, 21
+RESULT ok  100 %, pointer 200 %: Ellipse Tool, makes a shape: own, 52 x 52, clicks at 21, 21; 660 pixels seen on white, 285 on black
+POINTER 100 %, pointer 200 % | Polygon Tool, makes a shape | own, 52 x 52, clicks at 21, 21
+RESULT ok  100 %, pointer 200 %: Polygon Tool, makes a shape: own, 52 x 52, clicks at 21, 21; 660 pixels seen on white, 285 on black
+POINTER 100 %, pointer 200 % | Star Tool, makes a shape | own, 52 x 52, clicks at 21, 21
+RESULT ok  100 %, pointer 200 %: Star Tool, makes a shape: own, 52 x 52, clicks at 21, 21; 660 pixels seen on white, 285 on black
+POINTER 100 %, pointer 200 % | Star Tool, makes a mask | own, 43 x 43, clicks at 21, 21
+RESULT ok  100 %, pointer 200 %: Star Tool, makes a mask: own, 43 x 43, clicks at 21, 21; 456 pixels seen on white, 176 on black
+RESULT ok  100 %, pointer 200 %: a small star where a shape is made, none where a mask is
+panels: COMError(-2147220991, 'An event was unable to invoke any of the subscribers', (N
+POINTER 100 %, pointer 200 % | Pen Tool | own, 37 x 38, clicks at 6, 32
+RESULT ok  100 %, pointer 200 %: Pen Tool: own, 37 x 38, clicks at 6, 32; 220 pixels seen on white, 349 on black
+POINTER 100 %, pointer 200 % | Add Vertex Tool | own, 37 x 38, clicks at 6, 26
+RESULT ok  100 %, pointer 200 %: Add Vertex Tool: own, 37 x 38, clicks at 6, 26; 217 pixels seen on white, 245 on black
+POINTER 100 %, pointer 200 % | Delete Vertex Tool | own, 37 x 38, clicks at 6, 26
+RESULT ok  100 %, pointer 200 %: Delete Vertex Tool: own, 37 x 38, clicks at 6, 26; 198 pixels seen on white, 226 on black
+POINTER 100 %, pointer 200 % | Convert Vertex Tool | own, 37 x 38, clicks at 6, 26
+RESULT ok  100 %, pointer 200 %: Convert Vertex Tool: own, 37 x 38, clicks at 6, 26; 214 pixels seen on white, 239 on black
+POINTER 100 %, pointer 200 % | Mask Feather Tool | own, 37 x 38, clicks at 6, 26
+RESULT ok  100 %, pointer 200 %: Mask Feather Tool: own, 37 x 38, clicks at 6, 26; 231 pixels seen on white, 260 on black
+RESULT ok  100 %, pointer 200 %: Pen Tool and Add Vertex Tool differ
+RESULT ok  100 %, pointer 200 %: Add Vertex Tool and Delete Vertex Tool differ
+RESULT ok  100 %, pointer 200 %: Delete Vertex Tool and Convert Vertex Tool differ
+RESULT ok  100 %, pointer 200 %: Convert Vertex Tool and Mask Feather Tool differ
+POINTER 100 %, pointer 200 % | Horizontal Type Tool | text, 32 x 32, clicks at 8, 9
+RESULT ok  100 %, pointer 200 %: Horizontal Type Tool: text, 32 x 32, clicks at 8, 9 (should be the system's text)
+POINTER 100 %, pointer 200 % | Vertical Type Tool | own, 39 x 19, clicks at 19, 9
+RESULT ok  100 %, pointer 200 %: Vertical Type Tool: own, 39 x 19, clicks at 19, 9; 362 pixels seen on white, 169 on black
+-- composition: 123 s
+POINTER 100 %, pointer 200 % | Orbit Around Cursor Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Orbit Around Cursor Tool: own, 37 x 37, clicks at 18, 18; 321 pixels seen on white, 361 on black
+POINTER 100 %, pointer 200 % | Orbit Around Scene Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Orbit Around Scene Tool: own, 37 x 37, clicks at 18, 18; 321 pixels seen on white, 361 on black
+POINTER 100 %, pointer 200 % | Orbit Around Camera POI Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Orbit Around Camera POI Tool: own, 37 x 37, clicks at 18, 18; 321 pixels seen on white, 361 on black
+POINTER 100 %, pointer 200 % | Pan Under Cursor Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Pan Under Cursor Tool: own, 37 x 37, clicks at 18, 18; 216 pixels seen on white, 224 on black
+POINTER 100 %, pointer 200 % | Pan Camera POI Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Pan Camera POI Tool: own, 37 x 37, clicks at 18, 18; 216 pixels seen on white, 224 on black
+POINTER 100 %, pointer 200 % | Dolly Towards Cursor Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Dolly Towards Cursor Tool: own, 37 x 37, clicks at 18, 18; 202 pixels seen on white, 314 on black
+POINTER 100 %, pointer 200 % | Dolly to Cursor Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Dolly to Cursor Tool: own, 37 x 37, clicks at 18, 18; 202 pixels seen on white, 314 on black
+POINTER 100 %, pointer 200 % | Dolly to Camera POI Tool | own, 37 x 37, clicks at 18, 18
+RESULT ok  100 %, pointer 200 %: Dolly to Camera POI Tool: own, 37 x 37, clicks at 18, 18; 202 pixels seen on white, 314 on black
+RESULT ok  100 %, pointer 200 %: Orbit and Pan differ
+RESULT ok  100 %, pointer 200 %: Pan and Dolly differ
+-- cameras: 65 s
+POINTER 100 %, pointer 200 % | Pen Tool, on the first point | own, 37 x 66, clicks at 6, 32
+RESULT ok  100 %, pointer 200 %: Pen Tool, on the first point: own, 37 x 66, clicks at 6, 32; 404 pixels seen on white, 441 on black
+RESULT ok  100 %, pointer 200 %: a small circle where a click closes the path
+-- closing: 18 s
+POINTER 100 %, pointer 200 % | Pen Tool, over the Project panel | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %, pointer 200 %: Pen Tool, over the Project panel: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 %, pointer 200 % | Hand Tool, over the Project panel | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %, pointer 200 %: Hand Tool, over the Project panel: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 %, pointer 200 % | Pen Tool, over the menu of the right button | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %, pointer 200 %: Pen Tool, over the menu of the right button: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 %, pointer 200 % | Pen Tool, the menu closed again | own, 37 x 38, clicks at 6, 32
+RESULT ok  100 %, pointer 200 %: Pen Tool, the menu closed again: own, 37 x 38, clicks at 6, 32; 220 pixels seen on white, 349 on black
+POINTER 100 %, pointer 200 % | Pen Tool, over a menu of the menu bar | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %, pointer 200 %: Pen Tool, over a menu of the menu bar: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 %, pointer 200 % | Selection Tool, taken again | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %, pointer 200 %: Selection Tool, taken again: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+-- back: 31 s
+the layer's panel: {"changed":[],"ok":true,"output":{"name":"script","result":"set"},"sublayers":[]}
+POINTER 100 %, pointer 200 % | Selection Tool, on a layer | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %, pointer 200 %: Selection Tool, on a layer: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+POINTER 100 %, pointer 200 % | Brush Tool | own, 57 x 57, clicks at 28, 28
+RESULT ok  100 %, pointer 200 %: Brush Tool: own, 57 x 57, clicks at 28, 28; 312 pixels seen on white, 216 on black
+POINTER 100 %, pointer 200 % | Brush Tool, Alt | own, 43 x 43, clicks at 21, 21
+RESULT ok  100 %, pointer 200 %: Brush Tool, Alt: own, 43 x 43, clicks at 21, 21; 472 pixels seen on white, 232 on black
+POINTER 100 %, pointer 200 % | Clone Stamp Tool | own, 57 x 57, clicks at 28, 28
+RESULT ok  100 %, pointer 200 %: Clone Stamp Tool: own, 57 x 57, clicks at 28, 28; 312 pixels seen on white, 216 on black
+POINTER 100 %, pointer 200 % | Eraser Tool | own, 57 x 57, clicks at 28, 28
+RESULT ok  100 %, pointer 200 %: Eraser Tool: own, 57 x 57, clicks at 28, 28; 312 pixels seen on white, 216 on black
+POINTER 100 %, pointer 200 % | Brush Tool, 200 pixels | own, 207 x 207, clicks at 103, 103
+RESULT ok  100 %, pointer 200 %: Brush Tool, 200 pixels: own, 207 x 207, clicks at 103, 103; 1248 pixels seen on white, 864 on black
+RESULT ok  100 %, pointer 200 %: the ring of 200 pixels is one of 207
+POINTER 100 %, pointer 200 % | Brush Tool, 300 pixels | own, 43 x 43, clicks at 21, 21
+RESULT ok  100 %, pointer 200 %: Brush Tool, 300 pixels: own, 43 x 43, clicks at 21, 21; 456 pixels seen on white, 176 on black
+RESULT ok  100 %, pointer 200 %: in a ring of 300 pixels a small pointer of 43
+RESULT ok  100 %, pointer 200 %: the ring of 300 pixels is in the window
+POINTER 100 %, pointer 200 % | Object Matte Tool | own, 57 x 57, clicks at 28, 28
+RESULT ok  100 %, pointer 200 %: Object Matte Tool: own, 57 x 57, clicks at 28, 28
+POINTER 100 %, pointer 200 % | Quick Selection Tool | own, 57 x 57, clicks at 28, 28
+RESULT ok  100 %, pointer 200 %: Quick Selection Tool: own, 57 x 57, clicks at 28, 28
+POINTER 100 %, pointer 200 % | Selection Brush Tool | own, 57 x 57, clicks at 28, 28
+RESULT ok  100 %, pointer 200 %: Selection Brush Tool: own, 57 x 57, clicks at 28, 28
+POINTER 100 %, pointer 200 % | Refine Edge Tool | no, 32 x 32, clicks at 8, 8
+RESULT ok  100 %, pointer 200 %: Refine Edge Tool: no, 32 x 32, clicks at 8, 8
+POINTER 100 %, pointer 200 % | Object Matte Tool, 200 pixels | own, 207 x 207, clicks at 103, 103
+RESULT ok  100 %, pointer 200 %: Object Matte Tool, 200 pixels: own, 207 x 207, clicks at 103, 103; 1272 pixels seen on white, 877 on black
+POINTER 100 %, pointer 200 % | Object Matte Tool, 300 pixels | own, 9 x 9, clicks at 4, 4
+RESULT ok  100 %, pointer 200 %: Object Matte Tool, 300 pixels: own, 9 x 9, clicks at 4, 4; 24 pixels seen on white, 13 on black
+RESULT ok  100 %, pointer 200 %: the ring of 300 pixels is in the window
+-- on_layer: 96 s
+the comp: [862.0, 356.0, 1.0]
+render queue: {"changed":["/comps/SLOW","/comps/SLOW/layers","/comps/SLOW/layers/S0","/assets/solids/S0","/comps/SLOW/layers/S0/effects","/comps/SLOW/layers/S0/effects/Gaussian_Blur","/comps/SLOW/layers/S1","/asset
+POINTER 100 %, pointer 200 % | Pen Tool, on the picture while a comp is rendered | own, 37 x 38, clicks at 6, 32
+POINTER 100 %, pointer 200 % | Pen Tool, over the Project panel while a comp is rendered | arrow, 32 x 32, clicks at 0, 0
+RESULT ok  100 %, pointer 200 %: Pen Tool, over the Project panel while a comp is rendered: arrow, 32 x 32, clicks at 0, 0 (should be the system's arrow)
+RESULT ok  100 %, pointer 200 %: a comp was being rendered meanwhile
+-- rendering: 20 s
+RESULT failed: 0
+success
