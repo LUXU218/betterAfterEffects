@@ -33,6 +33,7 @@ TESTS = [
     ("fill_expressions", "eyes", 10, []),
     ("solid_color", "eyes", 8, []),
     ("behind_others", "eyes", 8, []),
+    ("one_undo", "eyes", 8, []),
 ]
 
 
