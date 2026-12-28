@@ -1,0 +1,53 @@
+### git fetch -q --depth 1 origin tmp/src-undo-with-2741 && git checkout -q -f FETCH_HEAD && git log -1 --format=%s; cargo check --workspace --all-targets --keep-going 2>&1 | grep -E ^error|-->|Finished|warning: unused | head -40
+Merge one-undo-step into with-2741, on the newest dev
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10m 14s
+### EXIT 0
+### cargo test -p bae-shell --lib --no-fail-fast -- agents_sublayer one_undo agent_host document autosave i18n agent_feed sharing_read_only script_services 2>&1 | grep -vE \.\.\. ok | cut -c1-600 | tail -120
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 10m 41s
+     Running unittests ..\..\apps\bae\src\main.rs (target\debug\build\bae-shell/8d2969a46fa91e1c\out\bae_shell-8d2969a46fa91e1c.exe)
+
+running 149 tests
+test acceptance::responsiveness::ui_frame_times_with_an_agents_sublayer ... ignored, benchmark: run in release with --ignored --nocapture
+
+test result: ok. 148 passed; 0 failed; 1 ignored; 0 measured; 437 filtered out; finished in 55.05s
+
+### EXIT 0
+### cargo test -p bae-ui --lib --no-fail-fast 2>&1 | grep -vE \.\.\. ok | cut -c1-600 | tail -60
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 5m 51s
+     Running unittests src\lib.rs (target\debug\build\bae-ui/a9851962a070467c\out\bae_ui-a9851962a070467c.exe)
+
+running 201 tests
+
+test result: ok. 201 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+
+### EXIT 0
+### cargo test -p bae-ui-motion --lib --no-fail-fast -- chinese origin reads preview_snapshot value_drag undo step stopwatch several 2>&1 | grep -vE \.\.\. ok | cut -c1-600 | tail -60
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8m 31s
+     Running unittests src\lib.rs (target\debug\build\bae-ui-motion/dbb765ddc924effe\out\bae_ui_motion-dbb765ddc924effe.exe)
+
+running 58 tests
+
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 973 filtered out; finished in 6.15s
+
+### EXIT 0
+### cargo test -p bae-model --lib --test undo_apart --test stage --no-fail-fast 2>&1 | grep -vE \.\.\. ok | cut -c1-600 | tail -60
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2m 51s
+     Running unittests src\lib.rs (target\debug\build\bae-model/ebe36b07ce52f258\out\bae_model-ebe36b07ce52f258.exe)
+
+running 103 tests
+
+test result: ok. 103 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.50s
+
+     Running tests\stage.rs (target\debug\build\bae-model/100f228b606e9eee\out\stage-100f228b606e9eee.exe)
+
+running 28 tests
+
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.93s
+
+     Running tests\undo_apart.rs (target\debug\build\bae-model/fbe572fffcf53387\out\undo_apart-fbe572fffcf53387.exe)
+
+running 27 tests
+
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.68s
+
+### EXIT 0
