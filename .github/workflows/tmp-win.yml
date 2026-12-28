@@ -1,0 +1,17 @@
+name: tmp win
+on: { push: { branches: ['tmp/vc-win'] } }
+permissions: { contents: read }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_TEST_DEBUG: 'false', CARGO_PROFILE_DEV_DEBUG: 'false', BAE_GPU_VALIDATION: '0' }
+jobs:
+  win:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install || rustup show
+      - uses: Swatinem/rust-cache@v2.9.3
+        with: { shared-key: tmp-vc-win }
+      - run: 'set -o pipefail; cargo test --locked -p bae-effects --test stack audio_ -- --nocapture 2>&1 | tail -20'
+      - if: '!cancelled()'
+        run: 'set -o pipefail; cargo test --locked -p bae-media --test trim_sound 2>&1 | grep -E "test |result|error" | tail -20; cargo test --locked -p bae-media --lib visual_audio 2>&1 | tail -9'
