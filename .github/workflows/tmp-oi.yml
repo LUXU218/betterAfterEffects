@@ -1,0 +1,34 @@
+name: tmp oi comp
+on: { push: { branches: ['tmp/oi-*'] } }
+concurrency: { group: 'oi-comp', cancel-in-progress: true }
+permissions: { contents: write, actions: read }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_DEV_DEBUG: line-tables-only, CARGO_PROFILE_TEST_DEBUG: line-tables-only, RUST_BACKTRACE: 1, BAE_GPU_VALIDATION: '0' }
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    strategy: { fail-fast: false, matrix: { job: [{"i": 1, "c": "export PYTHONUTF8=1; pip install imageio-ffmpeg --quiet; F=$(python -c \"import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())\")\n\"$F\" -v error -y -f lavfi -i \"testsrc2=s=3840x2160:r=30:d=6\" -c:v libx264 -preset veryfast -pix_fmt yuv420p -g 60 -bf 2 -crf 23 big.mp4\nmkdir -p even; S=\"-f lavfi -i testsrc2=s=320x180:r=\"; \"$F\" -v error -y ${S}30000/1001:d=3 -c:v libx264 -bf 3 even/h264.mkv; \"$F\" -v error -y ${S}25:d=3 -c:v libx264 -bf 2 even/h264.ts; \"$F\" -v error -y ${S}24000/1001:d=3 -c:v libx265 -x265-params log-level=error even/h265.mkv; \"$F\" -v error -y ${S}60:d=2 -c:v libvpx-vp9 -b:v 1M even/vp9.webm; \"$F\" -v error -y ${S}25:d=3 -c:v mjpeg even/mjpeg.avi; \"$F\" -v error -y ${S}30:d=3 -c:v libx264 -bf 2 -movflags frag_keyframe+empty_moov even/pieces2.mp4; D2=\"settb=1/60000,setpts='floor(N*5/2)*1001'\"; O2=\"-fps_mode passthrough -enc_time_base 1/60000 -c:v libx264\"; for e in mp4 ts mkv; do \"$F\" -v error -y ${S}24000/1001:d=3 -vf \"$D2\" $O2 -bf 2 even/pulldown.$e; done; \"$F\" -v error -y ${S}25:d=3 -c:v libx264 -flags +ildct+ilme -x264-params tff=1:bframes=2 even/interlaced.mts; \"$F\" -v error -y -f lavfi -i testsrc2=s=3840x2160:r=24000/1001:d=6 -vf \"$D2\" $O2 -preset veryfast -pix_fmt yuv420p -g 48 -bf 2 bigpull.mp4; ls even\nD=crates/bae-media/src/component; mkdir -p after; cp $D/queue.rs $D/reader.rs $D/ffi.rs after/; export BAE_HOME=$(cygpath -w \"$RUNNER_TEMP/baehome\") BAE_EVEN=$PWD/even; mkdir -p \"$BAE_HOME\"\nfor way in before after; do echo \"######## $way at $SECONDS s\"; cp $way/*.rs $D/; touch $D/*.rs\ncargo test --locked -p bae-media --test zz_even -- --nocapture even_movies 2>&1 | grep -v \"Compiling\\|Download\" > \"$OUT/even-$way.txt\"; grep -a \"EVEN\\|test result\\|^error\\|panicked\" \"$OUT/even-$way.txt\" | cut -c1-300\n[ $way = after ] && { cargo test --locked -p bae-media --lib -- --ignored pictures_without_times software_goes_on 2>&1 | grep -a \"^test \\|panicked\\|^error\"; cargo test --locked -p bae-media --lib -- component 2>&1 | grep -a \"test result\\|FAILED\\|panicked\"; }\ncargo test --locked -p bae-media --test uneven_movies -- --nocapture --ignored 2>&1 | grep -a \"pictures,\\|are wrong\\|test result\\|^error\\|panicked\" | cut -c1-400\nBAE_FAST=$PWD/big.mp4 cargo test --locked --release -p bae-media --test zz_even -- --nocapture how_fast 2>&1 | grep -a \"FAST\\|^error\"\necho \"pulldown, 4K:\"; BAE_FAST=$PWD/bigpull.mp4 cargo test --locked --release -p bae-media --test zz_even -- --nocapture how_fast 2>&1 | grep -a \"FAST\\|^error\"\ncargo build --locked -p bae 2>&1 | tail -2; echo \"built at $SECONDS s\"\npython -u tools/media/uneven_movies.py target/debug/bae.exe \"$OUT/export-$way\" --mkv > \"$OUT/export-$way.txt\" 2>&1; echo \"export: exit $?\"; grep -a \"pictures in\\|frames for\\|wrong\\|farthest\\|bars\\|  picture\\|RESULT\\|Error\" \"$OUT/export-$way.txt\"; done\ngrep -a EVEN \"$OUT/even-before.txt\" > b; grep -a EVEN \"$OUT/even-after.txt\" > a; diff b a && echo \"EVEN MOVIES ARE THE SAME\"; true"}] } }
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - if: ${{ true }}
+        run: rustup toolchain install || rustup show
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq libasound2-dev libudev-dev pkg-config libwayland-dev libxkbcommon-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers >/dev/null
+      - uses: Swatinem/rust-cache@v2.9.3
+        if: ${{ true }}
+        with: { shared-key: "tmp-oi-windows-latest", save-if: true }
+      - name: Run
+        env: { C: "${{ matrix.job.c }}", GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir -p "$RUNNER_TEMP/o"; echo "$C" > "$RUNNER_TEMP/o/command"; export OUT="$RUNNER_TEMP/o" ART="$RUNNER_TEMP/art"
+          set +e; bash -c "$C" > "$RUNNER_TEMP/o/full.txt" 2>&1; s=$?; set -e
+          tail -c 400000 "$RUNNER_TEMP/o/full.txt" > "$RUNNER_TEMP/o/out.txt"; rm "$RUNNER_TEMP/o/full.txt"
+          echo "$([ $s = 0 ] && echo ok || echo FAILED $s)" > "$RUNNER_TEMP/o/status"; tail -60 "$RUNNER_TEMP/o/out.txt"; exit $s
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "comp-${{ matrix.job.i }}", path: "${{ runner.temp }}/art", if-no-files-found: ignore, retention-days: 7 }
+      - if: always()
+        run: |
+          cd "$RUNNER_TEMP"; mkdir -p o; [ -f o/status ] || echo "NOT RUN" > o/status; cd o; git init -q -b out; git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A; git commit -qm out; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" "HEAD:refs/heads/tmp/out-oi-comp--${{ matrix.job.i }}"
