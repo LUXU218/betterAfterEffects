@@ -1,0 +1,37 @@
+name: tmp market tests for a Mac
+on: { push: { branches: ['tmp/market-zig'] } }
+permissions: { contents: read }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_DEV_DEBUG: '0', CARGO_PROFILE_TEST_DEBUG: '0', CARGO_PROFILE_RELEASE_DEBUG: '0', CARGO_PROFILE_RELEASE_LTO: 'off', CARGO_PROFILE_RELEASE_STRIP: 'none', CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO: 'off' }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2.9.3
+        with: { shared-key: market-zig, save-if: true, cache-on-failure: true, workspaces: '/tmp/mktplug/src' }
+      - run: |
+          mkdir -p /tmp/mktplug/src /tmp/o /tmp/stubs/lib; cp -r "$GITHUB_WORKSPACE/." /tmp/mktplug/src/; cd /tmp/mktplug/src
+          rustup toolchain install || rustup show; rustup target add aarch64-apple-darwin
+          pip install -q --break-system-packages ziglang cargo-zigbuild || pip install -q ziglang cargo-zigbuild
+          stub() { printf -- "--- !tapi-tbd\ntbd-version: 4\ntargets: [ arm64-macos ]\ninstall-name: '%s'\ncurrent-version: 1\ncompatibility-version: 1\nexports:\n  - targets: [ arm64-macos ]\n    symbols: [ _bae_stub_%s ]\n...\n" "$1" "$2" > "$3"; }
+          for f in AppKit:C Foundation:C CoreFoundation:A CoreGraphics:A CoreText:A CoreServices:A IOKit:A IOSurface:A Metal:A QuartzCore:A Security:A SystemConfiguration:A ApplicationServices:A Carbon:A CoreVideo:A CoreMedia:A ImageIO:A CoreImage:A AVFoundation:A VideoToolbox:A AudioToolbox:A CoreAudio:A MetalKit:A; do
+            n=${f%:*}; mkdir -p /tmp/stubs/$n.framework; stub "/System/Library/Frameworks/$n.framework/Versions/${f#*:}/$n" $n /tmp/stubs/$n.framework/$n.tbd
+          done
+          for l in objc:libobjc.A.dylib iconv:libiconv.2.dylib; do stub "/usr/lib/${l#*:}" ${l%:*} /tmp/stubs/lib/lib${l%:*}.tbd; done
+          export CARGO_TARGET_AARCH64_APPLE_DARWIN_RUSTFLAGS="-C link-arg=-F/tmp/stubs -C link-arg=-L/tmp/stubs/lib -C link-arg=-Wl,-undefined,dynamic_lookup"
+          set +e
+          cargo-zigbuild test --no-run --locked --target aarch64-apple-darwin -p bae-plugin --lib --test declarative_gpu --message-format json > /tmp/o/debug.json 2> /tmp/o/debug.txt; echo "exit $?" >> /tmp/o/debug.txt
+          cargo-zigbuild test --no-run --locked --release --target aarch64-apple-darwin -p bae-plugin --lib --message-format json > /tmp/o/release.json 2> /tmp/o/release.txt; echo "exit $?" >> /tmp/o/release.txt
+          for k in debug release; do
+            tail -c 6000 /tmp/o/$k.txt
+            python3 -c "import json,sys,shutil
+          for l in open('/tmp/o/$k.json'):
+              m=json.loads(l)
+              if m.get('reason')=='compiler-artifact' and m.get('executable') and m['profile']['test']: shutil.copy(m['executable'],'/tmp/o/$k-'+m['target']['name'].replace('-','_'))
+              if m.get('reason')=='compiler-message' and m['message']['level']=='error': print(m['message']['rendered'][-3000:])"
+            rm /tmp/o/$k.json
+          done
+          ls -l /tmp/o
+      - uses: actions/upload-artifact@v4
+        with: { name: mac, path: /tmp/o, retention-days: 1 }
