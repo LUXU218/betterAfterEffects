@@ -326,6 +326,47 @@ fn mock_project_reports_missing_footage_and_unknown_effects() {
     assert_eq!(again.folder.as_str(), "/demo_aep_2");
 }
 
+/// What the script in After Effects writes has the levels in its order, the right side first;
+/// what goes back to it has, too (AE 26.2.1).
+#[test]
+fn audio_levels_change_sides_on_the_way_in_and_out() {
+    const LEVELS: &str = "ae:ADBE_Audio_Group:ADBE_Audio_Levels";
+    fn levels(v: &mut serde_json::Value, all: &mut Vec<serde_json::Value>, set: bool) {
+        match v {
+            serde_json::Value::Object(m) => {
+                if let Some(l) = m.get_mut(LEVELS) {
+                    if set {
+                        l["value"]["value"] = serde_json::json!([0.0, -48.0]);
+                    }
+                    all.push(l["value"]["value"].clone());
+                }
+                m.values_mut().for_each(|v| levels(v, all, set));
+            }
+            serde_json::Value::Array(a) => a.iter_mut().for_each(|v| levels(v, all, set)),
+            _ => {}
+        }
+    }
+    let dir = tempdir();
+    let path = dir.join("levels.bae-interchange.json");
+    let file = std::fs::read(golden("mock-project.bae-interchange.json")).unwrap();
+    let mut doc: serde_json::Value = serde_json::from_slice(&file).unwrap();
+    let mut had = Vec::new();
+    levels(&mut doc, &mut had, true);
+    assert!(!had.is_empty());
+    std::fs::write(&path, serde_json::to_vec(&doc).unwrap()).unwrap();
+    let mut r = Run::new();
+    r.import(&path);
+    let stored: Vec<_> = (r.stage.traverse().into_iter())
+        .filter_map(|p| r.value(p.as_str(), "audio:levels"))
+        .collect();
+    assert_eq!(stored, vec![Value::Vec2([-48.0, 0.0]); had.len()]);
+    let back = bae_interop_ae::export::export(&r.stage, &Default::default());
+    let mut has = Vec::new();
+    levels(&mut serde_json::to_value(&back).unwrap(), &mut has, false);
+    assert_eq!(has, had);
+    std::fs::remove_dir_all(&dir).ok();
+}
+
 /// Cineware's effect keeps its data like any effect BAE does not have, but the
 /// report does not mention it.
 #[test]
