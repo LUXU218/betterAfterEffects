@@ -869,6 +869,14 @@ impl Importer<'_> {
             }
             let (name, a) =
                 self.map_attr(name.to_string(), a, ty, &prim_type, def.as_ref(), crumbs);
+            if name == "audio:levels" && a.expression.as_ref().is_some_and(|e| e.enabled) {
+                self.report.push(
+                    EntryKind::Property,
+                    crumbs.join(" ▸ "),
+                    "ADBE Audio Levels".to_owned(),
+                    NO_LEVEL_EXPRESSIONS.to_owned(),
+                );
+            }
             out.insert(name.into(), a);
         }
         // AE keeps a camera's or light's Point of Interest where other layers
@@ -1271,6 +1279,10 @@ fn display_location(doc: &Interchange, path: &str) -> String {
         names.join(" ▸ ")
     }
 }
+
+/// (The mix has the value and its keyframes only.)
+const NO_LEVEL_EXPRESSIONS: &str =
+    "BAE does not hear this expression yet: the sound is as loud as without it";
 
 fn show(v: &Value) -> String {
     match v {

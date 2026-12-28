@@ -337,6 +337,7 @@ fn audio_levels_change_sides_on_the_way_in_and_out() {
                 if let Some(l) = m.get_mut(LEVELS) {
                     if set {
                         l["value"]["value"] = serde_json::json!([0.0, -48.0]);
+                        l["expression"] = serde_json::json!({"source": "[value[0], -6]"});
                     }
                     all.push(l["value"]["value"].clone());
                 }
@@ -355,7 +356,11 @@ fn audio_levels_change_sides_on_the_way_in_and_out() {
     assert!(!had.is_empty());
     std::fs::write(&path, serde_json::to_vec(&doc).unwrap()).unwrap();
     let mut r = Run::new();
-    r.import(&path);
+    let report = r.import(&path);
+    // What the expression makes of them is not heard: the report says so.
+    let told = report.of(EntryKind::Property);
+    let told = told.filter(|e| e.what == "ADBE Audio Levels").count();
+    assert_eq!(told, had.len());
     let stored: Vec<_> = (r.stage.traverse().into_iter())
         .filter_map(|p| r.value(p.as_str(), "audio:levels"))
         .collect();
