@@ -1,0 +1,43 @@
+name: tmp oneundo wt
+on: { push: { branches: ['tmp/oneundo-wt'] } }
+permissions: { contents: write }
+concurrency: { group: 'oneundo-wt', cancel-in-progress: true }
+env: { CARGO_TERM_COLOR: never, CARGO_INCREMENTAL: 0, CARGO_PROFILE_RELEASE_LTO: 'off', CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16', CARGO_PROFILE_RELEASE_DEBUG: '0' }
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: tmp/oneundo-wsrc }
+      - name: The released 0.2.6
+        shell: pwsh
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download v0.2.6 --pattern '*x86_64-windows.zip' --dir old --repo ${{ github.repository }}
+          Expand-Archive -LiteralPath (Get-ChildItem old -Filter '*.zip')[0].FullName -DestinationPath ..\old
+          Set-DisplayResolution -Width 1920 -Height 1080 -Force
+          pip install pillow comtypes --quiet
+      - run: rustup toolchain install
+      - shell: pwsh
+        run: cargo build --release --locked -p bae 2>&1 | Select-Object -Last 4
+      - name: Try it
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ..\keep | Out-Null
+          foreach ($w in 'now','old') {
+            $exe = if ($w -eq 'old') { (Get-ChildItem ..\old -Recurse -Filter bae.exe)[0].FullName } else { 'target\release\bae.exe' }
+            "### $w $exe" | Tee-Object ..\keep\out.txt -Append
+            $t = Get-Date
+            python tools/windows/run_all.py $exe ..\keep\$w one_undo 2>&1 | Tee-Object ..\keep\out.txt -Append
+            "took $([int]((Get-Date) - $t).TotalSeconds) s" | Tee-Object ..\keep\out.txt -Append
+            Remove-Item -Recurse -Force ..\keep\$w\one_undo\home -ErrorAction SilentlyContinue
+            Remove-Item -Force ..\keep\$w\one_undo\*.aep -ErrorAction SilentlyContinue
+          }
+          exit 0
+      - if: always()
+        shell: bash
+        run: |
+          mkdir ../res && cp -r ../keep/* ../res/ ; cd ../res && git init -q && git add . && git -c user.name=ci -c user.email=ci@example.invalid commit -qm 'result ${{ job.status }}'
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/tmp/oneundo-wt-out
