@@ -1,0 +1,79 @@
+    Updating crates.io index
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9m 05s
+     Running tests\zz_even.rs (target\debug\build\bae-media/ea9072bb9b07aa76\out\zz_even-ea9072bb9b07aa76.exe)
+
+running 1 test
+[CUDA @ 000001da0c0d7700] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d7700] Could not dynamically load CUDA
+EVEN fragmented.mp4: ffmpeg 40 at Some(FrameRate { num: 256000, den: 10377 }): [(b947421e37e6729f, 0), (f529fd99f0c241d2, 0)]
+[CUDA @ 000001da0c0d7700] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d7700] Could not dynamically load CUDA
+EVEN h264-192x128.mp4: ffmpeg 48 at Some(FrameRate { num: 30000, den: 1001 }): [(8d68ed120891d7f9, 0), (32380fd217dc28e5, 0)]
+[CUDA @ 000001da0c0d7dc0] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d7dc0] Could not dynamically load CUDA
+EVEN h264-422-10-rows.mp4: ffmpeg 3 at Some(FrameRate { num: 25, den: 1 }): [(b18a10bb6584293d, 0), (c873638bd64116f5, 0)]
+[CUDA @ 000001da0c0d74c0] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d74c0] Could not dynamically load CUDA
+EVEN h264-422-10.mp4: ffmpeg 1 at Some(FrameRate { num: 25, den: 1 }): [(e647371f83941b20, 0), (2e7c9b6cc125a2f5, 0)]
+EVEN hevc-192x128.mp4: ffmpeg 48 at Some(FrameRate { num: 30000, den: 1001 }): [(cfd202379ae0d4bc, 0), (39ce52a1933d01dd, 0)]
+EVEN hevc-444-10-rows.mp4: ffmpeg 3 at Some(FrameRate { num: 25, den: 1 }): [(5243436881b2e0ff, 0), (c378d099bd461b2f, 0)]
+EVEN hevc-open-gop.mp4: ffmpeg 30 at Some(FrameRate { num: 30, den: 1 }): [(271049daa09df781, 0), (eb41c0789fde6ebd, 0)]
+EVEN hevc10-192x128.mp4: ffmpeg 48 at Some(FrameRate { num: 30000, den: 1001 }): [(3655cad966f95825, 0), (f17bb9e3d54c3136, 0)]
+EVEN hevc10-bt2020-hlg-full.mp4: ffmpeg 8 at Some(FrameRate { num: 30, den: 1 }): [(4036ae64fba0791e, 0), (40a7ed2eacb790b4, 0)]
+EVEN hevc10-bt2020-pq.mp4: ffmpeg 8 at Some(FrameRate { num: 30, den: 1 }): [(ed5b591b4870afed, 0), (38367c7dbc9275d1, 0)]
+EVEN hevc10-bt709-full.mp4: ffmpeg 8 at Some(FrameRate { num: 30, den: 1 }): [(b193693a4faf87bb, 0), (25c73d880ace274d, 0)]
+EVEN hevc10-open-gop.mp4: ffmpeg 30 at Some(FrameRate { num: 30, den: 1 }): [(e6ec638b1110b0c1, 0), (752bea9d9799ffcc, 0)]
+[CUDA @ 000001da0c0d8640] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d8640] Could not dynamically load CUDA
+EVEN late-picture-he.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+[CUDA @ 000001da0c0d74c0] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d74c0] Could not dynamically load CUDA
+EVEN late-picture.mkv: ffmpeg 54 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, e), (3ad719bf8859f341, f)]
+[CUDA @ 000001da0c0d7440] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d7440] Could not dynamically load CUDA
+EVEN late-picture.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+[CUDA @ 000001da0c0d86c0] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d86c0] Could not dynamically load CUDA
+EVEN late-picture.ts: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+[CUDA @ 000001da0e048440] Cannot load nvcuda.dll
+[CUDA @ 000001da0e048440] Could not dynamically load CUDA
+EVEN late-sound-he.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+[CUDA @ 000001da0e00af40] Cannot load nvcuda.dll
+[CUDA @ 000001da0e00af40] Could not dynamically load CUDA
+EVEN late-sound.mkv: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+[CUDA @ 000001da0df1bbc0] Cannot load nvcuda.dll
+[CUDA @ 000001da0df1bbc0] Could not dynamically load CUDA
+EVEN late-sound.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+[CUDA @ 000001da0e12c100] Cannot load nvcuda.dll
+[CUDA @ 000001da0e12c100] Could not dynamically load CUDA
+EVEN late-sound.ts: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+[CUDA @ 000001da0e04f2c0] Cannot load nvcuda.dll
+[CUDA @ 000001da0e04f2c0] Could not dynamically load CUDA
+EVEN pieces.mp4: ffmpeg 13 at Some(FrameRate { num: 256000, den: 10377 }): [(d452cc819d7bb451, 0), (dd1aa8b92bae2562, 0)]
+EVEN prores422.mov: ffmpeg 1 at Some(FrameRate { num: 25, den: 1 }): [(b55aab935f96197c, 0), (8c4666836050a773, 0)]
+EVEN prores4444-alpha.mov: ffmpeg 1 at Some(FrameRate { num: 25, den: 1 }): [(c5301bdd71c74e10, 0), (1b9958982440d081, 0)]
+[CUDA @ 000001da0df1bd80] Cannot load nvcuda.dll
+[CUDA @ 000001da0df1bd80] Could not dynamically load CUDA
+EVEN h264.mkv: ffmpeg 90 at Some(FrameRate { num: 30000, den: 1001 }): [(33f2b785407b01af, 0), (10e68a28f3e10cd0, 0)]
+[CUDA @ 000001da0e03fb40] Cannot load nvcuda.dll
+[CUDA @ 000001da0e03fb40] Could not dynamically load CUDA
+EVEN h264.ts: ffmpeg 75 at Some(FrameRate { num: 25, den: 1 }): [(c4c1b386e4153f58, 0), (32dcfb583607aa8e, 0)]
+EVEN h265.mkv: ffmpeg 72 at Some(FrameRate { num: 24000, den: 1001 }): [(67419666f6fd818b, 0), (fec89a9188ecc165, 0)]
+EVEN mjpeg.avi: ffmpeg 75 at Some(FrameRate { num: 25, den: 1 }): [(36299594d5a4b76b, 0), (7def947507c6f4fc, 0)]
+[CUDA @ 000001da0c0d7cc0] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d7cc0] Could not dynamically load CUDA
+EVEN pieces2.mp4: ffmpeg 90 at Some(FrameRate { num: 30, den: 1 }): [(ed5b65e5515dafd2, 0), (9cd6e73d0de0eb51, 0)]
+[CUDA @ 000001da0e325140] Cannot load nvcuda.dll
+[CUDA @ 000001da0e325140] Could not dynamically load CUDA
+EVEN pulldown.mkv: ffmpeg 72 at Some(FrameRate { num: 24000, den: 1001 }): [(2dec28a52bd3243c, 0), (8021c0e490bcd15e, 0)]
+[CUDA @ 000001da0e0371c0] Cannot load nvcuda.dll
+[CUDA @ 000001da0e0371c0] Could not dynamically load CUDA
+EVEN pulldown.mp4: ffmpeg 72 at Some(FrameRate { num: 27000, den: 1123 }): [(2dec28a52bd3243c, 0), (8021c0e490bcd15e, 0)]
+[CUDA @ 000001da0c0d74c0] Cannot load nvcuda.dll
+[CUDA @ 000001da0c0d74c0] Could not dynamically load CUDA
+EVEN pulldown.ts: ffmpeg 178 at Some(FrameRate { num: 60000, den: 1001 }): [(52c2a33e4f87dae, 8), (3e56f8951c4a5145, 0)]
+EVEN vp9.webm: ffmpeg 120 at Some(FrameRate { num: 60, den: 1 }): [(44fd61baf5abae33, 0), (8feddebaa90ca916, 0)]
+test even_movies ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 47.39s
+

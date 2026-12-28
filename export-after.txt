@@ -1,0 +1,12 @@
+Unrecognized option 'filter_script:v'.
+Error splitting the argument list: Option not found
+Traceback (most recent call last):
+  File "D:\a\betterAfterEffects\betterAfterEffects\tools\media\uneven_movies.py", line 162, in <module>
+    main()
+  File "D:\a\betterAfterEffects\betterAfterEffects\tools\media\uneven_movies.py", line 150, in main
+    make(movie, times, clicks, length)
+  File "D:\a\betterAfterEffects\betterAfterEffects\tools\media\uneven_movies.py", line 81, in make
+    subprocess.run([*command, movie], input=b"".join(picture(k) for k in range(len(times))), check=True)
+  File "C:\hostedtoolcache\windows\Python\3.12.10\x64\Lib\subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', '320x180', '-r', '30', '-i', '-', '-i', 'D:\\a\\_temp\\o\\export-after\\uneven.mkv.wav', '-filter_script:v', 'D:\\a\\_temp\\o\\export-after\\uneven.mkv.filter', '-fps_mode', 'passthrough', '-enc_time_base:v', '1/90000', '-c:v', 'libx264', '-crf', '14', '-bf', '2', '-g', '60', '-c:a', 'aac', '-b:a', '128k', 'D:\\a\\_temp\\o\\export-after\\uneven.mkv']' returned non-zero exit status 2880417800.

@@ -1,0 +1,199 @@
+h264.mkv
+h264.ts
+h265.mkv
+interlaced.mts
+mjpeg.avi
+pieces2.mp4
+pulldown.mkv
+pulldown.mp4
+pulldown.ts
+vp9.webm
+######## before at 22 s
+EVEN fragmented.mp4: ffmpeg 40 at Some(FrameRate { num: 256000, den: 10377 }): [(b947421e37e6729f, 0), (f529fd99f0c241d2, 0)]
+EVEN h264-192x128.mp4: ffmpeg 48 at Some(FrameRate { num: 30000, den: 1001 }): [(8d68ed120891d7f9, 0), (32380fd217dc28e5, 0)]
+EVEN h264-422-10-rows.mp4: ffmpeg 3 at Some(FrameRate { num: 25, den: 1 }): [(b18a10bb6584293d, 0), (c873638bd64116f5, 0)]
+EVEN h264-422-10.mp4: ffmpeg 1 at Some(FrameRate { num: 25, den: 1 }): [(e647371f83941b20, 0), (2e7c9b6cc125a2f5, 0)]
+EVEN hevc-192x128.mp4: ffmpeg 48 at Some(FrameRate { num: 30000, den: 1001 }): [(cfd202379ae0d4bc, 0), (39ce52a1933d01dd, 0)]
+EVEN hevc-444-10-rows.mp4: ffmpeg 3 at Some(FrameRate { num: 25, den: 1 }): [(5243436881b2e0ff, 0), (c378d099bd461b2f, 0)]
+EVEN hevc-open-gop.mp4: ffmpeg 30 at Some(FrameRate { num: 30, den: 1 }): [(271049daa09df781, 0), (eb41c0789fde6ebd, 0)]
+EVEN hevc10-192x128.mp4: ffmpeg 48 at Some(FrameRate { num: 30000, den: 1001 }): [(3655cad966f95825, 0), (f17bb9e3d54c3136, 0)]
+EVEN hevc10-bt2020-hlg-full.mp4: ffmpeg 8 at Some(FrameRate { num: 30, den: 1 }): [(4036ae64fba0791e, 0), (40a7ed2eacb790b4, 0)]
+EVEN hevc10-bt2020-pq.mp4: ffmpeg 8 at Some(FrameRate { num: 30, den: 1 }): [(ed5b591b4870afed, 0), (38367c7dbc9275d1, 0)]
+EVEN hevc10-bt709-full.mp4: ffmpeg 8 at Some(FrameRate { num: 30, den: 1 }): [(b193693a4faf87bb, 0), (25c73d880ace274d, 0)]
+EVEN hevc10-open-gop.mp4: ffmpeg 30 at Some(FrameRate { num: 30, den: 1 }): [(e6ec638b1110b0c1, 0), (752bea9d9799ffcc, 0)]
+EVEN late-picture-he.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-picture.mkv: ffmpeg 54 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, e), (3ad719bf8859f341, f)]
+EVEN late-picture.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-picture.ts: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-sound-he.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-sound.mkv: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-sound.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-sound.ts: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN pieces.mp4: ffmpeg 13 at Some(FrameRate { num: 256000, den: 10377 }): [(d452cc819d7bb451, 0), (dd1aa8b92bae2562, 0)]
+EVEN prores422.mov: ffmpeg 1 at Some(FrameRate { num: 25, den: 1 }): [(b55aab935f96197c, 0), (8c4666836050a773, 0)]
+EVEN prores4444-alpha.mov: ffmpeg 1 at Some(FrameRate { num: 25, den: 1 }): [(c5301bdd71c74e10, 0), (1b9958982440d081, 0)]
+EVEN h264.mkv: ffmpeg 90 at Some(FrameRate { num: 30000, den: 1001 }): [(33f2b785407b01af, 0), (10e68a28f3e10cd0, 0)]
+EVEN h264.ts: ffmpeg 75 at Some(FrameRate { num: 25, den: 1 }): [(c4c1b386e4153f58, 0), (32dcfb583607aa8e, 0)]
+EVEN h265.mkv: ffmpeg 72 at Some(FrameRate { num: 24000, den: 1001 }): [(67419666f6fd818b, 0), (fec89a9188ecc165, 0)]
+EVEN mjpeg.avi: ffmpeg 75 at Some(FrameRate { num: 25, den: 1 }): [(36299594d5a4b76b, 0), (7def947507c6f4fc, 0)]
+EVEN pieces2.mp4: ffmpeg 90 at Some(FrameRate { num: 30, den: 1 }): [(ed5b65e5515dafd2, 0), (9cd6e73d0de0eb51, 0)]
+EVEN pulldown.mkv: ffmpeg 72 at Some(FrameRate { num: 24000, den: 1001 }): [(2dec28a52bd3243c, 0), (8021c0e490bcd15e, 0)]
+EVEN pulldown.mp4: ffmpeg 72 at Some(FrameRate { num: 27000, den: 1123 }): [(2dec28a52bd3243c, 0), (8021c0e490bcd15e, 0)]
+EVEN pulldown.ts: ffmpeg 178 at Some(FrameRate { num: 60000, den: 1001 }): [(52c2a33e4f87dae, 8), (3e56f8951c4a5145, 0)]
+EVEN vp9.webm: ffmpeg 120 at Some(FrameRate { num: 60, den: 1 }): [(44fd61baf5abae33, 0), (8feddebaa90ca916, 0)]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 47.39s
+gap.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 120, den: 7 })
+gap-b.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 120, den: 7 })
+end.mp4: 30 pictures, 30 frames at Some(FrameRate { num: 900, den: 89 })
+twice.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 3600000, den: 119981 })
+plain.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 30, den: 1 })
+rest.mp4: 100 pictures, 100 frames at Some(FrameRate { num: 1000, den: 53 })
+shaky.mp4: 120 pictures, 120 frames at Some(FrameRate { num: 10800000, den: 404813 })
+pulldown.mp4: 48 pictures, 48 frames at Some(FrameRate { num: 4320000, den: 180181 })
+phone.mp4: 120 pictures, 120 frames at Some(FrameRate { num: 5400000, den: 190673 })
+screen.mp4: 77 pictures, 77 frames at Some(FrameRate { num: 55, den: 3 })
+late.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 4800, den: 283 })
+thread 'the_decoder_component_does_the_same' (6736) panicked at crates\bae-media\tests\uneven_movies.rs:112:5:
+gap.mp4, from the start: 37 of 40 are wrong: 1: 1 for 2, 2: 2 for 4, 3: 3 for 6, 4: 4 for 7 ... 38: 38 for 37
+gap.mp4, jumps: 170 of 200 are wrong: 14: 20 for 19, 33: 27 for 28, 36: 30 for 33, 30: 22 for 23 ... 33: 27 for 28
+gap.mp4, runs: 243 of 252 are wrong: 14: 20 for 19, 15: 21 for 19, 16: 22 for 19, 17: 23 for 19 ... 27: 31 for 19
+gap.mp4, backwards: 34 of 40 are wrong: 39: 38 for 39, 38: 36 for 37, 37: 34 for 35, 35: 31 for 32 ... 1: 1 for 2
+gap-b.mp4, from the start: 37 of 40 are wrong: 1: 1 for 2, 2: 2 for 4, 3: 3 for 6, 4: 4 for 7 ... 38: 38 for 37
+gap-b.mp4, jumps: 170 of 200 are wrong: 14: 20 for 19, 33: 27 for 28, 36: 30 for 33, 30: 22 for 23 ... 33: 27 for 28
+gap-b.mp4, runs: 243 of 252 are wrong: 14: 20 for 19, 15: 21 for 19, 16: 22 for 19, 17: 23 for 19 ... 27: 31 for 19
+gap-b.mp4, backwards: 34 of 40 are wrong: 39: 38 for 39, 38: 36 for 37, 37: 34 for 35, 35: 31 for 32 ... 1: 1 for 2
+end.mp4, from the start: 29 of 30 are wrong: 0: 0 for 1, 1: 1 for 4, 2: 2 for 7, 3: 3 for 10 ... 28: 28 for 29
+end.mp4, jumps: 197 of 200 are wrong: 14: none for 29 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\end.mp4: end of video), 3: 8 for 10, 6: 11 for 19, 0: 0 for 1 ... 3: 8 for 10
+end.mp4, runs: 249 of 255 are wrong: 14: none for 29 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\end.mp4: end of video), 15: none for 29 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\end.mp4: end of video), 16: none for 29 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-medi
+end.mp4, backwards: 29 of 30 are wrong: 29: none for 29 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\end.mp4: end of video), 28: none for 29 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\end.mp4: end of video), 27: none for 29 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-m
+twice.mp4, from the start: 20 of 40 are wrong: 0: 0 for 1, 2: 2 for 3, 4: 4 for 5, 6: 6 for 7 ... 38: 38 for 39
+twice.mp4, jumps: 184 of 200 are wrong: 14: 14 for 15, 33: 34 for 33, 30: 30 for 31, 34: 34 for 35 ... 33: 34 for 33
+twice.mp4, runs: 127 of 252 are wrong: 14: 14 for 15, 16: 16 for 17, 18: 18 for 19, 20: 20 for 21 ... 26: 26 for 27
+twice.mp4, backwards: 40 of 40 are wrong: 39: none for 39 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\twice.mp4: end of video), 38: 38 for 39, 37: 38 for 37, 36: 36 for 37 ... 0: 0 for 1
+plain.mp4, jumps: 13 of 200 are wrong: 18: 20 for 18, 18: 20 for 18, 18: 20 for 18, 19: 20 for 19 ... 18: 20 for 18
+plain.mp4, backwards: 2 of 40 are wrong: 19: 20 for 19, 18: 20 for 18 ... 18: 20 for 18
+rest.mp4, from the start: 98 of 100 are wrong: 1: 1 for 2, 2: 2 for 3, 3: 3 for 5, 4: 4 for 7 ... 98: 98 for 99
+rest.mp4, jumps: 149 of 200 are wrong: 74: none for 99 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\rest.mp4: end of video), 53: 84 for 85, 96: none for 99 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\rest.mp4: end of video), 70: none for 99 (cannot decode D:\a\betterAfterEffects\betterAfterEffe
+rest.mp4, runs: 263 of 270 are wrong: 74: none for 99 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\rest.mp4: end of video), 75: none for 99 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\rest.mp4: end of video), 76: none for 99 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-m
+rest.mp4, backwards: 74 of 100 are wrong: 99: none for 99 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\rest.mp4: end of video), 98: none for 99 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\bae-media\tests/fixtures/uneven\rest.mp4: end of video), 97: none for 99 (cannot decode D:\a\betterAfterEffects\betterAfterEffects\crates\b
+shaky.mp4, from the start: 111 of 120 are wrong: 5: 5 for 6, 6: 6 for 7, 7: 7 for 8, 8: 8 for 9 ... 116: 116 for 115
+shaky.mp4, jumps: 67 of 200 are wrong: 36: 40 for 41, 52: 58 for 59, 52: 58 for 59, 86: 81 for 82 ... 65: 60 for 59
+shaky.mp4, runs: 206 of 285 are wrong: 20: 22 for 23, 21: 23 for 24, 22: 24 for 25, 23: 25 for 26 ... 67: 71 for 60
+shaky.mp4, backwards: 30 of 120 are wrong: 117: 116 for 117, 110: 108 for 109, 109: 108 for 107, 108: 106 for 107 ... 5: 5 for 6
+phone.mp4, from the start: 104 of 120 are wrong: 6: 6 for 5, 7: 7 for 6, 9: 9 for 8, 10: 10 for 9 ... 110: 110 for 109
+phone.mp4, jumps: 31 of 200 are wrong: 9: 9 for 8, 95: 93 for 94, 8: 7 for 8, 14: 14 for 12 ... 8: 7 for 8
+phone.mp4, runs: 171 of 285 are wrong: 15: 13 for 12, 16: 14 for 13, 17: 15 for 14, 18: 16 for 15 ... 60: 58 for 57
+phone.mp4, backwards: 14 of 120 are wrong: 111: 110 for 111, 95: 93 for 94, 78: 75 for 76, 72: 70 for 69 ... 6: 6 for 5
+screen.mp4, from the start: 74 of 77 are wrong: 0: 0 for 1, 1: 1 for 4, 2: 2 for 8, 3: 3 for 11 ... 76: 76 for 75
+screen.mp4, jumps: 188 of 200 are wrong: 1: 2 for 4, 71: 66 for 68, 15: 30 for 29, 37: 34 for 33 ... 28: 32 for 31
+screen.mp4, runs: 288 of 293 are wrong: 1: 2 for 4, 2: 3 for 8, 3: 4 for 11, 4: 5 for 14 ... 28: 41 for 31
+screen.mp4, backwards: 70 of 77 are wrong: 74: 74 for 73, 72: 69 for 72, 71: 66 for 68, 70: 63 for 65 ... 0: 0 for 1
+late.mp4, from the start: 36 of 40 are wrong: 1: 1 for 2, 2: 2 for 4, 3: 3 for 6, 4: 4 for 7 ... 37: 37 for 36
+late.mp4, jumps: 157 of 200 are wrong: 14: 20 for 19, 33: 28 for 29, 36: 31 for 34, 34: 27 for 31 ... 33: 28 for 29
+late.mp4, runs: 240 of 252 are wrong: 14: 20 for 19, 15: 21 for 19, 16: 22 for 19, 17: 23 for 19 ... 27: 31 for 19
+late.mp4, backwards: 32 of 40 are wrong: 38: 37 for 38, 37: 35 for 36, 36: 33 for 34, 34: 30 for 31 ... 1: 1 for 2
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 52.84s
+error: test failed, to rerun pass `-p bae-media --test uneven_movies`
+FAST 453.99 ms a frame in order, 787 ms a jump
+FAST 453.26 ms a frame in order, 788 ms a jump
+FAST 453.50 ms a frame in order, 786 ms a jump
+pulldown, 4K:
+FAST 448.53 ms a frame in order, 726 ms a jump
+FAST 447.91 ms a frame in order, 726 ms a jump
+FAST 447.90 ms a frame in order, 723 ms a jump
+   Compiling bae v0.2.5 (D:\a\betterAfterEffects\betterAfterEffects\apps\bae)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11m 06s
+built at 2282 s
+export: exit 1
+Error splitting the argument list: Option not found
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', '320x180', '-r', '30', '-i', '-', '-i', 'D:\\a\\_temp\\o\\export-before\\uneven.mkv.wav', '-filter_script:v', 'D:\\a\\_temp\\o\\export-before\\uneven.mkv.filter', '-fps_mode', 'passthrough', '-enc_time_base:v', '1/90000', '-c:v', 'libx264', '-crf', '14', '-bf', '2', '-g', '60', '-c:a', 'aac', '-b:a', '128k', 'D:\\a\\_temp\\o\\export-before\\uneven.mkv']' returned non-zero exit status 2880417800.
+######## after at 2283 s
+EVEN fragmented.mp4: ffmpeg 40 at Some(FrameRate { num: 256000, den: 10377 }): [(e64f89306b88208, 0), (64cd4efa6ef3c0e6, 0)]
+EVEN h264-192x128.mp4: ffmpeg 48 at Some(FrameRate { num: 30000, den: 1001 }): [(8d68ed120891d7f9, 0), (32380fd217dc28e5, 0)]
+EVEN h264-422-10-rows.mp4: ffmpeg 3 at Some(FrameRate { num: 25, den: 1 }): [(b18a10bb6584293d, 0), (c873638bd64116f5, 0)]
+EVEN h264-422-10.mp4: ffmpeg 1 at Some(FrameRate { num: 25, den: 1 }): [(e647371f83941b20, 0), (2e7c9b6cc125a2f5, 0)]
+EVEN hevc-192x128.mp4: ffmpeg 48 at Some(FrameRate { num: 30000, den: 1001 }): [(cfd202379ae0d4bc, 0), (39ce52a1933d01dd, 0)]
+EVEN hevc-444-10-rows.mp4: ffmpeg 3 at Some(FrameRate { num: 25, den: 1 }): [(5243436881b2e0ff, 0), (c378d099bd461b2f, 0)]
+EVEN hevc-open-gop.mp4: ffmpeg 30 at Some(FrameRate { num: 30, den: 1 }): [(271049daa09df781, 0), (eb41c0789fde6ebd, 0)]
+EVEN hevc10-192x128.mp4: ffmpeg 48 at Some(FrameRate { num: 30000, den: 1001 }): [(3655cad966f95825, 0), (f17bb9e3d54c3136, 0)]
+EVEN hevc10-bt2020-hlg-full.mp4: ffmpeg 8 at Some(FrameRate { num: 30, den: 1 }): [(4036ae64fba0791e, 0), (40a7ed2eacb790b4, 0)]
+EVEN hevc10-bt2020-pq.mp4: ffmpeg 8 at Some(FrameRate { num: 30, den: 1 }): [(ed5b591b4870afed, 0), (38367c7dbc9275d1, 0)]
+EVEN hevc10-bt709-full.mp4: ffmpeg 8 at Some(FrameRate { num: 30, den: 1 }): [(b193693a4faf87bb, 0), (25c73d880ace274d, 0)]
+EVEN hevc10-open-gop.mp4: ffmpeg 30 at Some(FrameRate { num: 30, den: 1 }): [(e6ec638b1110b0c1, 0), (752bea9d9799ffcc, 0)]
+EVEN late-picture-he.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-picture.mkv: ffmpeg 54 at Some(FrameRate { num: 25, den: 1 }): [(eb10ee0326d3e20a, 0), (b8f8df0151a797fb, 0)]
+EVEN late-picture.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-picture.ts: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-sound-he.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-sound.mkv: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-sound.mp4: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN late-sound.ts: ffmpeg 40 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, 0), (df0bd3256a4a9e8b, 0)]
+EVEN pieces.mp4: ffmpeg 13 at Some(FrameRate { num: 256000, den: 10377 }): [(40d804eb4029de05, 0), (ef965733cda45da4, 0)]
+EVEN prores422.mov: ffmpeg 1 at Some(FrameRate { num: 25, den: 1 }): [(b55aab935f96197c, 0), (8c4666836050a773, 0)]
+EVEN prores4444-alpha.mov: ffmpeg 1 at Some(FrameRate { num: 25, den: 1 }): [(c5301bdd71c74e10, 0), (1b9958982440d081, 0)]
+EVEN h264.mkv: ffmpeg 90 at Some(FrameRate { num: 30000, den: 1001 }): [(33f2b785407b01af, 0), (10e68a28f3e10cd0, 0)]
+EVEN h264.ts: ffmpeg 75 at Some(FrameRate { num: 25, den: 1 }): [(c4c1b386e4153f58, 0), (32dcfb583607aa8e, 0)]
+EVEN h265.mkv: ffmpeg 72 at Some(FrameRate { num: 24000, den: 1001 }): [(67419666f6fd818b, 0), (fec89a9188ecc165, 0)]
+EVEN mjpeg.avi: ffmpeg 75 at Some(FrameRate { num: 25, den: 1 }): [(36299594d5a4b76b, 0), (7def947507c6f4fc, 0)]
+EVEN pieces2.mp4: ffmpeg 90 at Some(FrameRate { num: 30, den: 1 }): [(ed5b65e5515dafd2, 0), (9cd6e73d0de0eb51, 0)]
+EVEN pulldown.mkv: ffmpeg 72 at Some(FrameRate { num: 24000, den: 1001 }): [(2dec28a52bd3243c, 0), (8021c0e490bcd15e, 0)]
+EVEN pulldown.mp4: ffmpeg 72 at Some(FrameRate { num: 27000, den: 1123 }): [(2dec28a52bd3243c, 0), (8021c0e490bcd15e, 0)]
+EVEN pulldown.ts: ffmpeg 178 at Some(FrameRate { num: 60000, den: 1001 }): [(3f7c6511b14bc248, 0), (215b5d61baacb2ce, 0)]
+EVEN vp9.webm: ffmpeg 120 at Some(FrameRate { num: 60, den: 1 }): [(44fd61baf5abae33, 0), (8feddebaa90ca916, 0)]
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 44.67s
+test component::queue::tests::software_goes_on_at_the_frame_that_failed ... ok
+test component::queue::tests::pictures_without_times_follow_one_another ... FAILED
+thread 'component::queue::tests::pictures_without_times_follow_one_another' (2252) panicked at crates\bae-media\src\component\queue.rs:313:71:
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 216 filtered out; finished in 0.10s
+error: test failed, to rerun pass `-p bae-media --lib`
+test result: ok. 6 passed; 0 failed; 3 ignored; 0 measured; 209 filtered out; finished in 0.10s
+gap.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 120, den: 7 })
+gap-b.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 120, den: 7 })
+end.mp4: 30 pictures, 30 frames at Some(FrameRate { num: 900, den: 89 })
+twice.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 3600000, den: 119981 })
+plain.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 30, den: 1 })
+rest.mp4: 100 pictures, 100 frames at Some(FrameRate { num: 1000, den: 53 })
+shaky.mp4: 120 pictures, 120 frames at Some(FrameRate { num: 10800000, den: 404813 })
+pulldown.mp4: 48 pictures, 48 frames at Some(FrameRate { num: 4320000, den: 180181 })
+phone.mp4: 120 pictures, 120 frames at Some(FrameRate { num: 5400000, den: 190673 })
+screen.mp4: 77 pictures, 77 frames at Some(FrameRate { num: 55, den: 3 })
+late.mp4: 40 pictures, 40 frames at Some(FrameRate { num: 4800, den: 283 })
+thread 'the_decoder_component_does_the_same' (4564) panicked at crates\bae-media\tests\uneven_movies.rs:112:5:
+plain.mp4, jumps: 11 of 200 are wrong: 18: 20 for 18, 18: 20 for 18, 18: 20 for 18, 19: 20 for 19 ... 18: 20 for 18
+plain.mp4, backwards: 2 of 40 are wrong: 19: 20 for 19, 18: 20 for 18 ... 18: 20 for 18
+shaky.mp4, jumps: 24 of 200 are wrong: 58: 60 for 59, 66: 60 for 59, 58: 60 for 59, 64: 60 for 59 ... 65: 60 for 59
+shaky.mp4, runs: 17 of 285 are wrong: 61: 60 for 59, 62: 60 for 59, 63: 60 for 59, 64: 60 for 59 ... 66: 60 for 59
+shaky.mp4, backwards: 13 of 120 are wrong: 66: 60 for 59, 65: 60 for 59, 64: 60 for 59, 63: 60 for 59 ... 54: 60 for 59
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 57.15s
+error: test failed, to rerun pass `-p bae-media --test uneven_movies`
+FAST 450.66 ms a frame in order, 786 ms a jump
+FAST 450.78 ms a frame in order, 782 ms a jump
+FAST 450.81 ms a frame in order, 784 ms a jump
+pulldown, 4K:
+FAST 448.43 ms a frame in order, 729 ms a jump
+FAST 449.49 ms a frame in order, 731 ms a jump
+FAST 449.37 ms a frame in order, 733 ms a jump
+   Compiling bae v0.2.5 (D:\a\betterAfterEffects\betterAfterEffects\apps\bae)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2m 28s
+built at 3262 s
+export: exit 1
+Error splitting the argument list: Option not found
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Lib\\site-packages\\imageio_ffmpeg\\binaries\\ffmpeg-win-x86_64-v9.0.2.exe', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'gray', '-s', '320x180', '-r', '30', '-i', '-', '-i', 'D:\\a\\_temp\\o\\export-after\\uneven.mkv.wav', '-filter_script:v', 'D:\\a\\_temp\\o\\export-after\\uneven.mkv.filter', '-fps_mode', 'passthrough', '-enc_time_base:v', '1/90000', '-c:v', 'libx264', '-crf', '14', '-bf', '2', '-g', '60', '-c:a', 'aac', '-b:a', '128k', 'D:\\a\\_temp\\o\\export-after\\uneven.mkv']' returned non-zero exit status 2880417800.
+1c1
+< EVEN fragmented.mp4: ffmpeg 40 at Some(FrameRate { num: 256000, den: 10377 }): [(b947421e37e6729f, 0), (f529fd99f0c241d2, 0)]
+---
+> EVEN fragmented.mp4: ffmpeg 40 at Some(FrameRate { num: 256000, den: 10377 }): [(e64f89306b88208, 0), (64cd4efa6ef3c0e6, 0)]
+14c14
+< EVEN late-picture.mkv: ffmpeg 54 at Some(FrameRate { num: 25, den: 1 }): [(b947421e37e6729f, e), (3ad719bf8859f341, f)]
+---
+> EVEN late-picture.mkv: ffmpeg 54 at Some(FrameRate { num: 25, den: 1 }): [(eb10ee0326d3e20a, 0), (b8f8df0151a797fb, 0)]
+21c21
+< EVEN pieces.mp4: ffmpeg 13 at Some(FrameRate { num: 256000, den: 10377 }): [(d452cc819d7bb451, 0), (dd1aa8b92bae2562, 0)]
+---
+> EVEN pieces.mp4: ffmpeg 13 at Some(FrameRate { num: 256000, den: 10377 }): [(40d804eb4029de05, 0), (ef965733cda45da4, 0)]
+31c31
+< EVEN pulldown.ts: ffmpeg 178 at Some(FrameRate { num: 60000, den: 1001 }): [(52c2a33e4f87dae, 8), (3e56f8951c4a5145, 0)]
+---
+> EVEN pulldown.ts: ffmpeg 178 at Some(FrameRate { num: 60000, den: 1001 }): [(3f7c6511b14bc248, 0), (215b5d61baacb2ce, 0)]
