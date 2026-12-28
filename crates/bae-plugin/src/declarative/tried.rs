@@ -288,3 +288,52 @@ fn ours_are_fast_enough_to_be_drawn_whole() {
     }
     println!("in parts at 4K, with every slider at its end: {slow:?}");
 }
+
+#[test]
+#[ignore = "looks"]
+fn how_a_card_tells_the_time() {
+    let gpu = bae_gpu::testing::shared_context().unwrap();
+    let work_ = effect(&shader(COUNTS), None);
+    let _ = draw(&gpu, &work_);
+    for round in 0..6 {
+        let clock = bae_gpu::timer::FrameClock::start(&gpu).unwrap();
+        let input = speckled(&gpu, FORMAT).unwrap();
+        let program = work_.program(&gpu, None, FORMAT).unwrap();
+        let values = work_.given(true, 256.0);
+        let running = work_.running(&program, &values);
+        for _ in 0..8 {
+            let output = create_image(&gpu, input.rect, 1.0, FORMAT).unwrap();
+            let mut work = Timed::new(&gpu);
+            let frame = FrameInfo::for_a_trial(input.rect);
+            work_
+                .encode(
+                    &gpu,
+                    &mut work,
+                    &program,
+                    &running,
+                    &values,
+                    &frame,
+                    &input,
+                    &output,
+                    &[],
+                )
+                .unwrap();
+            gpu.flush_writes();
+            gpu.queue().submit([work.encoder.finish()]);
+        }
+        let (tx, rx) = std::sync::mpsc::channel();
+        let began = std::time::Instant::now();
+        clock.stop(&gpu, move |took| tx.send(took).unwrap());
+        let took = loop {
+            gpu.poll();
+            if let Ok(took) = rx.try_recv() {
+                break took;
+            }
+            std::thread::sleep(std::time::Duration::from_micros(200));
+        };
+        println!(
+            "most: round {round}: the frame's clock says {took:?}, a watch {:?}",
+            began.elapsed()
+        );
+    }
+}
