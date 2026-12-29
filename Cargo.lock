@@ -718,6 +718,39 @@ dependencies = [
 ]
 
 [[package]]
+name = "bae-convert"
+version = "0.2.7"
+dependencies = [
+ "anyhow",
+ "bae-app",
+ "bae-effects",
+ "bae-gpu",
+ "bae-host",
+ "bae-i18n",
+ "bae-interop-ae",
+ "bae-model",
+ "bae-motion",
+ "bae-package",
+ "bae-platform",
+ "bae-text",
+ "bae-ui",
+ "clap",
+ "egui",
+ "egui-wgpu",
+ "egui-winit",
+ "flate2",
+ "png",
+ "rfd",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tracing",
+ "tracing-subscriber",
+ "winit",
+ "zip",
+]
+
+[[package]]
 name = "bae-delta"
 version = "0.2.7"
 dependencies = [
